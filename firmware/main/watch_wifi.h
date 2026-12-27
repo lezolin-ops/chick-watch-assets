@@ -20,3 +20,5 @@ void watch_wifi_status(watch_wifi_status_t *out);
 esp_err_t watch_wifi_set_enabled(bool enabled);
 
 esp_err_t watch_wifi_set_offline_auto_off(bool enabled);
+/* Switches modem sleep between MAX_MODEM (blanked) and MIN_MODEM (active) without disconnecting. */
+void watch_wifi_set_power_save(bool deep_sleep);

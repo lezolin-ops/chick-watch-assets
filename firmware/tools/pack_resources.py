@@ -48,15 +48,29 @@ def write_if_changed(path,text):
         temporary.replace(path)  # Compiler never sees a half-written resource.
 
 
-def pack(source,output):
+VEC_SCENE_ASSETS = frozenset({
+    'pet_scene_base',
+    'pet_scene_cloud_near',
+    'pet_scene_cloud_far',
+    'pet_scene_grass_0',
+    'pet_scene_grass_1',
+    'pet_scene_flowers_0',
+    'pet_scene_flowers_1',
+})
+
+
+def pack(source,output,vec_only=False):
     output.mkdir(parents=True,exist_ok=True)
     lib=load_codec(output)
     assets=[]; payloads={}; declarations=[]; payload_declarations=[]
-    for path in sorted(source.glob('*.c')):
+    paths=sorted(source.glob('pet_scene_*.c')) if vec_only else sorted(source.glob('*.c'))
+    for path in paths:
         text=path.read_text()
         match=re.search(r'const\s+lv_image_dsc_t\s+(\w+)\s*=\s*\{(.*?)\n\};',text,re.S)
         if not match or 'LV_COLOR_FORMAT_ARGB8888' not in match[2]: continue
-        name=match[1]; descriptor=match.group(0)
+        name=match[1]
+        if vec_only and name not in VEC_SCENE_ASSETS: continue
+        descriptor=match.group(0)
         data_name=re.search(r'\.data\s*=\s*(\w+)',descriptor)[1]
         data=re.search(r'\b'+re.escape(data_name)+r'\s*\[[^]]*\]\s*=\s*\{(.*?)\};',text,re.S)
         if not data: raise RuntimeError(f'Cannot find pixels for {name}')
@@ -116,4 +130,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',type=Path,default=ROOT/'firmware/main')
     parser.add_argument('--output',type=Path,default=ROOT/'firmware/build/generated')
-    args=parser.parse_args();pack(args.source,args.output)
+    parser.add_argument('--vec-only',action='store_true',
+                        help='Pack only the 7 layered meadow assets used by CHICK_USE_VEC_PET=ON')
+    args=parser.parse_args();pack(args.source,args.output,vec_only=args.vec_only)

@@ -17,10 +17,29 @@
 #ifndef WATCH_OPT_SLEEP
 #define WATCH_OPT_SLEEP 1
 #endif
+#ifndef WATCH_OPT_DEEP_IDLE
+#define WATCH_OPT_DEEP_IDLE 1
+#endif
 
 /* Called under the display lock. Bright UI retains a NO_LIGHT_SLEEP lock. */
 esp_err_t watch_power_init(void);
 void watch_power_set_blanked(bool blanked);
+bool watch_power_deep_idle_enabled(void);
+bool watch_power_is_blanked(void);
+
+enum {
+    WATCH_WAKE_BOOT = 1,
+    WATCH_WAKE_PWR  = 2,
+    WATCH_WAKE_TIME = 4,
+};
+typedef void (*watch_wake_cb_t)(unsigned events);
+esp_err_t watch_power_register_wake_cb(watch_wake_cb_t cb);
+/* Safe from ISR or task context; wakes LVGL task to run registered callbacks. */
+void watch_power_signal_wake(unsigned events);
+/* One-shot level GPIO IRQs preserve ESP32-S3 light-sleep level wakeup mode. */
+bool watch_power_arm_boot_irq(bool enable);
+bool watch_power_arm_pwr_irq(bool enable);
+uint32_t watch_power_wake_count(void);
 bool watch_power_network_may_stop(void);
 esp_err_t watch_power_try_stop_network(void);
 bool watch_power_sleep_wifi_off(void);

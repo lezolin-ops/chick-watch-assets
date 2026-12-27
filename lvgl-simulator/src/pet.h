@@ -59,6 +59,10 @@ void pet_angry_demo_tick(uint32_t gap_ms);
 /** Simulator preview workbench: freeze daily phase/walk/blink/mouth, show a neutral base. Not for firmware. */
 void pet_set_demo_mode(bool on);
 
+/** Simulator only: freeze daily behavior but loop the MIXED happy jump
+ *  (AI keyframes + procedural squash/stretch), segment 1 only. No AI full sequence. */
+void pet_set_demo_jump_only(bool on);
+
 #ifdef __cplusplus
 }
 #endif

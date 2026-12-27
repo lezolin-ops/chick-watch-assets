@@ -18,11 +18,11 @@ import numpy as np
 
 FFMPEG = os.environ.get(
     'FFMPEG',
-    '/Users/Zhuanz1/Documents/trae_projects/mini/tools/venv/lib/python3.14/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v7.1',
+    '/Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/tools/venv/lib/python3.14/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v7.1',
 )
 
-SRC = Path('/Users/Zhuanz1/Documents/trae_projects/mini/assets/chick_character_design_pack/happy_keyframes/v2_strict/happy_5s.mp4')
-OUT = Path('/Users/Zhuanz1/Documents/trae_projects/mini/lvgl-simulator/src/pet_happy_seq.c')
+SRC = Path('/Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/assets/chick_character_design_pack/happy_keyframes/v2_strict/happy_5s.mp4')
+OUT = Path('/Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/lvgl-simulator/src/pet_happy_seq.c')
 
 # Benchmark body yellow #FDD649; only the body is graded, blush/beak/feet/eyes untouched.
 TARGET_BODY = np.array([253, 214, 73], dtype=float)

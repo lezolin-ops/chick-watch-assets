@@ -14,5 +14,5 @@ if "%GAP%"=="" set GAP=2600
 
 cd /d "%SIM%"
 set PATH=%MINGW%;%SDLBIN%;%PATH%
-start "" "bin\main.exe" --happy-loop %GAP%
+start "" "bin\animation-preview.exe" --happy-loop %GAP%
 endlocal

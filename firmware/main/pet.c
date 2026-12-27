@@ -3,6 +3,9 @@
  * 编译单元的可见性（2026-10-11 修复：原 #if defined(...) 判断失效，导致
  * tuft/walk_expression 缓冲落进内部 DRAM，链接溢出 152KB）。 */
 #include "pet_platform.h"
+#ifndef CHICK_USE_VEC_PET
+#define CHICK_USE_VEC_PET 0 /* standalone legacy host tests; firmware/preview CMake sets this explicitly */
+#endif
 #include "pet.h"
 #include "watch_power.h"
 #if PET_USE_PACKED_ASSETS
@@ -11,48 +14,109 @@
 #ifndef PET_USE_PACKED_ASSETS
 #define PET_USE_PACKED_ASSETS 0
 #endif
-#if !PET_USE_PACKED_ASSETS
+#if !PET_USE_PACKED_ASSETS && !CHICK_USE_VEC_PET
 #include "pet_chick_hungry.c"
 #include "pet_chick_sleep.c"
 #include "bg_morning_meadow_home.c"
 #include "pet_daily_sprites.c"
 #include "pet_walk_rig_assets.c"
 #endif
+#if !CHICK_USE_VEC_PET
 #include "pet_blink_geometry.h"
-#if !PET_USE_PACKED_ASSETS
+#endif
+#if !PET_USE_PACKED_ASSETS && !CHICK_USE_VEC_PET
 #include "pet_rest_head_assets.c"
 #endif
+#if !CHICK_USE_VEC_PET
 #include "pet_rest_head_eyes.h"
-#if !PET_USE_PACKED_ASSETS
+#endif
+#if !PET_USE_PACKED_ASSETS && !CHICK_USE_VEC_PET
 #include "pet_sky_head_assets.c"
 #endif
+#if !CHICK_USE_VEC_PET
 #include "pet_sky_head_eyes.h"
-#if !PET_USE_PACKED_ASSETS
+#endif
+#if !PET_USE_PACKED_ASSETS && !CHICK_USE_VEC_PET
 #include "pet_ground_head_assets.c"
 #endif
+#if !CHICK_USE_VEC_PET
 #include "pet_ground_head_eyes.h"
+#endif
+#if !CHICK_USE_VEC_PET
 #include "pet_walk_gait.h"
+#endif
+#if !CHICK_USE_VEC_PET
 #include "pet_mouth_geometry.h"
-#if !PET_USE_PACKED_ASSETS
+#endif
+#if !PET_USE_PACKED_ASSETS && !CHICK_USE_VEC_PET
 #include "pet_beak_assets.c"
 #include "pet_side_mouth_bodies.c"
 #endif
+#if !CHICK_USE_VEC_PET
 #include "pet_side_body_eyes.h"
+#endif
 #include <string.h>
 #include "pet_resource_cache.h"
+#if !CHICK_USE_VEC_PET
 #include "pet_material_palette.h"
-#if !PET_USE_PACKED_ASSETS
+#endif
+#if !PET_USE_PACKED_ASSETS && !CHICK_USE_VEC_PET
 #include "pet_wing_frames.c"
 #endif
+#if !CHICK_USE_VEC_PET
 #include "pet_wing_animation.h"
-#if !PET_USE_PACKED_ASSETS
+#endif
+#if !PET_USE_PACKED_ASSETS && !CHICK_USE_VEC_PET
 #include "pet_front_flap_patches.c"
 #endif
+#if !CHICK_USE_VEC_PET
 #include "pet_front_wing.h"
+#endif
+#if !CHICK_USE_VEC_PET
 #include "pet_walk_expression.h"
+#endif
 #include "pet_scene.h"
+#if !CHICK_USE_VEC_PET
 #include "pet_tuft.h"
+#endif
 
+
+#if CHICK_USE_VEC_PET
+/* ===================== Vector alpha chick (feat/chick-vec-alpha-v1) =====================
+ * The legacy 192x192 sprite pet below is compiled out; the layered morning_meadow scene
+ * (base + drifting clouds + foreground grass/flowers) is kept and reused. */
+#include "chick_vec/chick_scene.h"
+#include "pet_scene.h"
+
+void pet_create(lv_obj_t *parent, lv_coord_t w, lv_coord_t h)
+{
+    lv_obj_set_scrollable(parent, false);
+    scene_create_background(parent, w, h);   /* meadow base + drifting clouds */
+    chick_scene_create(parent);              /* night coop image + alpha chick + touch layer */
+    scene_create_foreground(parent);         /* grass/flowers above the chick */
+    lv_obj_t *clouds[2] = {pet_scene.clouds[0], pet_scene.clouds[1]};
+    lv_obj_t *plants[4] = {pet_scene.grass[0], pet_scene.grass[1], pet_scene.flowers[0], pet_scene.flowers[1]};
+    chick_scene_bind_foreground(clouds, 2, plants, 4, scene_set_paused);
+}
+
+void pet_set_paused(bool paused)
+{
+    chick_scene_set_paused(paused);
+}
+
+void pet_enter_sleep(void) { chick_scene_force_sleep(); }   /* USB PET_SLEEP -> sit_sleep */
+void pet_exit_sleep(void)  { chick_scene_force_wake(); }    /* USB PET_WAKE  -> surprise_wake */
+pet_sleep_phase_t pet_get_sleep_phase(void) { return chick_scene_sleep_phase(); }
+
+void pet_set_state(pet_state_t state)
+{
+    if (state == PET_STATE_SLEEP) chick_scene_force_sleep();
+    else if (state == PET_STATE_IDLE) chick_scene_force_wake();
+}
+
+bool pet_play_happy_once(void) { return false; }
+
+#else /* !CHICK_USE_VEC_PET : legacy sprite pet */
 /* Keep illustrated bitmap feet; animate each foot independently by distance. */
 
 typedef enum {
@@ -1250,3 +1314,5 @@ void pet_create(lv_obj_t *parent, lv_coord_t w, lv_coord_t h)
              pet_resource_body_count,PET_RESOURCE_BODY_LIMIT);
 #endif
 }
+
+#endif /* CHICK_USE_VEC_PET */

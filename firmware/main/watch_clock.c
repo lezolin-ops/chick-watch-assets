@@ -8,15 +8,24 @@
 #include "watch_steps.h"
 #include "watch_power.h"
 #include "watch_wifi.h"
+#include "watch_weather.h"
 #include "watch_battery_log.h"
 #include "watch_pmu.h"
 #include "watch_panel.h"
 #include "watch_idle_diag.h"
+#include "watch_audio.h"
 #include "pet.h"
+#if CHICK_USE_VEC_PET
+#include "chick_vec/chick_scene.h"
+#endif
 #include "bsp/esp-bsp.h"
 #include "bsp/display.h"
+#include "driver/gpio.h"
 #include "driver/i2c_master.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_system.h"
+#include "esp_timer.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,10 +34,17 @@
 #include <stdatomic.h>
 
 static lv_obj_t *s_pet_screen, *s_clock_screen, *s_black_screen;
+static lv_timer_t *s_key_timer, *s_tick_timer;
 static bool s_showing;
 static bool s_time_valid;
 static bool s_blanked;
+static bool s_deep_idle_timers;
+static bool s_pwr_burst;
+static uint32_t s_pwr_burst_until;
 static uint32_t s_clock_entered;
+#define CLOCK_TICK_ACTIVE_MS 1000
+#define CLOCK_TICK_SLEEP_MS  30000
+#define KEY_BURST_MS         1500
 static i2c_master_dev_handle_t s_rtc;
 static i2c_master_dev_handle_t s_pmu;
 static uint32_t s_power_checked;
@@ -39,7 +55,53 @@ static int from_bcd(uint8_t n) { return (n >> 4) * 10 + (n & 15); }
 static uint8_t to_bcd(int n) { return ((n / 10) << 4) | (n % 10); }
 
 static atomic_bool s_network_time_pending;
-void watch_clock_network_time_ready(void) { atomic_store(&s_network_time_pending, true); }
+void watch_clock_network_time_ready(void)
+{
+    atomic_store(&s_network_time_pending, true);
+    watch_power_signal_wake(WATCH_WAKE_TIME);
+}
+
+static void apply_blank_timers(bool blanked)
+{
+    watch_settings_set_blanked(blanked);
+    watch_weather_set_blanked(blanked);
+    if(!s_tick_timer || !s_key_timer) return;
+    /* Keep 100ms PWR I2C polling and 1s tick while USB is attached (USB blocks
+     * light sleep anyway and hosts expect responsive serial commands). */
+    bool deep = blanked && watch_power_deep_idle_enabled() && !usb_serial_jtag_is_connected();
+    if(deep) {
+        if(!s_deep_idle_timers) {
+            lv_timer_set_period(s_tick_timer, CLOCK_TICK_SLEEP_MS);
+            s_deep_idle_timers = true;
+        }
+        if((!s_pwr_burst || (int32_t)(lv_tick_get() - s_pwr_burst_until) >= 0) &&
+           gpio_get_level(GPIO_NUM_10) == 0) {
+            s_pwr_burst = false;
+            if(watch_power_arm_pwr_irq(true)) lv_timer_pause(s_key_timer);
+        }
+    } else {
+        if(s_deep_idle_timers) {
+            lv_timer_set_period(s_tick_timer, CLOCK_TICK_ACTIVE_MS);
+            s_deep_idle_timers = false;
+        }
+        s_pwr_burst = false;
+        watch_power_arm_pwr_irq(false);
+        lv_timer_resume(s_key_timer);
+    }
+}
+
+static void power_wake_cb(unsigned events)
+{
+    if((events & WATCH_WAKE_PWR) && s_key_timer) {
+        s_pwr_burst = true;
+        s_pwr_burst_until = lv_tick_get() + KEY_BURST_MS;
+        lv_timer_resume(s_key_timer);
+        lv_timer_ready(s_key_timer);
+    }
+    if((events & WATCH_WAKE_TIME) && s_tick_timer) {
+        lv_timer_ready(s_tick_timer);
+    }
+}
 static void apply_network_time(void)
 {
     if(!atomic_exchange(&s_network_time_pending, false)) return;
@@ -138,6 +200,7 @@ static void update_labels(void)
 static void show_clock(void)
 {
     watch_power_set_blanked(false);
+    apply_blank_timers(false);
     if(watch_panel_wake()!=ESP_OK){ESP_LOGW(TAG,"Panel wake failed; retry with a button");return;}
     s_showing = true; s_blanked = false; s_clock_entered = lv_tick_get();
     pet_set_paused(true);
@@ -149,8 +212,11 @@ static void wake_cb(lv_event_t *e)
     (void)e;
     if(!s_showing) return;
     watch_power_set_blanked(false);
+    apply_blank_timers(false);
     if(watch_panel_wake()!=ESP_OK){ESP_LOGW(TAG,"Panel wake failed; retry with a button");return;}
     s_showing = false; s_blanked = false;
+    time_t now = time(NULL); struct tm t; localtime_r(&now, &t);
+    watch_home_clock_update(&t, s_time_valid);
     update_power(true);
     lv_screen_load(s_pet_screen);
     lv_obj_invalidate(s_pet_screen);
@@ -164,14 +230,19 @@ static void wake_cb(lv_event_t *e)
 static void key_cb(lv_timer_t *timer)
 {
     (void)timer;
-    if(!s_pmu) return;
-    uint8_t reg = 0x49, status;
-    if(i2c_master_transmit_receive(s_pmu, &reg, 1, &status, 1, 20) != ESP_OK || !(status & 8)) return;
-    uint8_t clear[] = {0x49, 8};
-    if(i2c_master_transmit(s_pmu, clear, sizeof(clear), 20) != ESP_OK) return;
-    if(watch_settings_active()) { watch_settings_exit(); return; }
-    if(s_showing) wake_cb(NULL);
-    else show_clock();
+    if(s_pmu) {
+        uint8_t reg = 0x49, status;
+        if(i2c_master_transmit_receive(s_pmu, &reg, 1, &status, 1, 20) == ESP_OK && (status & 8)) {
+            uint8_t clear[] = {0x49, 8};
+            if(i2c_master_transmit(s_pmu, clear, sizeof(clear), 20) == ESP_OK) {
+                if(watch_settings_active()) { watch_settings_exit(); return; }
+                if(s_showing) wake_cb(NULL);
+                else show_clock();
+                return;
+            }
+        }
+    }
+    if(s_blanked && watch_power_is_blanked()) apply_blank_timers(true);
 }
 /* Explicit USB commands only; no automatic pet schedule or touch wake. */
 static void pet_manual_poll(void)
@@ -211,6 +282,34 @@ static void pet_manual_poll(void)
                 }
             } else if(!overflow && strcmp(line,"PET_SLEEP_STATUS")==0)
                 ESP_LOGI("pet_sleep","phase=%d",pet_get_sleep_phase());
+            else if(!overflow && strcmp(line,"HIL_PROBE")==0) {
+                uint8_t cpu_c=0,awake_c=0,net_c=0;
+                watch_power_client_counts(&cpu_c,&awake_c,&net_c);
+                unsigned mode=watch_settings_active()?BATLOG_SETTINGS:s_blanked?BATLOG_BLACK:s_showing?BATLOG_CLOCK:BATLOG_PET;
+                unsigned long uptime_ms=(unsigned long)(esp_timer_get_time()/1000LL);
+                unsigned long heap_free=(unsigned long)heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
+                unsigned long heap_min=(unsigned long)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
+                unsigned long psram_free=(unsigned long)heap_caps_get_free_size(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+                unsigned long psram_min=(unsigned long)heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+#if CHICK_USE_VEC_PET
+                chick_scene_diag_t d;
+                chick_scene_get_diag(&d);
+                printf("HIL_PROBE_BEGIN\n");
+                printf("HIL_HEALTH,ready=%u,night=%u,paused=%u,sleep_phase=%u,fsm_state=%u,weather=%u,catch_active=%u,pack_bytes=%lu,uptime_ms=%lu,heap_free=%lu,heap_min=%lu,psram_free=%lu,psram_min=%lu,cpu_clients=%u,awake_clients=%u,net_clients=%u,screen_mode=%u,time_valid=%u\n",
+                       (unsigned)d.ready,(unsigned)d.night,(unsigned)d.paused,(unsigned)d.sleep_phase,
+                       (unsigned)d.fsm_state,(unsigned)d.weather,(unsigned)d.catch_active,
+                       (unsigned long)d.pack_bytes,uptime_ms,heap_free,heap_min,psram_free,psram_min,
+                       (unsigned)cpu_c,(unsigned)awake_c,(unsigned)net_c,mode,(unsigned)s_time_valid);
+#else
+                printf("HIL_PROBE_BEGIN\n");
+                printf("HIL_HEALTH,ready=1,night=0,paused=0,sleep_phase=%d,fsm_state=0,weather=0,catch_active=0,pack_bytes=0,uptime_ms=%lu,heap_free=%lu,heap_min=%lu,psram_free=%lu,psram_min=%lu,cpu_clients=%u,awake_clients=%u,net_clients=%u,screen_mode=%u,time_valid=%u\n",
+                       (int)pet_get_sleep_phase(),uptime_ms,heap_free,heap_min,psram_free,psram_min,
+                       (unsigned)cpu_c,(unsigned)awake_c,(unsigned)net_c,mode,(unsigned)s_time_valid);
+#endif
+                watch_power_dump_clients();
+                printf("HIL_PROBE_END\n");
+                fflush(stdout);
+            }
             used=0;overflow=false;
         } else if(!overflow) {
             if(used<sizeof(line)-1) line[used++]=ch;else overflow=true;
@@ -224,7 +323,7 @@ static void tick_cb(lv_timer_t *timer)
     apply_network_time();
     time_t now = time(NULL); struct tm t; localtime_r(&now, &t);
     watch_steps_set_date(&t, s_time_valid);
-    watch_home_clock_update(&t, s_time_valid);
+    if(!s_blanked) watch_home_clock_update(&t, s_time_valid);
     if(!s_blanked && !watch_settings_active())update_power(false);
     unsigned mode=watch_settings_active()?BATLOG_SETTINGS:s_blanked?BATLOG_BLACK:s_showing?BATLOG_CLOCK:BATLOG_PET;
     unsigned brightness=mode==BATLOG_BLACK?0:mode==BATLOG_CLOCK?10:watch_settings_brightness();
@@ -235,13 +334,15 @@ static void tick_cb(lv_timer_t *timer)
          * Reboot still performs startup connection/time sync; waking the
          * screen leaves Wi-Fi off until enabled in Network settings. */
         watch_power_try_stop_network();
+        if(watch_power_is_blanked()) apply_blank_timers(true);
         return;
     }
     if(s_showing) {
         if(lv_tick_get() - s_clock_entered >= 60000) {
             /* Panel enters SLPIN at zero brightness; idle CPU may light-sleep.
-             * PMU polling and wake GPIOs retain the existing key behavior. */
+             * Key polling pauses on battery in favor of one-shot GPIO wake IRQs. */
             lv_screen_load(s_black_screen); lv_refr_now(NULL);
+            watch_audio_stop();
             bsp_display_backlight_off();
             esp_err_t panel_err=watch_panel_sleep();
             if(panel_err!=ESP_OK)ESP_LOGW(TAG,"Panel sleep unavailable: %s",esp_err_to_name(panel_err));
@@ -249,6 +350,7 @@ static void tick_cb(lv_timer_t *timer)
             s_blanked = true;
             watch_power_try_stop_network();
             watch_power_set_blanked(true);
+            apply_blank_timers(true);
         } else { update_labels(); update_power(false); }
     }
     else if(lv_display_get_inactive_time(NULL) >= 15000) show_clock();
@@ -256,7 +358,9 @@ static void tick_cb(lv_timer_t *timer)
 void watch_clock_settings_open(lv_obj_t *screen)
 {
     watch_power_set_blanked(false);
+    apply_blank_timers(false);
     if(watch_panel_wake()!=ESP_OK){ESP_LOGW(TAG,"Panel wake failed; retry with a button");return;}
+    s_blanked = false;
     pet_set_paused(true);
     lv_screen_load(screen); lv_obj_invalidate(screen); lv_refr_now(NULL);
     bsp_display_brightness_set(watch_settings_brightness());
@@ -298,7 +402,10 @@ void watch_clock_create(lv_obj_t *pet_screen)
             if(err != ESP_OK) ESP_LOGW(TAG, "power key setup failed: %s", esp_err_to_name(err));
         }
     }
-    lv_timer_create(key_cb, 100, NULL);
-    lv_timer_create(tick_cb, 1000, NULL);
+    s_key_timer = lv_timer_create(key_cb, 100, NULL);
+    s_tick_timer = lv_timer_create(tick_cb, CLOCK_TICK_ACTIVE_MS, NULL);
+    watch_power_register_wake_cb(power_wake_cb);
     show_clock(); /* Immediate preview after startup. */
 }
+
+bool watch_clock_time_valid(void) { return s_time_valid; }

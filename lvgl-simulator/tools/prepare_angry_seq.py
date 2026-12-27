@@ -10,8 +10,8 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 import numpy as np
 
-ROOT = Path('/Users/Zhuanz1/Documents/trae_projects/mini/assets/chick_character_design_pack/angry_keyframes/graded')
-OUT = Path('/Users/Zhuanz1/Documents/trae_projects/mini/lvgl-simulator/src/pet_angry_seq.c')
+ROOT = Path('/Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/assets/chick_character_design_pack/angry_keyframes/graded')
+OUT = Path('/Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/lvgl-simulator/src/pet_angry_seq.c')
 
 FRAMES = [
     ('frame_01_pout.png', 'A1'),

@@ -35,7 +35,7 @@ del /q "%OUT%\*.png" 2>nul
 echo [1/2] Rendering and dumping: %DEMO% (%COUNT% frames, every %EVERY% x 33ms) ...
 cd /d "%SIM%"
 set PATH=%MINGW%;%SDLBIN%;%CMAKEBIN%;%PATH%
-"bin\main.exe" --%DEMO%-demo --shot %COUNT% %EVERY% "%PREFIX%"
+"bin\animation-preview.exe" --%DEMO%-demo --shot %COUNT% %EVERY% "%PREFIX%"
 
 echo [2/2] Converting BMP to PNG ...
 "%PY%" "%SIM%\tools\bmp2png.py" "%PREFIX%"

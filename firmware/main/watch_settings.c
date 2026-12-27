@@ -1,7 +1,10 @@
 #include "watch_settings.h"
 #include "watch_wifi.h"
+#include "watch_weather.h"
 #include "watch_clock.h"
 #include "watch_home_clock.h"
+#include "watch_power.h"
+#include "watch_audio.h"
 #include "lvgl.h"
 #include "driver/gpio.h"
 #include "bsp/display.h"
@@ -9,17 +12,26 @@
 #include <stdio.h>
 #include <string.h>
 LV_FONT_DECLARE(watch_font_24);
-enum { HOME, NETWORK, PASSWORD, RESULT, BRIGHTNESS, UPDATE };
+enum { HOME, NETWORK, WEATHER, WEATHER_CITY, WEATHER_SEARCH, PASSWORD, RESULT, BRIGHTNESS, SOUND, UPDATE };
 static lv_obj_t *s_screen, *s_content, *s_title, *s_password, *s_keyboard, *s_value;
+static lv_timer_t *s_timer;
 static int s_page;
 static bool s_active, s_ready, s_waiting;
+static bool s_blanked, s_boot_pressed, s_boot_burst;
+static uint32_t s_boot_edge, s_boot_burst_until;
 static unsigned s_brightness = 50, s_revision;
+static uint32_t s_weather_rev, s_weather_search_rev;
+static bool s_search_results_mode;
+static char s_search_draft[36];
 static bool s_home_clock_enabled = true;
 static bool s_home_clock_save_failed;
 static bool s_offline_save_failed;
 static bool s_wifi_toggle_failed;
+static bool s_audio_save_failed;
+static bool s_audio_vol_save_failed;
 static wifi_ap_record_t s_selected;
 static watch_wifi_status_t s_status;
+static watch_weather_snapshot_t s_weather;
 /* Official LVGL keyboard_2 pattern, enlarged four-row password maps. */
 static const char *const lower_map[] = {"q","w","e","r","t","y","u","i","o","p","\n",
     "a","s","d","f","g","h","j","k","l","\n",
@@ -50,7 +62,7 @@ static lv_obj_t *button(lv_obj_t *parent, const char *text, int x, int y, int w,
     lv_obj_set_pos(obj, x, y); lv_obj_set_size(obj, w, h);
     lv_obj_set_style_bg_color(obj, lv_color_hex(0x252B24), 0);
     lv_obj_set_style_shadow_width(obj, 0, 0); lv_obj_set_style_radius(obj, 16, 0);
-    if(code == 10 || code == 11 || (s_page == RESULT && code == HOME)) {
+    if(code == 10 || code == 11 || code == 19 || code == 20 || code == 23 || (s_page == RESULT && code == HOME)) {
         lv_obj_set_style_bg_color(obj, lv_color_hex(0xB5CF83), 0);
         lv_obj_set_style_text_color(obj, lv_color_hex(0x182111), 0);
     }
@@ -60,18 +72,36 @@ static lv_obj_t *button(lv_obj_t *parent, const char *text, int x, int y, int w,
     lv_obj_add_event_cb(obj, action, LV_EVENT_CLICKED, (void *)(intptr_t)code);
     return obj;
 }
-static lv_obj_t *home_row(const char *title, const char *detail, int y, int code)
+static lv_obj_t *home_row(lv_obj_t *parent, const char *title, const char *detail, int y, int code)
 {
-    lv_obj_t *row = button(s_content, "", 8, y, 346, 68, code);
+    lv_obj_t *row = button(parent, "", 8, y, 346, 62, code);
     lv_obj_set_style_pad_all(row, 0, 0); lv_obj_set_style_border_width(row, 0, 0);
     lv_obj_set_scrollable(row, false);
-    lv_obj_t *name = label(row, title, 20, 8, 220);
-    lv_obj_t *state = label(row, detail, 20, 38, 220);
+    lv_obj_t *name = label(row, title, 20, 4, 220);
+    lv_obj_t *state = label(row, detail, 20, 32, 220);
+    lv_label_set_long_mode(state, LV_LABEL_LONG_MODE_DOTS);
+    lv_obj_set_height(state, 28);
     lv_obj_set_clickable(name, false); lv_obj_set_clickable(state, false);
     lv_obj_set_style_text_color(state, lv_color_hex(0xA9B0A4), 0);
-    lv_obj_t *arrow = label(row, LV_SYMBOL_RIGHT, 304, 22, 24);
+    lv_obj_t *arrow = label(row, LV_SYMBOL_RIGHT, 304, 18, 24);
     lv_obj_set_clickable(arrow, false);
     return row;
+}
+static void submit_city_search(void)
+{
+    const char *text = s_password ? lv_textarea_get_text(s_password) : s_search_draft;
+    snprintf(s_search_draft, sizeof(s_search_draft), "%s", text ? text : "");
+    size_t len = strlen(s_search_draft);
+    while(len > 0 && s_search_draft[len - 1] == ' ') s_search_draft[--len] = '\0';
+    const char *trimmed = s_search_draft;
+    while(*trimmed == ' ') trimmed++;
+    if(strlen(trimmed) < 2) {
+        lv_label_set_text(s_title, "至少2个字符");
+        return;
+    }
+    s_search_results_mode = true;
+    watch_weather_request_search(trimmed);
+    page(WEATHER_SEARCH);
 }
 static void connect_selected(void)
 {
@@ -88,8 +118,12 @@ static void connect_selected(void)
 }
 static void keyboard_event(lv_event_t *e)
 {
-    if(lv_event_get_code(e) == LV_EVENT_READY) connect_selected();
-    else if(lv_event_get_code(e) == LV_EVENT_CANCEL) page(NETWORK);
+    if(lv_event_get_code(e) == LV_EVENT_READY) {
+        if(s_page == WEATHER_SEARCH) submit_city_search();
+        else connect_selected();
+    } else if(lv_event_get_code(e) == LV_EVENT_CANCEL) {
+        page(s_page == WEATHER_SEARCH ? WEATHER_CITY : NETWORK);
+    }
 }
 static void brightness_event(lv_event_t *e)
 {
@@ -103,10 +137,33 @@ static void brightness_event(lv_event_t *e)
         }
     }
 }
+static void volume_event(lv_event_t *e)
+{
+    uint8_t vol = (uint8_t)lv_slider_get_value(lv_event_get_target_obj(e));
+    char value[24]; snprintf(value, sizeof(value), "音量  %u%%", (unsigned)vol);
+    if(s_value) lv_label_set_text(s_value, value);
+    if(lv_event_get_code(e) == LV_EVENT_RELEASED) {
+        s_audio_vol_save_failed = watch_audio_set_volume(vol, true) != ESP_OK;
+        if(s_audio_vol_save_failed) page(SOUND);
+        else watch_audio_play_preview();
+    } else {
+        watch_audio_set_volume(vol, false);
+    }
+}
 static void action(lv_event_t *event)
 {
     int code = (intptr_t)lv_event_get_user_data(event);
-    if(code >= 100) {
+    if(code >= 300) {
+        unsigned index = (unsigned)(code - 300);
+        if(index >= s_weather.search_count) return;
+        if(watch_weather_set_city(&s_weather.search_results[index]) == ESP_OK) page(WEATHER);
+        else page(WEATHER_SEARCH);
+    } else if(code >= 200) {
+        const watch_weather_city_t *city = watch_weather_preset_at((unsigned)(code - 200));
+        if(!city) return;
+        if(watch_weather_set_city(city) == ESP_OK) page(WEATHER);
+        else page(WEATHER_CITY);
+    } else if(code >= 100) {
         if(s_waiting || s_status.state == WATCH_WIFI_SCANNING || s_status.state == WATCH_WIFI_CONNECTING) return;
         unsigned index = code - 100;
         if(index >= s_status.count) return;
@@ -118,7 +175,21 @@ static void action(lv_event_t *event)
     else if(code == 12 && s_password) lv_textarea_set_password_mode(s_password, !lv_textarea_get_password_mode(s_password));
     else if(code == 13) watch_settings_back();
     else if(code == 14 && s_keyboard) lv_keyboard_set_mode(s_keyboard, LV_KEYBOARD_MODE_USER_1);
-    else if(code == 15) {
+    else if(code == 20) {
+        watch_weather_request_refresh();
+        page(WEATHER);
+    } else if(code == 21) {
+        page(WEATHER_CITY);
+    } else if(code == 22) {
+        s_search_results_mode = false;
+        s_search_draft[0] = '\0';
+        page(WEATHER_SEARCH);
+    } else if(code == 23) {
+        submit_city_search();
+    } else if(code == 24) {
+        s_search_results_mode = false;
+        page(WEATHER_SEARCH);
+    } else if(code == 15) {
         s_wifi_toggle_failed=watch_wifi_set_enabled(!s_status.enabled)!=ESP_OK;
         if(!s_wifi_toggle_failed)s_waiting=false;
         page(NETWORK);
@@ -126,6 +197,16 @@ static void action(lv_event_t *event)
     else if(code == 17) {
         s_offline_save_failed=watch_wifi_set_offline_auto_off(!s_status.offline_auto_off)!=ESP_OK;
         page(NETWORK);
+    }
+    else if(code == 18) {
+        bool next = !watch_audio_is_enabled();
+        s_audio_save_failed = watch_audio_set_enabled(next) != ESP_OK;
+        s_audio_vol_save_failed = false;
+        page(SOUND);
+        if(!s_audio_save_failed && next) watch_audio_play_preview();
+    }
+    else if(code == 19) {
+        watch_audio_play_preview();
     }
     else if(code == 16) {
         bool next = !s_home_clock_enabled;
@@ -164,36 +245,264 @@ static void network_switch_row(const char *name,const char *state_text,int y,boo
     if(enabled)lv_obj_add_state(toggle,LV_STATE_CHECKED);
     lv_obj_add_event_cb(toggle,action,LV_EVENT_VALUE_CHANGED,(void *)(intptr_t)code);
 }
+static lv_obj_t *card_box(lv_obj_t *parent, int x, int y, int w, int h)
+{
+    lv_obj_t *box = lv_obj_create(parent);
+    lv_obj_set_pos(box, x, y); lv_obj_set_size(box, w, h);
+    lv_obj_set_style_bg_color(box, lv_color_hex(0x161B16), 0);
+    lv_obj_set_style_bg_opa(box, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(box, 0, 0);
+    lv_obj_set_style_radius(box, 16, 0);
+    lv_obj_set_style_pad_all(box, 0, 0);
+    lv_obj_set_scrollable(box, false);
+    return box;
+}
+static lv_obj_t *create_qwerty_keyboard(lv_obj_t *textarea)
+{
+    lv_obj_t *kb = lv_keyboard_create(s_screen);
+    lv_obj_set_align(kb, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_pos(kb, 24, 210); lv_obj_set_size(kb, 362, 230);
+    lv_obj_set_style_text_font(kb, &lv_font_montserrat_24, 0);
+    lv_obj_set_style_bg_color(kb, lv_color_hex(0x090B0B), 0);
+    lv_obj_set_style_bg_color(kb, lv_color_hex(0x252B24), LV_PART_ITEMS);
+    lv_obj_set_style_text_color(kb, lv_color_hex(0xF3F5F2), LV_PART_ITEMS);
+    lv_obj_set_style_pad_row(kb, 8, 0); lv_obj_set_style_pad_column(kb, 4, 0);
+    lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_LOWER, lower_map, letter_ctrl);
+    lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_UPPER, upper_map, letter_ctrl);
+    lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_SPECIAL, special_map, symbol_ctrl);
+    lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_USER_1, extra_map, symbol_ctrl);
+    lv_keyboard_set_mode(kb, LV_KEYBOARD_MODE_TEXT_LOWER);
+    lv_keyboard_set_popovers(kb, true); lv_keyboard_set_textarea(kb, textarea);
+    lv_obj_add_event_cb(kb, keyboard_event, LV_EVENT_ALL, NULL);
+    lv_obj_t *space = label(kb, "空格", 0, 0, 72);
+    lv_obj_set_style_text_align(space, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(space, LV_ALIGN_BOTTOM_MID, 0, -16);
+    lv_obj_set_clickable(space, false);
+    return kb;
+}
 static void page(int next)
 {
     s_page = next;
     if(s_keyboard) lv_obj_delete(s_keyboard);
     s_password = s_keyboard = NULL;
-    lv_obj_clean(s_content); watch_wifi_status(&s_status); s_revision = s_status.revision;
-    const char *titles[] = {"设置", "Wi-Fi", "输入密码", "连接 Wi-Fi", "屏幕亮度", "系统更新"};
+    lv_obj_clean(s_content);
+    watch_wifi_status(&s_status); s_revision = s_status.revision;
+    watch_weather_snapshot(&s_weather);
+    s_weather_rev = s_weather.revision;
+    s_weather_search_rev = s_weather.search_revision;
+    const char *titles[] = {"设置", "Wi-Fi", "天气", "切换城市", "搜索城市", "输入密码", "连接 Wi-Fi", "屏幕亮度", "音效", "系统更新"};
     lv_label_set_text(s_title, titles[next]);
     if(next == HOME) {
-        home_row("网络", s_status.state == WATCH_WIFI_CONNECTED ? "已连接" : s_status.enabled ? "未连接" : "已关闭", 18, NETWORK);
+        lv_obj_t *list = lv_obj_create(s_content);
+        lv_obj_set_pos(list, 0, 0); lv_obj_set_size(list, 362, 336);
+        lv_obj_set_style_bg_opa(list, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(list, 0, 0);
+        lv_obj_set_style_pad_all(list, 0, 0); lv_obj_set_scroll_dir(list, LV_DIR_VER);
+
+        home_row(list, "网络", s_status.state == WATCH_WIFI_CONNECTED ? "已连接" : s_status.enabled ? "未连接" : "已关闭", 2, NETWORK);
+        char wdetail[80];
+        if(s_weather.has_data && !s_weather.stale) {
+            char tstr[16]; watch_weather_format_temp_whole(s_weather.data.temp_c10, tstr, sizeof(tstr));
+            snprintf(wdetail, sizeof(wdetail), "%s %s %s", s_weather.city.name, tstr,
+                     watch_weather_wmo_label(s_weather.data.wmo_code));
+        } else if(s_weather.has_data && s_weather.stale) {
+            snprintf(wdetail, sizeof(wdetail), "%s 已过期", s_weather.city.name);
+        } else {
+            snprintf(wdetail, sizeof(wdetail), "%s 未更新", s_weather.city.name);
+        }
+        home_row(list, "天气", wdetail, 70, WEATHER);
         char text[48]; snprintf(text, sizeof(text), "当前 %u%%", s_brightness);
-        home_row("屏幕亮度", text, 96, BRIGHTNESS);
-        lv_obj_t *row = button(s_content, "", 8, 174, 346, 68, 16);
+        home_row(list, "屏幕亮度", text, 138, BRIGHTNESS);
+        lv_obj_t *row = button(list, "", 8, 206, 346, 62, 16);
         lv_obj_set_style_pad_all(row, 0, 0); lv_obj_set_style_border_width(row, 0, 0);
         lv_obj_set_scrollable(row, false);
-        lv_obj_t *name = label(row, "桌面时钟", 20, 8, 210);
+        lv_obj_t *name = label(row, "桌面时钟", 20, 4, 210);
         lv_obj_set_clickable(name, false);
         lv_obj_t *state = label(row, s_home_clock_save_failed ? "未保存，请重试" :
-            s_home_clock_enabled ? "已开启" : "已关闭", 20, 38, 210);
+            s_home_clock_enabled ? "已开启" : "已关闭", 20, 32, 210);
+        lv_label_set_long_mode(state, LV_LABEL_LONG_MODE_DOTS);
+        lv_obj_set_height(state, 28);
         lv_obj_set_clickable(state, false);
         lv_obj_set_style_text_color(state, lv_color_hex(0xA9B0A4), 0);
         lv_obj_t *toggle = lv_switch_create(row);
-        lv_obj_set_pos(toggle, 254, 10); lv_obj_set_size(toggle, 76, 48);
+        lv_obj_set_pos(toggle, 254, 7); lv_obj_set_size(toggle, 76, 48);
         lv_obj_set_style_bg_color(toggle, lv_color_hex(0xB5CF83), LV_PART_INDICATOR | LV_STATE_CHECKED);
         lv_obj_set_style_bg_color(toggle, lv_color_hex(0x182111), LV_PART_KNOB);
         if(s_home_clock_enabled) lv_obj_add_state(toggle, LV_STATE_CHECKED);
         lv_obj_add_event_cb(toggle, action, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)16);
-        home_row("系统更新", "功能待接入", 252, UPDATE);
-        lv_obj_t *hint = label(s_content, "按 BOOT 返回", 66, 340, 230);
+        char adetail[32];
+        if(watch_audio_is_enabled()) snprintf(adetail, sizeof(adetail), "已开启 · %u%%", (unsigned)watch_audio_get_volume());
+        else snprintf(adetail, sizeof(adetail), "已静音");
+        home_row(list, "音效", adetail, 274, SOUND);
+        home_row(list, "系统更新", "功能待接入", 342, UPDATE);
+        lv_obj_t *hint = label(s_content, "按 BOOT 返回", 66, 342, 230);
         lv_obj_set_style_text_align(hint, LV_TEXT_ALIGN_CENTER, 0);
+    } else if(next == WEATHER) {
+        lv_obj_t *hero = card_box(s_content, 8, 4, 346, 128);
+        lv_obj_t *city_lbl = label(hero, s_weather.city.name, 16, 8, 206);
+        lv_label_set_long_mode(city_lbl, LV_LABEL_LONG_MODE_DOTS);
+        lv_obj_set_height(city_lbl, 30);
+
+        char tag[24];
+        uint32_t tag_color = 0xA9B0A4;
+        if(s_weather.state == WATCH_WEATHER_UPDATING) {
+            snprintf(tag, sizeof(tag), "更新中…");
+            tag_color = 0xB5CF83;
+        } else if(s_weather.has_data && s_weather.stale) {
+            snprintf(tag, sizeof(tag), "已过期");
+            tag_color = 0xE8B546;
+        } else if(s_weather.has_data && strlen(s_weather.data.observed_at) >= 16) {
+            snprintf(tag, sizeof(tag), "%.5s", s_weather.data.observed_at + 11);
+        } else {
+            snprintf(tag, sizeof(tag), "未更新");
+        }
+        lv_obj_t *tag_lbl = label(hero, tag, 224, 8, 108);
+        lv_obj_set_style_text_align(tag_lbl, LV_TEXT_ALIGN_RIGHT, 0);
+        lv_obj_set_style_text_color(tag_lbl, lv_color_hex(tag_color), 0);
+
+        char tmain[16] = "--°C";
+        if(s_weather.has_data) watch_weather_format_temp_whole(s_weather.data.temp_c10, tmain, sizeof(tmain));
+        lv_obj_t *temp_lbl = lv_label_create(hero);
+        lv_label_set_text(temp_lbl, tmain);
+        lv_obj_set_style_text_font(temp_lbl, &lv_font_montserrat_48, 0);
+        lv_obj_set_style_text_color(temp_lbl, lv_color_hex(0xFFFDF5), 0);
+        lv_obj_set_pos(temp_lbl, 16, 40); lv_obj_set_width(temp_lbl, 168);
+
+        lv_obj_t *cond_lbl = label(hero, s_weather.has_data ? watch_weather_wmo_label(s_weather.data.wmo_code) : "--",
+                                   186, 40, 146);
+        lv_obj_set_style_text_align(cond_lbl, LV_TEXT_ALIGN_RIGHT, 0);
+        lv_obj_set_style_text_color(cond_lbl, lv_color_hex(0xB5CF83), 0);
+
+        char hum[24] = "";
+        if(s_weather.has_data) snprintf(hum, sizeof(hum), "湿度 %u%%", (unsigned)s_weather.data.humidity);
+        lv_obj_t *hum_lbl = label(hero, hum, 186, 68, 146);
+        lv_obj_set_style_text_align(hum_lbl, LV_TEXT_ALIGN_RIGHT, 0);
+        lv_obj_set_style_text_color(hum_lbl, lv_color_hex(0xA9B0A4), 0);
+
+        char status_line[96];
+        uint32_t status_color = 0xA9B0A4;
+        if(s_weather.state == WATCH_WEATHER_UPDATING) {
+            snprintf(status_line, sizeof(status_line), "正在更新天气…");
+            status_color = 0xB5CF83;
+        } else if(s_weather.state == WATCH_WEATHER_FAILED) {
+            snprintf(status_line, sizeof(status_line), "%s", s_weather.message);
+            status_color = 0xE8B546;
+        } else if(s_weather.has_data && s_weather.stale) {
+            snprintf(status_line, sizeof(status_line), "数据已过期，请刷新");
+            status_color = 0xE8B546;
+        } else if(s_weather.has_data && s_weather.data.day_count > 0) {
+            snprintf(status_line, sizeof(status_line), "数据来源 Open-Meteo");
+        } else {
+            snprintf(status_line, sizeof(status_line), "%s",
+                     !s_status.enabled ? "Wi-Fi 已关闭" : s_weather.message);
+        }
+        lv_obj_t *st_lbl = label(hero, status_line, 16, 98, 314);
+        lv_label_set_long_mode(st_lbl, LV_LABEL_LONG_MODE_DOTS);
+        lv_obj_set_height(st_lbl, 28);
+        lv_obj_set_style_text_color(st_lbl, lv_color_hex(status_color), 0);
+
+        lv_obj_t *fc = card_box(s_content, 8, 140, 346, 144);
+        if(s_weather.has_data && s_weather.data.day_count > 0) {
+            static const char *const k_day_names[3] = {"今天", "明天", "后天"};
+            for(unsigned i = 0; i < s_weather.data.day_count && i < 3; i++) {
+                int ry = 12 + (int)i * 42;
+                label(fc, k_day_names[i], 16, ry, 76);
+                lv_obj_t *dc = label(fc, watch_weather_wmo_label(s_weather.data.days[i].wmo_code), 96, ry, 108);
+                lv_label_set_long_mode(dc, LV_LABEL_LONG_MODE_DOTS);
+                lv_obj_set_height(dc, 30);
+                lv_obj_set_style_text_color(dc, lv_color_hex(0xB5CF83), 0);
+                char rng[24];
+                watch_weather_format_range(s_weather.data.days[i].temp_min_c10,
+                                           s_weather.data.days[i].temp_max_c10, rng, sizeof(rng));
+                lv_obj_t *dr = label(fc, rng, 206, ry, 124);
+                lv_obj_set_style_text_align(dr, LV_TEXT_ALIGN_RIGHT, 0);
+            }
+        } else {
+            lv_obj_t *empty = label(fc, !s_status.enabled ? "Wi-Fi 已关闭\n请先在网络中开启" :
+                                    "暂无天气数据\n联网后点击刷新", 16, 40, 314);
+            lv_obj_set_style_text_align(empty, LV_TEXT_ALIGN_CENTER, 0);
+            lv_obj_set_style_text_color(empty, lv_color_hex(0xA9B0A4), 0);
+        }
+
+        lv_obj_t *refresh_btn = button(s_content,
+            s_weather.state == WATCH_WEATHER_UPDATING ? "更新中…" : "刷新", 8, 294, 166, 56, 20);
+        if(s_weather.state == WATCH_WEATHER_UPDATING || !s_status.enabled)
+            lv_obj_add_state(refresh_btn, LV_STATE_DISABLED);
+        button(s_content, "切换城市", 188, 294, 166, 56, 21);
+    } else if(next == WEATHER_CITY) {
+        button(s_content, "搜索其他城市…", 8, 0, 346, 54, 22);
+        char cur_line[80];
+        if(s_weather.city_save_failed) snprintf(cur_line, sizeof(cur_line), "保存失败，请重试");
+        else snprintf(cur_line, sizeof(cur_line), "当前：%s", s_weather.city.name);
+        lv_obj_t *cur = label(s_content, cur_line, 8, 60, 346);
+        lv_label_set_long_mode(cur, LV_LABEL_LONG_MODE_DOTS);
+        lv_obj_set_height(cur, 30);
+        lv_obj_set_style_text_color(cur, lv_color_hex(s_weather.city_save_failed ? 0xE8B546 : 0xA9B0A4), 0);
+
+        lv_obj_t *list = lv_obj_create(s_content);
+        lv_obj_set_pos(list, 0, 96); lv_obj_set_size(list, 362, 256);
+        lv_obj_set_style_bg_opa(list, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(list, 0, 0);
+        lv_obj_set_style_pad_all(list, 0, 0); lv_obj_set_scroll_dir(list, LV_DIR_VER);
+        unsigned n = watch_weather_preset_count();
+        for(unsigned i = 0; i < n; i++) {
+            const watch_weather_city_t *c = watch_weather_preset_at(i);
+            bool active = (c->lat_e4 == s_weather.city.lat_e4 && c->lon_e4 == s_weather.city.lon_e4 &&
+                           strcmp(c->name, s_weather.city.name) == 0);
+            char item[72];
+            snprintf(item, sizeof(item), "%s%s  %s", active ? LV_SYMBOL_OK " " : "", c->name, c->region);
+            lv_obj_t *b = button(list, item, 8, (int)i * 66, 346, 58, 200 + (int)i);
+            if(active) {
+                lv_obj_set_style_bg_color(b, lv_color_hex(0xB5CF83), 0);
+                lv_obj_set_style_text_color(b, lv_color_hex(0x182111), 0);
+            }
+        }
+    } else if(next == WEATHER_SEARCH) {
+        s_password = lv_textarea_create(s_content);
+        lv_obj_set_pos(s_password, 4, 6); lv_obj_set_size(s_password, 292, 54);
+        lv_textarea_set_one_line(s_password, true);
+        lv_textarea_set_max_length(s_password, 32);
+        lv_textarea_set_placeholder_text(s_password, "城市拼音或英文");
+        if(s_search_draft[0]) lv_textarea_set_text(s_password, s_search_draft);
+        lv_obj_set_style_bg_color(s_password, lv_color_hex(0x252B24), 0);
+        lv_obj_set_style_text_color(s_password, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+        lv_obj_set_style_text_color(s_password, lv_color_hex(0xFFFFFF), LV_PART_CURSOR);
+        lv_obj_set_style_text_color(s_password, lv_color_hex(0xA9B0A4), LV_PART_TEXTAREA_PLACEHOLDER);
+        lv_obj_set_style_border_color(s_password, lv_color_hex(0x4C5548), 0);
+        if(s_search_results_mode) {
+            lv_obj_add_event_cb(s_password, action, LV_EVENT_CLICKED, (void *)(intptr_t)24);
+        }
+        button(s_content, LV_SYMBOL_OK, 304, 6, 54, 54, 23);
+
+        if(!s_search_results_mode) {
+            lv_obj_t *hint = label(s_content, "输入拼音或英文，如 Shanghai", 8, 68, 346);
+            lv_obj_set_style_text_color(hint, lv_color_hex(0xA9B0A4), 0);
+            s_keyboard = create_qwerty_keyboard(s_password);
+        } else {
+            const char *msg = s_weather.city_save_failed ? "保存失败，请重试" :
+                s_weather.search_message[0] ? s_weather.search_message : "正在搜索城市…";
+            lv_obj_t *st = label(s_content, msg, 8, 68, 346);
+            lv_label_set_long_mode(st, LV_LABEL_LONG_MODE_DOTS);
+            lv_obj_set_height(st, 30);
+            lv_obj_set_style_text_color(st, lv_color_hex(
+                (s_weather.city_save_failed || s_weather.search_state == WATCH_SEARCH_FAILED) ? 0xE8B546 : 0xA9B0A4), 0);
+
+            lv_obj_t *list = lv_obj_create(s_content);
+            lv_obj_set_pos(list, 0, 104); lv_obj_set_size(list, 362, 248);
+            lv_obj_set_style_bg_opa(list, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(list, 0, 0);
+            lv_obj_set_style_pad_all(list, 0, 0); lv_obj_set_scroll_dir(list, LV_DIR_VER);
+            for(unsigned i = 0; i < s_weather.search_count; i++) {
+                char line[104];
+                if(s_weather.search_results[i].region[0])
+                    snprintf(line, sizeof(line), "%s, %s", s_weather.search_results[i].name, s_weather.search_results[i].region);
+                else
+                    snprintf(line, sizeof(line), "%s", s_weather.search_results[i].name);
+                lv_obj_t *b = button(list, line, 8, (int)i * 66, 346, 58, 300 + (int)i);
+                lv_obj_t *cap = lv_obj_get_child(b, 0);
+                if(cap) lv_label_set_long_mode(cap, LV_LABEL_LONG_MODE_DOTS);
+            }
+            if(s_weather.search_state == WATCH_SEARCH_EMPTY || s_weather.search_state == WATCH_SEARCH_FAILED) {
+                button(list, "重新输入", 8, 12, 346, 56, 24);
+            }
+        }
     } else if(next == NETWORK) {
         network_switch_row("Wi-Fi",s_wifi_toggle_failed ? "请重试" : s_status.enabled ? "已开启" : "已关闭",0,s_status.enabled,15);
         network_switch_row("离线15分钟关闭",s_offline_save_failed ? "未保存，请重试" :
@@ -235,25 +544,7 @@ static void page(int next)
         lv_obj_set_style_border_color(s_password, lv_color_hex(0x4C5548), 0);
         button(s_content, LV_SYMBOL_EYE_OPEN, 260, 42, 48, 58, 12);
         button(s_content, LV_SYMBOL_OK, 314, 42, 48, 58, 11);
-        s_keyboard = lv_keyboard_create(s_screen);
-        lv_obj_set_align(s_keyboard, LV_ALIGN_TOP_LEFT);
-        lv_obj_set_pos(s_keyboard, 24, 210); lv_obj_set_size(s_keyboard, 362, 230);
-        lv_obj_set_style_text_font(s_keyboard, &lv_font_montserrat_24, 0);
-        lv_obj_set_style_bg_color(s_keyboard, lv_color_hex(0x090B0B), 0);
-        lv_obj_set_style_bg_color(s_keyboard, lv_color_hex(0x252B24), LV_PART_ITEMS);
-        lv_obj_set_style_text_color(s_keyboard, lv_color_hex(0xF3F5F2), LV_PART_ITEMS);
-        lv_obj_set_style_pad_row(s_keyboard, 8, 0); lv_obj_set_style_pad_column(s_keyboard, 4, 0);
-        lv_keyboard_set_map(s_keyboard, LV_KEYBOARD_MODE_TEXT_LOWER, lower_map, letter_ctrl);
-        lv_keyboard_set_map(s_keyboard, LV_KEYBOARD_MODE_TEXT_UPPER, upper_map, letter_ctrl);
-        lv_keyboard_set_map(s_keyboard, LV_KEYBOARD_MODE_SPECIAL, special_map, symbol_ctrl);
-        lv_keyboard_set_map(s_keyboard, LV_KEYBOARD_MODE_USER_1, extra_map, symbol_ctrl);
-        lv_keyboard_set_mode(s_keyboard, LV_KEYBOARD_MODE_TEXT_LOWER);
-        lv_keyboard_set_popovers(s_keyboard, true); lv_keyboard_set_textarea(s_keyboard, s_password);
-        lv_obj_add_event_cb(s_keyboard, keyboard_event, LV_EVENT_ALL, NULL);
-        lv_obj_t *space = label(s_keyboard, "空格", 0, 0, 72);
-        lv_obj_set_style_text_align(space, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_align(space, LV_ALIGN_BOTTOM_MID, 0, -16);
-        lv_obj_set_clickable(space, false);
+        s_keyboard = create_qwerty_keyboard(s_password);
     } else if(next == RESULT) {
         label(s_content, s_waiting || s_status.state == WATCH_WIFI_CONNECTING ? "正在连接…" :
             !s_ready ? "网络初始化失败，请重启" :
@@ -273,6 +564,29 @@ static void page(int next)
         lv_obj_add_event_cb(slider, brightness_event, LV_EVENT_VALUE_CHANGED, NULL);
         lv_obj_add_event_cb(slider, brightness_event, LV_EVENT_RELEASED, NULL);
         label(s_content, "拖动调节，松手保存\n时钟页保持低亮度", 8, 190, 346);
+    } else if(next == SOUND) {
+        bool en = watch_audio_is_enabled();
+        uint8_t vol = watch_audio_get_volume();
+        network_switch_row("互动音效", s_audio_save_failed ? "未保存，请重试" :
+            en ? "已开启" : "已静音", 4, en, 18);
+        char vtext[32];
+        if(en) snprintf(vtext, sizeof(vtext), "音量  %u%%", (unsigned)vol);
+        else snprintf(vtext, sizeof(vtext), "音量  已静音");
+        s_value = label(s_content, vtext, 8, 88, 346);
+        lv_obj_t *slider = lv_slider_create(s_content);
+        lv_obj_set_pos(slider, 20, 132); lv_obj_set_size(slider, 318, 24);
+        lv_obj_set_style_bg_color(slider, lv_color_hex(0xB5CF83), LV_PART_INDICATOR);
+        lv_obj_set_style_bg_color(slider, lv_color_hex(0xB5CF83), LV_PART_KNOB);
+        lv_slider_set_range(slider, WATCH_AUDIO_MIN_VOLUME, WATCH_AUDIO_MAX_VOLUME);
+        lv_slider_set_value(slider, vol, LV_ANIM_OFF);
+        if(!en) lv_obj_add_state(slider, LV_STATE_DISABLED);
+        lv_obj_add_event_cb(slider, volume_event, LV_EVENT_VALUE_CHANGED, NULL);
+        lv_obj_add_event_cb(slider, volume_event, LV_EVENT_RELEASED, NULL);
+        lv_obj_t *test_btn = button(s_content, "试听音效", 8, 184, 346, 56, 19);
+        if(!en) lv_obj_add_state(test_btn, LV_STATE_DISABLED);
+        lv_obj_t *hint = label(s_content, s_audio_vol_save_failed ? "音量未保存，请重试" :
+            "仅互动时发声\n夜间自动静音", 8, 258, 346);
+        lv_obj_set_style_text_color(hint, lv_color_hex(s_audio_vol_save_failed ? 0xE8B546 : 0xA9B0A4), 0);
     } else label(s_content, "更新功能待接入", 8, 40, 346);
 }
 bool watch_settings_active(void) { return s_active; }
@@ -281,29 +595,64 @@ void watch_settings_exit(void) { page(HOME); s_active = false; watch_clock_setti
 void watch_settings_back(void)
 {
     if(!s_active) return;
+    if(s_page == WEATHER_SEARCH) { s_search_results_mode = false; page(WEATHER_CITY); return; }
+    if(s_page == WEATHER_CITY) { page(WEATHER); return; }
     if(s_page != HOME) { s_waiting = false; page(HOME); return; }
     watch_settings_exit();
+}
+static void maybe_sleep_boot_timer(void)
+{
+    if(!s_timer || !s_blanked || s_active || !watch_power_deep_idle_enabled()) return;
+    if(s_boot_pressed || !gpio_get_level(GPIO_NUM_0)) return;
+    if(s_boot_burst && (int32_t)(lv_tick_get() - s_boot_burst_until) < 0) return;
+    s_boot_burst = false;
+    if(watch_power_arm_boot_irq(true)) lv_timer_pause(s_timer);
+}
+static void boot_wake_cb(unsigned events)
+{
+    if(!(events & WATCH_WAKE_BOOT) || !s_timer) return;
+    s_boot_burst = true;
+    s_boot_burst_until = lv_tick_get() + 1500;
+    lv_timer_resume(s_timer);
+    lv_timer_ready(s_timer);
+}
+void watch_settings_set_blanked(bool blanked)
+{
+    s_blanked = blanked;
+    if(!s_timer) return;
+    if(!blanked) {
+        s_boot_burst = false;
+        watch_power_arm_boot_irq(false);
+        lv_timer_resume(s_timer);
+        return;
+    }
+    maybe_sleep_boot_timer();
 }
 static void tick(lv_timer_t *timer)
 {
     (void)timer;
-    static bool pressed; static uint32_t edge;
     bool down = !gpio_get_level(GPIO_NUM_0);
-    if(down != pressed && lv_tick_get() - edge > 50) {
-        edge = lv_tick_get(); pressed = down;
+    if(down != s_boot_pressed && lv_tick_get() - s_boot_edge > 50) {
+        s_boot_edge = lv_tick_get(); s_boot_pressed = down;
         if(!down) {
             lv_display_trigger_activity(NULL);
             if(s_active) watch_settings_back();
             else { s_active = true; s_waiting = false; watch_clock_settings_open(s_screen); page(HOME); }
         }
     }
-    if(!s_active) return;
+    if(!s_active) { maybe_sleep_boot_timer(); return; }
     if(lv_display_get_inactive_time(NULL) > 60000) {
         watch_settings_exit(); return;
     }
     watch_wifi_status_t status; watch_wifi_status(&status);
     if(status.revision != s_revision && (s_page == NETWORK || s_page == RESULT)) {
         if(status.state != WATCH_WIFI_CONNECTING && status.state != WATCH_WIFI_SCANNING) s_waiting = false;
+        page(s_page);
+        return;
+    }
+    watch_weather_snapshot_t weather; watch_weather_snapshot(&weather);
+    if((weather.revision != s_weather_rev && (s_page == HOME || s_page == WEATHER || s_page == WEATHER_CITY)) ||
+       (weather.search_revision != s_weather_search_rev && s_page == WEATHER_SEARCH && s_search_results_mode)) {
         page(s_page);
     }
 }
@@ -336,7 +685,8 @@ void watch_settings_init(void)
     s_content = lv_obj_create(s_screen); lv_obj_set_pos(s_content, 24, 94); lv_obj_set_size(s_content, 362, 380);
     lv_obj_set_style_bg_opa(s_content, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(s_content, 0, 0);
     lv_obj_set_style_pad_all(s_content, 0, 0); lv_obj_set_scrollable(s_content, false);
-    lv_timer_create(tick, 50, NULL);
+    s_timer = lv_timer_create(tick, 50, NULL);
+    watch_power_register_wake_cb(boot_wake_cb);
     if(!s_ready) { /* Initialization failure is shown instead of a fake connection state. */
         s_status.state = WATCH_WIFI_FAILED;
     }

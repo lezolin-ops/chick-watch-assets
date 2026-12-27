@@ -4,6 +4,7 @@
 #include "watch_wifi_policy.h"
 #include "esp_timer.h"
 #include "watch_time_sync.h"
+#include "watch_weather.h"
 #include "esp_log.h"
 #include "esp_event.h"
 #include "esp_netif.h"
@@ -28,6 +29,7 @@ static bool s_has_saved;
 static unsigned s_reason;
 static int64_t s_offline_since=-1;
 static watch_wifi_retry_t s_retry;
+static bool s_deep_ps;
 
 static bool wifi_enabled(void)
 {
@@ -56,7 +58,10 @@ static void event(void *arg, esp_event_base_t base, int32_t id, void *data)
         xSemaphoreGive(s_lock);
         xEventGroupSetBits(s_events, GOT_IP);
         ESP_LOGI("watch_wifi", "Connected; acquired IP " IPSTR, IP2STR(&ip->ip_info.ip));
-        if(enabled) watch_time_sync_network_ready();
+        if(enabled) {
+            watch_time_sync_network_ready();
+            watch_weather_network_ready();
+        }
     } else if(base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         s_reason = ((wifi_event_sta_disconnected_t *)data)->reason;
         xSemaphoreTake(s_lock, portMAX_DELAY);
@@ -80,9 +85,19 @@ static bool save_config(const wifi_config_t *config)
     nvs_close(nvs);
     return err == ESP_OK;
 }
+static void restore_ps(void)
+{
+    if(!s_lock) return;
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    bool enabled = s_status.enabled;
+    bool deep = s_deep_ps;
+    xSemaphoreGive(s_lock);
+    if(enabled) esp_wifi_set_ps(deep ? WIFI_PS_MAX_MODEM : WIFI_PS_MIN_MODEM);
+}
 static void connect_network(const wifi_config_t *config)
 {
     if(!wifi_enabled()) return;
+    esp_wifi_set_ps(WIFI_PS_MIN_MODEM);
     state(WATCH_WIFI_CONNECTING, "正在连接…");
     xSemaphoreTake(s_lock, portMAX_DELAY);
     memcpy(s_status.ssid, config->sta.ssid, 32); s_status.ssid[32] = 0;
@@ -95,7 +110,7 @@ static void connect_network(const wifi_config_t *config)
     wifi_config_t mutable_config = *config;
     esp_err_t err = esp_wifi_set_config(WIFI_IF_STA, &mutable_config);
     memset(&mutable_config, 0, sizeof(mutable_config));
-    if(err != ESP_OK) { state(WATCH_WIFI_FAILED, "网络配置无效"); return; }
+    if(err != ESP_OK) { state(WATCH_WIFI_FAILED, "网络配置无效"); restore_ps(); return; }
     bool success = false;
     for(int attempt = 0; attempt < 2; attempt++) {
         xEventGroupClearBits(s_events, GOT_IP | DISCONNECTED);
@@ -129,16 +144,18 @@ static void connect_network(const wifi_config_t *config)
         ESP_LOGW("watch_wifi", "Connection failed; reason=%u", s_reason);
         ESP_LOGI("watch_wifi", "Reconnect backoff: next round in %us (stage=%u)",delay,s_retry.stage);
     }
+    restore_ps();
 }
 static void scan_networks(void)
 {
+    esp_wifi_set_ps(WIFI_PS_MIN_MODEM);
     state(WATCH_WIFI_SCANNING, "正在搜索 Wi-Fi…");
     wifi_scan_config_t config = {0};
     esp_err_t err = esp_wifi_scan_start(&config, true);
     wifi_ap_record_t records[WATCH_WIFI_MAX_APS];
     uint16_t count = WATCH_WIFI_MAX_APS;
     if(err == ESP_OK) err = esp_wifi_scan_get_ap_records(&count, records);
-    if(err != ESP_OK) { esp_wifi_clear_ap_list(); state(WATCH_WIFI_FAILED, "搜索失败，请重试"); return; }
+    if(err != ESP_OK) { esp_wifi_clear_ap_list(); state(WATCH_WIFI_FAILED, "搜索失败，请重试"); restore_ps(); return; }
     xSemaphoreTake(s_lock, portMAX_DELAY);
     s_status.count = 0;
     for(unsigned i = 0; i < count; i++) {
@@ -151,6 +168,7 @@ static void scan_networks(void)
     bool connected = s_status.ip[0] != 0;
     xSemaphoreGive(s_lock);
     state(connected ? WATCH_WIFI_CONNECTED : WATCH_WIFI_IDLE, "仅支持 2.4 GHz 网络");
+    restore_ps();
 }
 static void worker(void *arg)
 {
@@ -177,8 +195,11 @@ static void worker(void *arg)
                 } else {
                     esp_err_t err=esp_wifi_start();
                     if(err!=ESP_OK) state(WATCH_WIFI_FAILED,"Wi-Fi 开启失败");
-                    else if(s_has_saved) connect_network(&s_saved);
-                    else scan_networks();
+                    else {
+                        restore_ps();
+                        if(s_has_saved) connect_network(&s_saved);
+                        else scan_networks();
+                    }
                 }
             } else if(command.scan) scan_networks(); else {
                 watch_wifi_retry_reset(&s_retry);
@@ -286,4 +307,16 @@ esp_err_t watch_wifi_set_offline_auto_off(bool enabled)
     if(err==ESP_OK){err=nvs_set_u8(nvs,"offline_off",enabled);if(err==ESP_OK)err=nvs_commit(nvs);nvs_close(nvs);}
     if(err==ESP_OK){s_status.offline_auto_off=enabled;s_status.revision++;}
     xSemaphoreGive(s_lock);return err;
+}
+
+void watch_wifi_set_power_save(bool deep_sleep)
+{
+    if(!s_lock) return;
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    bool changed = (s_deep_ps != deep_sleep);
+    s_deep_ps = deep_sleep;
+    bool busy = (s_status.state == WATCH_WIFI_SCANNING || s_status.state == WATCH_WIFI_CONNECTING);
+    bool apply = changed && s_status.enabled && !busy;
+    xSemaphoreGive(s_lock);
+    if(apply) esp_wifi_set_ps(deep_sleep ? WIFI_PS_MAX_MODEM : WIFI_PS_MIN_MODEM);
 }

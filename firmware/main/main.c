@@ -10,10 +10,12 @@
 #include "pet.h"
 #include "watch_clock.h"
 #include "watch_settings.h"
+#include "watch_weather.h"
 #include "watch_power.h"
 #include "watch_battery_log.h"
 #include "watch_idle_diag.h"
 #include "watch_steps.h"
+#include "watch_audio.h"
 
 static const char *TAG = "pet_watch";
 
@@ -24,7 +26,20 @@ void app_main(void)
         nvs_flash_erase();
         nvs_flash_init();
     }
-    bsp_display_start();
+    bsp_display_cfg_t disp_cfg = {
+        .lvgl_port_cfg = ESP_LVGL_PORT_INIT_CONFIG(),
+        .buffer_size = BSP_LCD_DRAW_BUFF_SIZE,
+        .double_buffer = BSP_LCD_DRAW_BUFF_DOUBLE,
+        .flags = {
+            .buff_dma = false,
+            .buff_spiram = true,
+        },
+    };
+    if(WATCH_POWER_ENABLED && WATCH_OPT_DEEP_IDLE) {
+        /* Touch uses GPIO38 event IRQ; keys/RTC use watch_power wake events. */
+        disp_cfg.lvgl_port_cfg.task_max_sleep_ms = 30000;
+    }
+    bsp_display_start_with_config(&disp_cfg);
     ESP_LOGI(TAG, "display started, creating pet");
 
     /* 2026-10-11：USB 供电（无电池）场景下背光 100% 全亮电流过大 → 电压跌落导致
@@ -34,6 +49,10 @@ void app_main(void)
     bsp_display_lock(0);
     pet_create(lv_screen_active(), 410, 502);
     watch_clock_create(lv_screen_active());
+    err = watch_weather_init();
+    if(err != ESP_OK) ESP_LOGW(TAG, "Weather service unavailable: %s", esp_err_to_name(err));
+    err = watch_audio_init();
+    if(err != ESP_OK) ESP_LOGW(TAG, "Audio unavailable: %s", esp_err_to_name(err));
     watch_settings_init();
     err = watch_power_init();
     if(err != ESP_OK) ESP_LOGW(TAG, "Power optimization unavailable: %s", esp_err_to_name(err));

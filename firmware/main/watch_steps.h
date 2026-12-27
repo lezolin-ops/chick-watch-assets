@@ -25,3 +25,6 @@ void watch_steps_request_irq_probe(void);
 
 /* Explicit 60-second raw CSV capture; never active by default. */
 void watch_steps_request_capture(void);
+
+/* Notifies the step worker of black-screen transitions for adaptive idle polling. */
+void watch_steps_set_blanked(bool blanked);

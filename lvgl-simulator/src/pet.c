@@ -92,6 +92,8 @@ typedef struct {
     uint32_t happy_started, happy_last;
     bool happy_used, happy_timer_paused, happy_smiling;
     uint8_t happy_blink_stage;
+    const lv_image_dsc_t *happy_prev_base; /* posture before the happy response */
+    bool happy_prev_seated;
 } pet_runtime_t;
 
 static pet_runtime_t s_pet;
@@ -703,6 +705,7 @@ static void update_tuft(void)
 
 /* Preview workbench: freeze daily behavior; only the selected demo action drives. */
 static bool demo_mode = false;
+static bool demo_jump_only = false; /* sim: loop only segment 1 (standing jump), no walk/flap */
 /* Isolated layer for AI keyframes, sibling of the legacy character body. */
 static lv_obj_t *s_demo_img = NULL;
 /* Isolated layer for the cropped RGB565A8 keyframes. These no longer fill the
@@ -713,6 +716,7 @@ static const lv_image_dsc_t * const ai_seq[];
 /* Click dispatches one owned timeline; no independent click-bounce animation. */
 static void happy_progress_cb(void *var, int32_t value);
 static int happy_last_kf = -1;
+static int happy_seg = -1; /* current segment of the happy action sequence */
 static void happy_kf_hide(void);
 static void happy_finish(void)
 {
@@ -729,6 +733,19 @@ static void happy_finish(void)
     lv_obj_set_style_translate_y(s_pet.jump,0,0);
     happy_last_kf=-1;
     happy_kf_hide();
+    happy_seg=-1;
+    /* Reset the walk translation so the next segment starts from center. */
+    s_pet.x=0;
+    lv_obj_set_style_translate_x(s_pet.pet,0,0);
+    /* Standing pose is the base: the AI reset frame is standing, so switch
+     * the procedural body back to the standing front frame (index 3) for a
+     * continuous handoff -- no seated/standing jump at the end of the move.
+     * The daily timer then resumes and drives the normal behavior. */
+    if(s_pet.front_base) {
+        lv_img_set_src(s_pet.img, pet_color_image(frames[s_pet.direction<0][3]));
+        s_pet.front_base = pet_color_image(frames[s_pet.direction<0][3]);
+        s_pet.front_seated = false;
+    }
     render_eyes();
     if(demo_mode) {
         /* Hold the sequence's own first frame through the rest gap; legacy
@@ -744,11 +761,10 @@ static void happy_finish(void)
 /* AI keyframe slots. Cropped RGB565A8 by default (443 KB); the full-canvas
  * ARGB8888 originals stay compiled for A/B via pet_set_happy_kf_full(). */
 static const lv_image_dsc_t * const happy_frames[] = {
-    &pet_happy_kf_0, &pet_happy_kf_1, &pet_happy_kf_2,
-    &pet_happy_kf_3, &pet_happy_kf_4, &pet_happy_kf_5
+    &pet_happy_kf_0, &pet_happy_kf_1, &pet_happy_kf_3
 };
 static const lv_image_dsc_t * const happy_frames_full[] = {
-    &pet_happy_0, &pet_happy_1, &pet_happy_2, &pet_happy_3, &pet_happy_4, &pet_happy_5
+    &pet_happy_0, &pet_happy_1, &pet_happy_3
 };
 static bool happy_kf_full = false;
 
@@ -784,6 +800,7 @@ void pet_set_happy_kf_full(bool on)
 static void happy_kf_show(int kf, uint8_t blend)
 {
     if(!s_kf_img) return;
+    if(kf < 0) { happy_kf_hide(); return; }
     const lv_image_dsc_t * const *set = happy_kf_full ? happy_frames_full : happy_frames;
     if(happy_kf_full) {
         lv_obj_set_size(s_kf_img, 192, 192);
@@ -813,21 +830,31 @@ static void happy_kf_hide(void)
 static int happy_last_frame = -1;
 static int happy_frame_for_t(uint32_t t)
 {
-    /* Prep -> takeoff -> peak -> landing -> reset; the F5 small-hop slot (4)
-     * is intentionally skipped: no second bounce after the main jump. */
-    if(t < 150)  return 0;
-    if(t < 250)  return 1;
-    if(t < 700)  return 2;
-    if(t < 950)  return 3;
-    return 5;
+    /* Standing pose is the base: brief crouch, quick takeoff, LONG standing
+     * peak, quick landing squash, then back to the standing idle. The squat
+     * frames are transitions only -- the standing poses dominate the 1600ms. */
+    if(t < 120)  return 0;
+    if(t < 220)  return 1;
+    if(t < 800)  return -1; /* skip peak_happy (misplaced mouth on belly) */
+    if(t < 880)  return 2;  /* land_squash, was index 3 */
+    return -1; /* skip reset_idle keyframe (has misplaced mouth on belly); use base sprite */
 }
+
+/* Happy is a 3-segment action sequence, looped: standing jump + smile (AI
+ * keyframes), a happy walk out-and-back, then a wing flap. Each segment is
+ * 1600ms; the whole response repeats until the state exits (demo loops). */
+#define HAPPY_SEG_MS   1600u
+#define HAPPY_JUMP_MS  HAPPY_SEG_MS
+#define HAPPY_WALK_MS  HAPPY_SEG_MS
+#define HAPPY_FLAP_MS  HAPPY_SEG_MS
+#define HAPPY_TOTAL_MS (HAPPY_SEG_MS * 3u)
 
 static void happy_progress_cb(void *var, int32_t value)
 {
     (void)var;
     if(!s_pet.happy) return;
     uint32_t t=(uint32_t)value;
-    uint32_t run_ms = demo_mode ? AI_SEQ_MS : 1600u;
+    uint32_t run_ms = demo_jump_only ? HAPPY_SEG_MS : (demo_mode ? AI_SEQ_MS : HAPPY_TOTAL_MS);
     if(t>=run_ms) { happy_finish(); return; }
 
     if(demo_mode) {
@@ -843,46 +870,77 @@ static void happy_progress_cb(void *var, int32_t value)
         return;
     }
 
-    /* Hold a happy face through both hops and landing, then open the eyes. */
-    s_pet.happy_smiling=t>=150 && t<1400;
-    s_pet.blink_stage=t<40 ? 1 : t<100 ? 2 : t<150 ? 1 : 0;
-
-    if(happy_keyframes) {
-        /* Art-driven: the keyframes already carry the smiling eyes, so skip
-         * the programmatic eye overlay to avoid double-drawn eyes. */
-        int kf = happy_frame_for_t(t);
-        uint8_t blend = 255;
-        if(t < HAPPY_KF_FADE) blend = (uint8_t)(t * 255 / HAPPY_KF_FADE);
-        else if(t > 1600u - HAPPY_KF_FADE) blend = (uint8_t)((1600u - t) * 255 / HAPPY_KF_FADE);
-        if(kf != happy_last_kf || blend != happy_kf_blend) {
-            happy_last_kf = kf;
-            happy_kf_blend = blend;
-            happy_kf_show(kf, blend);
-        }
-        s_pet.happy_smiling = false;
-        s_pet.blink_stage = 0;
+    uint32_t seg = t / HAPPY_SEG_MS;
+    uint32_t st = t % HAPPY_SEG_MS;
+    if(seg != (uint32_t)happy_seg) {
+        /* Segment entry: the walk/flap segments have no AI keyframes, so the
+         * AI layer is hidden; the flap segment needs a standing base. */
+        if(seg >= 1 && seg != (uint32_t)happy_seg) happy_kf_hide();
+        if(seg == 2) { show_frame(3, s_pet.direction); s_pet.front_seated = false; }
+        happy_seg = (int)seg;
     }
 
-    /* Foot-anchored anticipation, takeoff, contact squash and smaller echo.
-     * Smooth interpolation makes every contact continuous instead of teleporting up. */
-    static const struct { uint16_t ms; int16_t y, sx, sy; } keys[] = {
-        {0,0,256,256}, {100,2,264,246}, {180,0,250,264},
-        {380,-22,253,260}, {650,-7,256,256}, {760,0,265,246},
-        {850,1,260,252}, {940,-5,252,261}, {1030,-9,255,258},
-        {1190,0,261,250}, {1300,1,258,253}, {1460,0,256,256},
-        {1600,0,256,256}
-    };
-    unsigned k=0;
-    while(k+1<sizeof(keys)/sizeof(keys[0])-1 && t>keys[k+1].ms) k++;
-    float u=(t-keys[k].ms)/(float)(keys[k+1].ms-keys[k].ms);
-    u=u*u*(3.0f-2.0f*u);
-    int y=(int)lroundf(keys[k].y+(keys[k+1].y-keys[k].y)*u);
-    int sx=(int)lroundf(keys[k].sx+(keys[k+1].sx-keys[k].sx)*u);
-    int sy=(int)lroundf(keys[k].sy+(keys[k+1].sy-keys[k].sy)*u);
-    lv_obj_set_style_translate_y(s_pet.jump,y,0);
-    lv_obj_set_style_transform_scale_x(s_pet.pet,sx,0);
-    lv_obj_set_style_transform_scale_y(s_pet.pet,sy,0);
-    render_eyes();
+    if(seg == 0) {
+        /* --- Segment 1: standing jump + smile --- */
+        s_pet.happy_smiling=st>=150 && st<1400;
+        s_pet.blink_stage=st<40 ? 1 : st<100 ? 2 : st<150 ? 1 : 0;
+        if(happy_keyframes) {
+            int kf = happy_frame_for_t(st);
+            uint8_t blend = 255;
+            if(st < HAPPY_KF_FADE) blend = (uint8_t)(st * 255 / HAPPY_KF_FADE);
+            else if(st > HAPPY_JUMP_MS - HAPPY_KF_FADE) blend = (uint8_t)((HAPPY_JUMP_MS - st) * 255 / HAPPY_KF_FADE);
+            if(kf != happy_last_kf || blend != happy_kf_blend) {
+                happy_last_kf = kf;
+                happy_kf_blend = blend;
+                happy_kf_show(kf, blend);
+            }
+            s_pet.happy_smiling = false;
+            s_pet.blink_stage = 0;
+        }
+        /* Foot-anchored anticipation, takeoff, contact squash and settle.
+         * Standing peak holds through 420-700ms; only one clean landing squash,
+         * then the standing idle is restored. */
+        static const struct { uint16_t ms; int16_t y, sx, sy; } keys[] = {
+            {0,0,256,256}, {120,2,264,246}, {220,0,250,264},
+            {420,-22,253,260}, {700,-8,256,256}, {800,0,265,246},
+            {880,1,260,252}, {1000,0,256,256}, {HAPPY_JUMP_MS,0,256,256}
+        };
+        unsigned k=0;
+        while(k+1<sizeof(keys)/sizeof(keys[0])-1 && st>keys[k+1].ms) k++;
+        float u=(st-keys[k].ms)/(float)(keys[k+1].ms-keys[k].ms);
+        u=u*u*(3.0f-2.0f*u);
+        int y=(int)lroundf(keys[k].y+(keys[k+1].y-keys[k].y)*u);
+        int sx=(int)lroundf(keys[k].sx+(keys[k+1].sx-keys[k].sx)*u);
+        int sy=(int)lroundf(keys[k].sy+(keys[k+1].sy-keys[k].sy)*u);
+        lv_obj_set_style_translate_y(s_pet.jump,y,0);
+        lv_obj_set_style_transform_scale_x(s_pet.pet,sx,0);
+        lv_obj_set_style_transform_scale_y(s_pet.pet,sy,0);
+    } else if(seg == 1) {
+        /* --- Segment 2: happy walk out-and-back --- */
+        uint32_t half = HAPPY_WALK_MS / 2;
+        uint32_t w = st < half ? st : st - half;
+        float total = 120.0f;
+        float travel = walk_travel(w, half, total);
+        int dir = st < half ? 1 : -1;
+        float xpos = st < half ? travel : total - travel;
+        s_pet.x = (int32_t)lroundf(xpos) * dir;
+        lv_obj_set_style_translate_x(s_pet.pet, s_pet.x, 0);
+        lv_obj_set_style_translate_y(s_pet.jump, 0, 0);
+        lv_obj_set_style_transform_scale_x(s_pet.pet, 256, 0);
+        lv_obj_set_style_transform_scale_y(s_pet.pet, 256, 0);
+        show_walk(travel, dir);
+        s_pet.happy_smiling = true;
+        render_eyes();
+    } else {
+        /* --- Segment 3: wing flap on the standing base --- */
+        lv_obj_set_style_translate_y(s_pet.jump, 0, 0);
+        lv_obj_set_style_transform_scale_x(s_pet.pet, 256, 0);
+        lv_obj_set_style_transform_scale_y(s_pet.pet, 256, 0);
+        unsigned f = wing_walk_frame(st * (WALK_STRIDE_PX / (float)WALK_CYCLE_MS));
+        show_wing_frame(f, s_pet.direction);
+        s_pet.happy_smiling = true;
+        render_eyes();
+    }
 }
 
 /* Preview workbench: when on, daily phase/walk/blink/mouth are frozen;
@@ -905,8 +963,21 @@ static bool begin_happy(void)
         lv_obj_set_style_translate_y(s_demo_img,0,0);
         lv_obj_invalidate(s_demo_img);
     }
-    if(!demo_mode) lv_timer_resume(s_pet.timer);
-    uint32_t run_ms = demo_mode ? AI_SEQ_MS : 1600u;
+    if(!demo_mode) {
+        lv_timer_resume(s_pet.timer);
+        if(happy_keyframes) {
+            /* AI keyframes are standing poses; remember the current posture so
+             * happy_finish() can restore it, then switch the procedural body
+             * to the standing front frame (index 3) so the cross-fade aligns. */
+            s_pet.happy_prev_base = s_pet.front_base;
+            s_pet.happy_prev_seated = s_pet.front_seated;
+            lv_img_set_src(s_pet.img, pet_color_image(frames[s_pet.direction<0][3]));
+            s_pet.front_base = pet_color_image(frames[s_pet.direction<0][3]);
+            s_pet.front_seated = false;
+            render_eyes();
+        }
+    }
+    uint32_t run_ms = demo_jump_only ? HAPPY_SEG_MS : (demo_mode ? AI_SEQ_MS : HAPPY_TOTAL_MS);
     lv_anim_t response;
     lv_anim_init(&response);
     lv_anim_set_var(&response,s_pet.jump);
@@ -1004,6 +1075,33 @@ void pet_set_demo_mode(bool on)
         lv_img_set_src(s_demo_img, ai_seq[0]);
         lv_obj_set_style_translate_y(s_demo_img, 0, 0);
         lv_obj_invalidate(s_demo_img);
+    } else {
+        lv_timer_resume(s_pet.timer);
+        lv_timer_resume(s_pet.blink_timer);
+        lv_timer_resume(s_pet.mouth_timer);
+    }
+}
+
+void pet_set_demo_jump_only(bool on)
+{
+    demo_jump_only = on;
+    if(!s_pet.pet) return;
+    if(on) {
+        lv_timer_pause(s_pet.timer);
+        lv_timer_pause(s_pet.blink_timer);
+        lv_timer_pause(s_pet.mouth_timer);
+        s_pet.awake = true;
+        sleep_phase = SLEEP_NONE;
+        s_pet.happy = false;
+        s_pet.happy_smiling = false;
+        s_pet.x = 0;
+        lv_obj_set_style_translate_x(s_pet.pet, 0, 0);
+        lv_obj_set_style_translate_y(s_pet.jump, 0, 0);
+        lv_obj_set_style_transform_scale_x(s_pet.pet, 256, 0);
+        lv_obj_set_style_transform_scale_y(s_pet.pet, 256, 0);
+        /* Keep the normal pet body visible (mixed mode, not AI full sequence). */
+        lv_obj_set_hidden(s_pet.pet, false);
+        if(s_demo_img) lv_obj_set_hidden(s_demo_img, true);
     } else {
         lv_timer_resume(s_pet.timer);
         lv_timer_resume(s_pet.blink_timer);
@@ -1317,7 +1415,7 @@ void pet_set_state(pet_state_t state)
 void pet_create(lv_obj_t *parent, lv_coord_t w, lv_coord_t h)
 {
     lv_obj_set_scrollable(parent, false);
-    scene_create_background(parent,w,h);
+    /* scene_create_background(parent,w,h); -- disabled: jump-only mode, no scenery */
 
     s_pet.jump=lv_obj_create(parent);
     lv_obj_remove_style_all(s_pet.jump);
@@ -1424,5 +1522,5 @@ void pet_create(lv_obj_t *parent, lv_coord_t w, lv_coord_t h)
     sleep_timer=lv_timer_create(sleep_tick,20,NULL);
     lv_timer_pause(sleep_timer);
     pet_set_state(PET_STATE_IDLE);
-    scene_create_foreground(parent);
+    /* scene_create_foreground(parent); -- disabled: jump-only mode, no scenery */
 }

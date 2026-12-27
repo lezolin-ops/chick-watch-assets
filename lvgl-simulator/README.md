@@ -6,6 +6,8 @@ This project is pre-configured for VSCode and should work work on Windows, Linux
 
 ## 电子宠物当前配置
 
+完整小鸡手表工作区默认构建 `main` 为固件主线 UI 预览，直接链接 `firmware/main/pet.c` 与 `watch_home_clock.c`，显示主屏、待机时钟及圆角模型；时钟、计步、电量为演示数据，不模拟硬件、设置页或真实传感器。默认使用 0.69x true-alpha 新角色及实际昼夜 FSM；`N` 键切换 08:30/23:30，或 `--night` 启动夜间。下方动画配置属于可选历史实验工作台，单独构建 `animation-preview`，不再默认启动。
+
 - 模拟器画布：410 × 502，与微雪 2.06 英寸 AMOLED 的目标分辨率一致。
 - 宠物素材：`src/pet_chick_192.c`，由角色设定包的透明主立绘导出；走路、饥饿与睡觉贴图均位于 `assets/runtime/chick/`。
 - 宠物入口：`src/pet.c`；清醒日常、独立脚步、眨眼、嘴部、正侧面翅膀及呆毛跟随动画。饥饿与睡眠由外部接口切换。
@@ -199,3 +201,11 @@ int main(void) {
     /* ... rest of your application ...*/
 }
 ```
+
+主线白天预览快捷键：1 看蝴蝶、2 刨地后啄食、3 梳羽、4 打盹、5 扑翅、P 单独啄地。N 切换昼夜。
+
+## 小鸡表盘天气预览（PU-107）
+
+在 status_preview 窗口按 D 开关 60 秒循环演示，从 07:00 推进到午夜。按 T 切换预设时刻，W 切换晴天、多云、阵雨、雨后，N 切换昼夜。手动切换会退出循环。演示时间和天气仅供模拟器预览。
+
+在项目根目录运行 `sh lvgl-simulator/tools/run_status_preview.sh --rain` 可直接预览阵雨，按 W 进入雨后。

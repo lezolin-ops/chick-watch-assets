@@ -10,8 +10,10 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdatomic.h>
 #include "nvs.h"
 #include "watch_wifi.h"
+#include "watch_steps.h"
 
 struct watch_power_client {
     struct watch_power_client *next;
@@ -28,11 +30,85 @@ static bool s_sleep_wifi_off;
 
 static esp_pm_lock_handle_t s_ui_lock;
 static bool s_locked;
+static atomic_bool s_blanked;
+static atomic_uint s_wake_events;
+static atomic_uint s_wake_count;
+static bool s_key_irqs_ready;
+static lv_indev_t *s_wake_indev;
+static watch_wake_cb_t s_wake_cbs[4];
+static unsigned s_wake_cb_count;
 static uint32_t s_tick_offset;
 static const char *TAG = "watch_power";
 #if CONFIG_PM_LIGHT_SLEEP_CALLBACKS
 static esp_err_t sleep_exit(int64_t us,void *arg);
 #endif
+
+bool watch_power_deep_idle_enabled(void)
+{
+    return WATCH_POWER_ENABLED && WATCH_OPT_DEEP_IDLE;
+}
+
+bool watch_power_is_blanked(void)
+{
+    return atomic_load(&s_blanked);
+}
+
+uint32_t watch_power_wake_count(void)
+{
+    return (uint32_t)atomic_load(&s_wake_count);
+}
+
+esp_err_t watch_power_register_wake_cb(watch_wake_cb_t cb)
+{
+    if(!cb) return ESP_ERR_INVALID_ARG;
+    for(unsigned i = 0; i < s_wake_cb_count; i++) {
+        if(s_wake_cbs[i] == cb) return ESP_OK;
+    }
+    if(s_wake_cb_count >= sizeof(s_wake_cbs) / sizeof(s_wake_cbs[0])) return ESP_ERR_NO_MEM;
+    s_wake_cbs[s_wake_cb_count++] = cb;
+    return ESP_OK;
+}
+
+void watch_power_signal_wake(unsigned events)
+{
+    if(!events) return;
+    atomic_fetch_or(&s_wake_events, events);
+    atomic_fetch_add(&s_wake_count, 1);
+    if(s_wake_indev) lvgl_port_task_wake(LVGL_PORT_EVENT_ENCODER, s_wake_indev);
+}
+
+bool watch_power_arm_boot_irq(bool enable)
+{
+    if(!s_key_irqs_ready || !s_wake_indev) return false;
+    return (enable ? gpio_intr_enable(GPIO_NUM_0) : gpio_intr_disable(GPIO_NUM_0)) == ESP_OK;
+}
+
+bool watch_power_arm_pwr_irq(bool enable)
+{
+    if(!s_key_irqs_ready || !s_wake_indev) return false;
+    return (enable ? gpio_intr_enable(GPIO_NUM_10) : gpio_intr_disable(GPIO_NUM_10)) == ESP_OK;
+}
+
+/* One-shot level ISR: disabling the pin interrupt prevents storms while held,
+ * while preserving the hardware level intr_type required by light-sleep wake. */
+static void key_gpio_isr(void *arg)
+{
+    int pin = (int)(intptr_t)arg;
+    gpio_intr_disable(pin);
+    watch_power_signal_wake(pin == GPIO_NUM_0 ? WATCH_WAKE_BOOT : WATCH_WAKE_PWR);
+}
+
+static void wake_indev_read(lv_indev_t *indev, lv_indev_data_t *data)
+{
+    (void)indev;
+    data->state = LV_INDEV_STATE_RELEASED;
+    data->enc_diff = 0;
+    unsigned events = atomic_exchange(&s_wake_events, 0);
+    if(!events) return;
+    for(unsigned i = 0; i < s_wake_cb_count; i++) {
+        if(s_wake_cbs[i]) s_wake_cbs[i](events);
+    }
+}
 
 static uint32_t monotonic_tick(void)
 {
@@ -41,6 +117,15 @@ static uint32_t monotonic_tick(void)
 
 void watch_power_set_blanked(bool blanked)
 {
+    atomic_store(&s_blanked, blanked);
+    if(!blanked) {
+        watch_power_arm_boot_irq(false);
+        watch_power_arm_pwr_irq(false);
+    }
+    if(watch_power_deep_idle_enabled()) {
+        watch_wifi_set_power_save(blanked);
+    }
+    watch_steps_set_blanked(blanked);
     bool want_locked = !blanked;
     if(!s_ui_lock || want_locked == s_locked) return;
     esp_err_t err = blanked ? esp_pm_lock_release(s_ui_lock) : esp_pm_lock_acquire(s_ui_lock);
@@ -114,8 +199,34 @@ esp_err_t watch_power_init(void)
         lv_tick_set_cb(monotonic_tick);
         lv_timer_enable(true);
     }
-    ESP_LOGI(TAG, "CPU %d-%dMHz; tick=%d scene=%d sleep=%d (black screen only)",
-             pm.min_freq_mhz, pm.max_freq_mhz, WATCH_OPT_TICK, WATCH_OPT_SCENE, WATCH_OPT_SLEEP);
+    if(watch_power_deep_idle_enabled()) {
+        lv_display_t *disp = lv_display_get_default();
+        if(disp) {
+            s_wake_indev = lv_indev_create();
+            if(s_wake_indev) {
+                lv_indev_set_type(s_wake_indev, LV_INDEV_TYPE_ENCODER);
+                lv_indev_set_mode(s_wake_indev, LV_INDEV_MODE_EVENT);
+                lv_indev_set_disp(s_wake_indev, disp);
+                lv_indev_set_read_cb(s_wake_indev, wake_indev_read);
+            }
+        }
+        esp_err_t isr_err = gpio_install_isr_service(0);
+        if(isr_err == ESP_OK || isr_err == ESP_ERR_INVALID_STATE) {
+            esp_err_t e0 = gpio_isr_handler_add(GPIO_NUM_0, key_gpio_isr, (void *)(intptr_t)GPIO_NUM_0);
+            esp_err_t e1 = gpio_isr_handler_add(GPIO_NUM_10, key_gpio_isr, (void *)(intptr_t)GPIO_NUM_10);
+            if(e0 == ESP_OK) gpio_intr_disable(GPIO_NUM_0);
+            if(e1 == ESP_OK) gpio_intr_disable(GPIO_NUM_10);
+            s_key_irqs_ready = (e0 == ESP_OK && e1 == ESP_OK && s_wake_indev != NULL);
+            if(!s_key_irqs_ready)
+                ESP_LOGW(TAG, "Key wake IRQs unavailable (boot=%s pwr=%s indev=%d); keeping timer polling",
+                         esp_err_to_name(e0), esp_err_to_name(e1), s_wake_indev != NULL);
+        } else {
+            ESP_LOGW(TAG, "GPIO ISR service unavailable: %s; keeping timer polling", esp_err_to_name(isr_err));
+        }
+    }
+    ESP_LOGI(TAG, "CPU %d-%dMHz; tick=%d scene=%d sleep=%d deep_idle=%d (black screen only)",
+             pm.min_freq_mhz, pm.max_freq_mhz, WATCH_OPT_TICK, WATCH_OPT_SCENE, WATCH_OPT_SLEEP,
+             watch_power_deep_idle_enabled());
     ESP_LOGI(TAG, "Sleep Wi-Fi policy: %s", s_sleep_wifi_off ? "stop when no app requires network" : "retain connection");
     return ESP_OK;
 }

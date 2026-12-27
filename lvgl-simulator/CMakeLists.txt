@@ -141,9 +141,40 @@ if(LVGL_PRO_PROJECT_DIR)
   endif()
 endif()
 
-add_executable(main ${MAIN_SOURCES})
-target_compile_definitions(main PRIVATE LV_CONF_INCLUDE_SIMPLE)
-target_link_libraries(main ${MAIN_LIBS})
+# In the full watch workspace, use the actual firmware 1.2 UI for the
+# default desktop preview. The isolated animation lab is explicitly opt-in.
+set(WATCH_FIRMWARE_DIR "${PROJECT_SOURCE_DIR}/../firmware")
+if(NOT USE_FREERTOS AND EXISTS "${WATCH_FIRMWARE_DIR}/main/pet.c")
+    add_executable(animation-preview EXCLUDE_FROM_ALL ${MAIN_SOURCES})
+    target_compile_definitions(animation-preview PRIVATE LV_CONF_INCLUDE_SIMPLE)
+    target_link_libraries(animation-preview ${MAIN_LIBS})
+
+    set(WATCH_SRC "${WATCH_FIRMWARE_DIR}/main")
+    file(STRINGS "${WATCH_FIRMWARE_DIR}/version.txt" WATCH_VERSION LIMIT_COUNT 1)
+    find_package(ZLIB REQUIRED)
+    add_executable(main tools/status_preview.c tools/watch_audio_sdl.c
+        "${WATCH_SRC}/chick_vec/chick_pack.c" "${WATCH_SRC}/chick_vec/chick_touch.c"
+        "${WATCH_SRC}/chick_vec/chick_fsm.c" "${WATCH_SRC}/chick_vec/chick_player.c" "${WATCH_SRC}/chick_vec/chick_scene.c"
+        "${WATCH_SRC}/chick_vec/chick_sfx.c"
+        "${WATCH_SRC}/pet.c" "${WATCH_SRC}/watch_home_clock.c"
+        "${WATCH_SRC}/watch_step_numbers_30.c" "${WATCH_SRC}/watch_pill_numbers_24.c"
+        "${WATCH_SRC}/watch_date_26.c" "${WATCH_SRC}/watch_steps_font_24.c"
+        "${WATCH_SRC}/watch_font_24.c" "${WATCH_SRC}/watch_cartoon_68.c")
+    target_include_directories(main BEFORE PRIVATE
+        "${WATCH_FIRMWARE_DIR}/tests/settings_ui/stubs" "${WATCH_SRC}")
+    target_compile_definitions(main PRIVATE LV_CONF_INCLUDE_SIMPLE PET_USE_PACKED_ASSETS=0
+        WATCH_PREVIEW_VERSION="${WATCH_VERSION}" CHICK_USE_VEC_PET=1
+        CHICK_PREVIEW_ASSET_DIR="${WATCH_FIRMWARE_DIR}/assets_vec")
+    target_link_libraries(main lvgl lvgl::thorvg ${SDL2_LIBRARIES} ZLIB::ZLIB)
+    if(NOT MSVC)
+        target_link_libraries(main m pthread)
+    endif()
+else()
+    # Standalone simulator checkout / FreeRTOS retains its original entry point.
+    add_executable(main ${MAIN_SOURCES})
+    target_compile_definitions(main PRIVATE LV_CONF_INCLUDE_SIMPLE)
+    target_link_libraries(main ${MAIN_LIBS})
+endif()
 
 # On Windows, GUI applications do not show a console by default,
 # which hides log output. This ensures a console is available for logging.

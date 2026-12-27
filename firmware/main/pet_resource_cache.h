@@ -18,7 +18,11 @@
 #define PET_RESOURCE_BUDGET_BYTES (3U*1024U*1024U)
 #endif
 #define PET_RESOURCE_BODY_LIMIT 6U
+#if defined(CHICK_USE_VEC_PET) && CHICK_USE_VEC_PET
+#define PET_RESOURCE_ENTRY_LIMIT 16U
+#else
 #define PET_RESOURCE_ENTRY_LIMIT 192U
+#endif
 typedef struct {
     const lv_image_dsc_t *source;
     lv_image_dsc_t image;

@@ -42,7 +42,8 @@ case "$cmd" in
     mkdir -p "$out"
     rm -f "$out"/f_*.bmp "$out"/f_*.png
     echo "渲染中: $demo, $count 帧, 间隔 $((every*33))ms ..."
-    ./bin/main.exe --"${demo}"-demo --shot "$count" "$every" "$out/f"
+    cmake --build build --target animation-preview -j 8 || exit 1
+    ./bin/animation-preview.exe --"${demo}"-demo --shot "$count" "$every" "$out/f"
     "$PY" "$SIM/tools/bmp2png.py" "$out/f"
     echo "完成 -> $out"
     ;;

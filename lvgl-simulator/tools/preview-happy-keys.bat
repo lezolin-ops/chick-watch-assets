@@ -7,5 +7,5 @@ set MINGW=C:\Users\jonyl\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders.W
 set SDLBIN=E:\Projects\tools\SDL2-2.32.10\x86_64-w64-mingw32\bin
 cd /d "%SIM%"
 set PATH=%MINGW%;%SDLBIN%;%PATH%
-start "" "bin\main.exe" --happy-keys --happy-loop 2600
+start "" "bin\animation-preview.exe" --happy-keys --happy-loop 2600
 endlocal

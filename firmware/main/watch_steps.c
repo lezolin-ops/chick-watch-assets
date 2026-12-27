@@ -14,11 +14,21 @@
 #include "esp_system.h"
 #include <stdio.h>
 #include <limits.h>
+#include <stdatomic.h>
+
+#define STEP_ACTIVE_PERIOD_US      80000LL   /* 12.5 Hz Bangle.js cadence */
+#define STEP_IDLE_PERIOD_US        1000000LL /* 1 Hz stationary check while blanked */
+#define STEP_STATIONARY_ENTER_US   8000000LL /* 8s still before slowing down */
+#define STEP_MOTION_THRESHOLD      900       /* ~0.055g L1 delta across XYZ (±2g = 16384/g) */
 
 static const char *TAG = "watch_steps";
 static i2c_master_dev_handle_t s_dev;
 static SemaphoreHandle_t s_mutex;
 static watch_power_client_t s_power;
+static TaskHandle_t s_task;
+static atomic_bool s_blanked;
+static bool s_slow_mode;
+static uint32_t s_slow_polls;
 static uint32_t s_total, s_day, s_requested_day;
 static bool s_available, s_saved, s_save_failed;
 static bool s_config_started;
@@ -124,6 +134,15 @@ esp_err_t watch_steps_get_day(uint32_t day,uint32_t *steps)
     xSemaphoreGive(s_mutex);
     return err;
 }
+static int32_t accel_l1_delta(int16_t x1, int16_t y1, int16_t z1,
+                              int16_t x2, int16_t y2, int16_t z2)
+{
+    int32_t dx = (int32_t)x1 - (int32_t)x2;
+    int32_t dy = (int32_t)y1 - (int32_t)y2;
+    int32_t dz = (int32_t)z1 - (int32_t)z2;
+    return (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy) + (dz < 0 ? -dz : dz);
+}
+
 static void worker(void *arg)
 {
     (void)arg;
@@ -140,6 +159,7 @@ static void worker(void *arg)
         if(leased)watch_power_client_release(s_power);
         watch_power_client_delete(s_power);s_power=NULL;
         i2c_master_bus_rm_device(s_dev);s_dev=NULL;
+        s_task=NULL;
         vTaskDelete(NULL);return;
     }
     watch_power_client_release(s_power);
@@ -149,6 +169,10 @@ static void worker(void *arg)
     bool dirty=false;
     int64_t next_save=esp_timer_get_time()+60000000;
     int64_t retry_day_at=0;
+    bool have_ref=false, slow_mode=false;
+    int16_t ref_ax=0, ref_ay=0, ref_az=0;
+    int16_t prev_ax=0, prev_ay=0, prev_az=0;
+    int64_t still_since=0;
     for(;;) {
         err=watch_power_client_acquire(s_power);
         uint8_t bytes[11];
@@ -158,8 +182,13 @@ static void worker(void *arg)
             bool capture=s_capture_requested;s_capture_requested=false;
             bool diagnostic=s_diag_requested;s_diag_requested=false;
             xSemaphoreGive(s_mutex);
-            if(capture) { capture_until=esp_timer_get_time()+60000000;watch_step_algorithm_reset(); }
+            if(capture) {
+                capture_until=esp_timer_get_time()+60000000;
+                slow_mode=false;s_slow_mode=false;still_since=0;
+                watch_step_algorithm_reset();
+            }
             if(reinit) {
+                slow_mode=false;s_slow_mode=false;have_ref=false;still_since=0;
                 err=configure();
                 if(err!=ESP_OK) {
                     /* Leave the device stopped, keep daily counts recoverable. */
@@ -169,6 +198,7 @@ static void worker(void *arg)
                     ESP_LOGE(TAG,"Software step reinit failed: %s; worker stopped",esp_err_to_name(err));
                     watch_power_client_delete(s_power);s_power=NULL;
                     i2c_master_bus_rm_device(s_dev);s_dev=NULL;
+                    s_task=NULL;
                     vTaskDelete(NULL);return;
                 }
             }
@@ -178,13 +208,41 @@ static void worker(void *arg)
                 int16_t ax=(int16_t)(bytes[5]|(bytes[6]<<8));
                 int16_t ay=(int16_t)(bytes[7]|(bytes[8]<<8));
                 int16_t az=(int16_t)(bytes[9]|(bytes[10]<<8));
-                bool discontinuity;
                 int64_t now=esp_timer_get_time();
-                uint32_t delta=watch_step_algorithm_sample(ax,ay,az,timestamp,now,&discontinuity);
-                s_samples++;if(discontinuity)s_gaps++;
-                if(diagnostic)ESP_LOGI(TAG,"STEP_STATUS software=1 total=%lu samples=%lu gaps=%lu errors=%lu ax=%d ay=%d az=%d ts=%lu",
+                bool allow_slow=atomic_load(&s_blanked)&&watch_power_deep_idle_enabled()&&now>=capture_until;
+                int32_t step_motion=have_ref?accel_l1_delta(ax,ay,az,prev_ax,prev_ay,prev_az):STEP_MOTION_THRESHOLD;
+                int32_t ref_motion=have_ref?accel_l1_delta(ax,ay,az,ref_ax,ref_ay,ref_az):STEP_MOTION_THRESHOLD;
+                prev_ax=ax;prev_ay=ay;prev_az=az;have_ref=true;
+                bool discontinuity=false;
+                uint32_t delta=0;
+                bool sample_available=true;
+                if(slow_mode) {
+                    s_slow_polls++;
+                    if(!allow_slow || step_motion>=STEP_MOTION_THRESHOLD || ref_motion>=STEP_MOTION_THRESHOLD) {
+                        slow_mode=false;s_slow_mode=false;still_since=now;
+                        ref_ax=ax;ref_ay=ay;ref_az=az;
+                        watch_step_algorithm_reset();
+                        /* Seed fresh 12.5Hz baseline without inflating unexpected-gap counters. */
+                        bool seeded=false;
+                        (void)watch_step_algorithm_sample(ax,ay,az,timestamp,now,&seeded);
+                        s_samples++;
+                    }
+                } else {
+                    delta=watch_step_algorithm_sample(ax,ay,az,timestamp,now,&discontinuity);
+                    s_samples++;if(discontinuity)s_gaps++;
+                    sample_available=!discontinuity;
+                    if(!allow_slow || delta>0 || step_motion>=STEP_MOTION_THRESHOLD || ref_motion>=STEP_MOTION_THRESHOLD) {
+                        still_since=now;ref_ax=ax;ref_ay=ay;ref_az=az;
+                    } else if(still_since==0) {
+                        still_since=now;ref_ax=ax;ref_ay=ay;ref_az=az;
+                    } else if(now-still_since>=STEP_STATIONARY_ENTER_US) {
+                        slow_mode=true;s_slow_mode=true;
+                    }
+                }
+                if(diagnostic)ESP_LOGI(TAG,"STEP_STATUS software=1 total=%lu samples=%lu gaps=%lu errors=%lu slow=%u slow_polls=%lu ax=%d ay=%d az=%d ts=%lu",
                     (unsigned long)s_total,(unsigned long)s_samples,(unsigned long)s_gaps,
-                    (unsigned long)s_read_errors,ax,ay,az,(unsigned long)timestamp);
+                    (unsigned long)s_read_errors,slow_mode?1U:0U,(unsigned long)s_slow_polls,
+                    ax,ay,az,(unsigned long)timestamp);
                 if(now<capture_until)ESP_LOGI(TAG,"STEP_SAMPLE,%lld,%lu,%d,%d,%d,%lu,%u",
                     (long long)now,(unsigned long)timestamp,ax,ay,az,(unsigned long)delta,discontinuity);
                 xSemaphoreTake(s_mutex,portMAX_DELAY);
@@ -206,8 +264,9 @@ static void worker(void *arg)
                             s_available=true;
                             xSemaphoreGive(s_mutex);
                             watch_power_client_release(s_power);
+                            slow_mode=false;s_slow_mode=false;still_since=0;
                             watch_step_algorithm_reset();
-                            vTaskDelay(pdMS_TO_TICKS(80));
+                            ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(80));
                             next_sample=esp_timer_get_time();
                             continue;
                         }
@@ -217,10 +276,11 @@ static void worker(void *arg)
                 }
                 if(delta){s_total=UINT32_MAX-s_total<delta?UINT32_MAX:s_total+delta;dirty=true;}
                 if(dirty)s_saved=false;
-                s_available=!discontinuity;
+                s_available=sample_available;
                 xSemaphoreGive(s_mutex);
             } else {
-                s_read_errors++;watch_step_algorithm_reset();
+                s_read_errors++;slow_mode=false;s_slow_mode=false;have_ref=false;still_since=0;
+                watch_step_algorithm_reset();
                 xSemaphoreTake(s_mutex,portMAX_DELAY);s_available=false;xSemaphoreGive(s_mutex);
             }
             if(dirty && esp_timer_get_time()>=next_save) {
@@ -235,15 +295,19 @@ static void worker(void *arg)
             watch_power_client_release(s_power);
         }
         if(err!=ESP_OK) {
+            slow_mode=false;s_slow_mode=false;have_ref=false;still_since=0;
             watch_step_algorithm_reset();
             xSemaphoreTake(s_mutex,portMAX_DELAY);s_available=false;xSemaphoreGive(s_mutex);
         }
-        /* Deadline-based schedule: no drift and no burst of fake catch-up samples. */
-        next_sample+=80000;
+        /* Deadline-based schedule: 80ms active tracking, 1000ms stationary blank-screen check. */
+        int64_t period_us=slow_mode?STEP_IDLE_PERIOD_US:STEP_ACTIVE_PERIOD_US;
+        next_sample+=period_us;
         int64_t now=esp_timer_get_time();
-        if(next_sample<=now)next_sample=now+80000;
+        if(next_sample<=now || next_sample-now>period_us)next_sample=now+period_us;
         uint32_t wait_ms=(uint32_t)((next_sample-now+999)/1000);
-        vTaskDelay(pdMS_TO_TICKS(wait_ms)>0?pdMS_TO_TICKS(wait_ms):1);
+        if(ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(wait_ms)>0?pdMS_TO_TICKS(wait_ms):1)>0) {
+            next_sample=esp_timer_get_time();
+        }
     }
 }
 esp_err_t watch_steps_init(void)
@@ -273,8 +337,8 @@ esp_err_t watch_steps_init(void)
         i2c_device_config_t config={.dev_addr_length=I2C_ADDR_BIT_LEN_7,.device_address=address,.scl_speed_hz=100000};
         err=i2c_master_bus_add_device(bus,&config,&s_dev);
     }
-    if(err==ESP_OK && xTaskCreate(worker,"watch_steps",4096,NULL,1,NULL)!=pdPASS)err=ESP_ERR_NO_MEM;
-    if(err!=ESP_OK){if(s_dev)i2c_master_bus_rm_device(s_dev);watch_power_client_delete(s_power);}
+    if(err==ESP_OK && xTaskCreate(worker,"watch_steps",4096,NULL,1,&s_task)!=pdPASS)err=ESP_ERR_NO_MEM;
+    if(err!=ESP_OK){s_task=NULL;if(s_dev)i2c_master_bus_rm_device(s_dev);watch_power_client_delete(s_power);}
     return err;
 }
 bool watch_steps_get(uint32_t *steps,bool *save_failed)
@@ -298,17 +362,25 @@ void watch_steps_request_diagnostics(void)
 {
     if(!s_mutex)return;
     xSemaphoreTake(s_mutex,portMAX_DELAY);s_diag_requested=true;xSemaphoreGive(s_mutex);
+    if(s_task)xTaskNotifyGive(s_task);
 }
 
 void watch_steps_request_reinitialize(void)
 {
     if(!s_mutex)return;
     xSemaphoreTake(s_mutex,portMAX_DELAY);s_reinit_requested=true;xSemaphoreGive(s_mutex);
+    if(s_task)xTaskNotifyGive(s_task);
 }
 void watch_steps_request_capture(void)
 {
     if(!s_mutex)return;
     xSemaphoreTake(s_mutex,portMAX_DELAY);s_capture_requested=true;xSemaphoreGive(s_mutex);
+    if(s_task)xTaskNotifyGive(s_task);
+}
+void watch_steps_set_blanked(bool blanked)
+{
+    bool prev=atomic_exchange(&s_blanked,blanked);
+    if(!blanked && prev && s_task)xTaskNotifyGive(s_task);
 }
 void watch_steps_request_format_test(unsigned format)
 {

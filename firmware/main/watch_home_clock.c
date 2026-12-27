@@ -12,10 +12,18 @@ static lv_obj_t *s_time, *s_date, *s_steps, *s_home_power;
 static lv_obj_t *s_face, *s_face_time, *s_face_row, *s_face_date, *s_face_power;
 static lv_obj_t *s_pill, *s_pill_text, *s_pill_unit;
 static bool s_home_enabled=true;
+static bool s_home_layout_dirty=true;
+static bool s_standby_layout_dirty=true;
+static bool s_standby_available=false;
+static int s_standby_dx=99, s_standby_dy=99;
 static char s_battery[64]=LV_SYMBOL_BATTERY_EMPTY " --%";
-static void text_if_changed(lv_obj_t *label,const char *text)
+static bool text_if_changed(lv_obj_t *label,const char *text)
 {
-    if(label && strcmp(lv_label_get_text(label),text))lv_label_set_text(label,text);
+    if(label && strcmp(lv_label_get_text(label),text)!=0) {
+        lv_label_set_text(label,text);
+        return true;
+    }
+    return false;
 }
 static lv_obj_t *status_label(lv_obj_t *parent,const lv_font_t *font,uint32_t color)
 {
@@ -54,13 +62,14 @@ void watch_home_clock_set_enabled(bool enabled)
     if(!s_time)return;
     lv_obj_set_hidden(s_time,!enabled);lv_obj_set_hidden(s_date,!enabled);
     lv_obj_set_hidden(s_steps,!enabled);
+    s_home_layout_dirty=false;
     home_row_layout();
 }
 void watch_status_set_power(const char *text)
 {
     snprintf(s_battery,sizeof(s_battery),"%s",text);
     text_if_changed(s_home_power,s_battery);
-    text_if_changed(s_face_power,s_battery);
+    if(text_if_changed(s_face_power,s_battery)) s_standby_layout_dirty=true;
 }
 void watch_home_clock_update(const struct tm *t,bool valid)
 {
@@ -70,18 +79,23 @@ void watch_home_clock_update(const struct tm *t,bool valid)
     char value[80];
     if(available)snprintf(value,sizeof(value),"%lu 步%s",(unsigned long)steps,failed?"\n保存失败":"");
     else snprintf(value,sizeof(value),"计步暂不可用");
-    text_if_changed(s_steps,value);
+    bool row_changed=text_if_changed(s_steps,value);
     char clock[16]="--:--",date[48]="";
     if(valid&&t&&t->tm_mon>=0&&t->tm_mon<12&&t->tm_wday>=0&&t->tm_wday<7) {
         static const char *days[]={"日","一","二","三","四","五","六"};
         snprintf(clock,sizeof(clock),"%02d:%02d",t->tm_hour,t->tm_min);
         snprintf(date,sizeof(date),"%d月%d日 周%s",t->tm_mon+1,t->tm_mday,days[t->tm_wday]);
     }
-    text_if_changed(s_time,clock);text_if_changed(s_date,date);
-    home_row_layout();
+    text_if_changed(s_time,clock);
+    if(text_if_changed(s_date,date)) row_changed=true;
+    if(row_changed || s_home_layout_dirty) {
+        s_home_layout_dirty=false;
+        home_row_layout();
+    }
 }
 void watch_home_clock_create(lv_obj_t *screen)
 {
+    s_home_layout_dirty=true;
     s_time=status_label(screen,&watch_cartoon_68,0xFFFDF5);
     lv_obj_set_width(s_time,290);lv_obj_align(s_time,LV_ALIGN_TOP_MID,0,60);
     s_date=status_label(screen,&watch_date_26,0xFFFDF5);
@@ -94,6 +108,8 @@ void watch_home_clock_create(lv_obj_t *screen)
 }
 void watch_standby_face_create(lv_obj_t *screen)
 {
+    s_standby_layout_dirty=true;
+    s_standby_dx=99; s_standby_dy=99;
     s_face=lv_obj_create(screen);lv_obj_remove_style_all(s_face);
     lv_obj_set_size(s_face,362,280);lv_obj_align(s_face,LV_ALIGN_CENTER,0,0);
     lv_obj_set_scrollable(s_face,false);lv_obj_set_clickable(s_face,false);
@@ -135,13 +151,25 @@ void watch_standby_face_update(const struct tm *t,bool valid)
         snprintf(date,sizeof(date),"%02d/%02d  %s",t->tm_mon+1,t->tm_mday,days[t->tm_wday]);
         dx=(t->tm_min%3-1)*4;dy=((t->tm_min/3)%3-1)*4;
     }
-    text_if_changed(s_face_time,clock);text_if_changed(s_face_date,date);
+    bool changed=s_standby_layout_dirty;
+    if(text_if_changed(s_face_time,clock)) changed=true;
+    if(text_if_changed(s_face_date,date)) changed=true;
     uint32_t steps=0;bool failed=false;char value[80];
     bool available=watch_steps_get(&steps,&failed);
-    lv_obj_set_hidden(s_pill_unit,!available);
+    if(available!=s_standby_available || s_standby_layout_dirty) {
+        s_standby_available=available;
+        lv_obj_set_hidden(s_pill_unit,!available);
+        changed=true;
+    }
     if(available)snprintf(value,sizeof(value),"%lu%s",(unsigned long)steps,failed?"\n保存失败":"");
     else snprintf(value,sizeof(value),"计步暂不可用");
-    text_if_changed(s_pill_text,value);
+    if(text_if_changed(s_pill_text,value)) changed=true;
+    if(dx!=s_standby_dx || dy!=s_standby_dy) {
+        s_standby_dx=dx; s_standby_dy=dy;
+        changed=true;
+    }
+    if(!changed) return;
+    s_standby_layout_dirty=false;
     lv_obj_update_layout(s_face);
     /* Long battery status (NO BATTERY/charging/full) gets its own row. */
     bool long_row=lv_obj_get_width(s_face_date)+24+lv_obj_get_width(s_face_power)>338;

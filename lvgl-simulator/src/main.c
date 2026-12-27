@@ -141,7 +141,7 @@ int main(int argc, char **argv)
    * Demo flags and --shot may combine in any order, e.g.:
    *   main.exe --happy-demo --shot 80 2 E:/tmp/f  */
   pet_create(lv_screen_active(), 410, 502);
-  bool happy_demo=false, angry_demo=false, sleep_demo=false;
+  bool happy_demo=true, angry_demo=false, sleep_demo=false;
   uint32_t happy_once_at = 0;
   /* --shot <count> <every> <prefix>: render, dump frames, exit.
    * Driven by LVGL tick (real time), NOT loop iterations: iterations vary
@@ -183,8 +183,9 @@ int main(int argc, char **argv)
   }
   if(sleep_demo) lv_timer_create(sleep_demo_cb,100,NULL);
   if(happy_demo) {
-    pet_set_demo_mode(true); /* freeze daily behavior; loop only happy */
-    lv_timer_create(happy_demo_cb,100,NULL);
+    pet_set_happy_keyframes(true); /* use 6 AI keyframes + procedural squash (mixed mode) */
+    pet_set_demo_jump_only(true); /* freeze daily; loop MIXED jump-only, not AI full sequence */
+    lv_timer_create(happy_once_loop_cb, 800, NULL);
   }
   if(angry_demo) {
     pet_set_demo_mode(true); /* freeze daily behavior; loop only angry */
