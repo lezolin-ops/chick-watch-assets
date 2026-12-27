@@ -5,13 +5,40 @@
 #include "../../main/watch_settings.c"
 #include "../../main/watch_home_clock.c"
 static watch_wifi_status_t fake;
+static watch_weather_snapshot_t fake_weather;
+static bool test_weather_city_save_fail;
+static unsigned test_weather_refresh_calls, test_weather_search_calls;
 static uint32_t fake_steps;
 static bool steps_available=true, steps_save_failed=false;
 bool watch_steps_get(uint32_t *steps,bool *saved){*steps=fake_steps;*saved=steps_save_failed;return steps_available;}
 static bool test_offline_save_fail;
 static bool test_wifi_toggle_fail;
+static bool fake_audio_enabled=WATCH_AUDIO_DEFAULT_ENABLED;
+static uint8_t fake_audio_vol=WATCH_AUDIO_DEFAULT_VOLUME;
+static bool test_audio_save_fail;
+static unsigned test_audio_preview_calls;
 int test_gpio_level=1;
 static uint32_t pixels[410*502];
+
+esp_err_t watch_audio_init(void){return 0;}
+void watch_audio_play(chick_sfx_id_t id,uint8_t p,uint32_t s){(void)id;(void)p;(void)s;}
+void watch_audio_play_preview(void){test_audio_preview_calls++;}
+void watch_audio_stop(void){}
+void watch_audio_set_night_quiet(bool q){(void)q;}
+bool watch_audio_is_enabled(void){return fake_audio_enabled;}
+uint8_t watch_audio_get_volume(void){return fake_audio_vol;}
+bool watch_audio_is_ready(void){return true;}
+esp_err_t watch_audio_set_enabled(bool en){if(test_audio_save_fail)return -1;fake_audio_enabled=en;return 0;}
+esp_err_t watch_audio_set_volume(uint8_t vol,bool persist){if(persist&&test_audio_save_fail)return -1;fake_audio_vol=vol;return 0;}
+
+esp_err_t watch_weather_init(void){return 0;}
+void watch_weather_network_ready(void){}
+void watch_weather_set_blanked(bool b){(void)b;}
+esp_err_t watch_weather_request_refresh(void){test_weather_refresh_calls++;fake_weather.state=WATCH_WEATHER_UPDATING;fake_weather.revision++;return 0;}
+esp_err_t watch_weather_request_search(const char *q){test_weather_search_calls++;snprintf(fake_weather.search_query,sizeof(fake_weather.search_query),"%s",q);fake_weather.search_state=WATCH_SEARCH_BUSY;snprintf(fake_weather.search_message,sizeof(fake_weather.search_message),"正在搜索城市…");fake_weather.search_revision++;return 0;}
+esp_err_t watch_weather_set_city(const watch_weather_city_t *city){if(test_weather_city_save_fail){fake_weather.city_save_failed=true;fake_weather.revision++;return -1;}fake_weather.city=*city;fake_weather.city_save_failed=false;fake_weather.revision++;return 0;}
+void watch_weather_snapshot(watch_weather_snapshot_t *out){*out=fake_weather;}
+bool watch_weather_scene_sky(chick_weather_t *out){(void)out;return false;}
 
 esp_err_t watch_wifi_init(void){return 0;}
 esp_err_t watch_wifi_set_offline_auto_off(bool enabled){if(test_offline_save_fail)return -1;fake.offline_auto_off=enabled;return 0;}
@@ -21,6 +48,9 @@ esp_err_t watch_wifi_set_enabled(bool enabled){if(test_wifi_toggle_fail)return -
 void watch_wifi_status(watch_wifi_status_t *out){*out=fake;}
 void watch_clock_settings_open(lv_obj_t *screen){lv_screen_load(screen);}
 void watch_clock_settings_close(void){}
+bool watch_power_deep_idle_enabled(void){return true;}
+bool watch_power_arm_boot_irq(bool enable){(void)enable;return false;}
+esp_err_t watch_power_register_wake_cb(watch_wake_cb_t cb){(void)cb;return 0;}
 static void flush(lv_display_t *d,const lv_area_t *a,uint8_t *p){
  for(int y=a->y1;y<=a->y2;y++)for(int x=a->x1;x<=a->x2;x++)pixels[y*410+x]=((uint32_t*)p)[(y-a->y1)*(a->x2-a->x1+1)+x-a->x1];
  lv_display_flush_ready(d);
@@ -122,18 +152,99 @@ int main(void){
  watch_standby_face_update(NULL,false);assert(!strcmp(lv_label_get_text(s_face_time),"--:--"));
  steps_available=true;steps_save_failed=false;watch_home_clock_update(&t,true);
  s_screen=pet;lv_screen_load(pet);image("home-status");
+ memset(&fake_weather,0,sizeof(fake_weather));
+ fake_weather.city=*watch_weather_preset_at(0);
+ snprintf(fake_weather.message,sizeof(fake_weather.message),"等待联网更新");
  watch_settings_init();s_active=true;lv_screen_load(s_screen);page(HOME);safe_page();image("settings");
- lv_obj_t *row=lv_obj_get_child(s_content,2);
+ lv_obj_t *home_list=lv_obj_get_child(s_content,0);
+ safe_control(home_list);
+ lv_obj_t *row=lv_obj_get_child(home_list,3);
  lv_obj_t *sw=lv_obj_get_child(row,3);safe_control(sw);
  lv_obj_send_event(sw,LV_EVENT_VALUE_CHANGED,NULL);assert(!s_home_clock_enabled&&test_nvs_clock==0&&lv_obj_is_hidden(s_time));
  assert(lv_obj_is_hidden(s_steps)&&!lv_obj_is_hidden(s_home_power));
  assert(!lv_obj_is_hidden(s_pill));
  s_home_clock_enabled=true;watch_settings_init();assert(!s_home_clock_enabled);lv_screen_load(s_screen);page(HOME);
- test_nvs_fail=-1;lv_obj_send_event(lv_obj_get_child(s_content,2),LV_EVENT_CLICKED,NULL);
+ home_list=lv_obj_get_child(s_content,0);
+ test_nvs_fail=-1;lv_obj_send_event(lv_obj_get_child(home_list,3),LV_EVENT_CLICKED,NULL);
  assert(s_home_clock_save_failed&&!s_home_clock_enabled&&test_nvs_clock==0);safe_page();image("clock-save-failed");
- test_nvs_fail=0;lv_obj_send_event(lv_obj_get_child(s_content,2),LV_EVENT_CLICKED,NULL);
+ test_nvs_fail=0;home_list=lv_obj_get_child(s_content,0);
+ lv_obj_send_event(lv_obj_get_child(home_list,3),LV_EVENT_CLICKED,NULL);
  assert(s_home_clock_enabled&&test_nvs_clock==1&&!lv_obj_is_hidden(s_time));
  assert(!lv_obj_is_hidden(s_steps)&&!lv_obj_is_hidden(s_home_power));safe_page();image("settings-clock-on");
+
+ /* Sound subpage: switch, volume slider, audition preview, save failure & muted state */
+ page(SOUND);safe_page();image("sound-on");
+ assert(watch_audio_is_enabled()&&watch_audio_get_volume()==60);
+ test_audio_preview_calls=0;
+ lv_obj_send_event(lv_obj_get_child(s_content,3),LV_EVENT_CLICKED,NULL);
+ assert(test_audio_preview_calls==1);
+ lv_obj_t *vslider=lv_obj_get_child(s_content,2);
+ assert(lv_obj_check_type(vslider,&lv_slider_class));
+ lv_slider_set_value(vslider,80,LV_ANIM_OFF);
+ lv_obj_send_event(vslider,LV_EVENT_VALUE_CHANGED,NULL);
+ lv_obj_send_event(vslider,LV_EVENT_RELEASED,NULL);
+ assert(watch_audio_get_volume()==80&&test_audio_preview_calls==2);
+ test_audio_save_fail=true;
+ lv_obj_send_event(lv_obj_get_child(s_content,0),LV_EVENT_CLICKED,NULL);
+ assert(watch_audio_is_enabled()&&s_audio_save_failed);safe_page();image("sound-save-failed");
+ test_audio_save_fail=false;
+ lv_obj_send_event(lv_obj_get_child(s_content,0),LV_EVENT_CLICKED,NULL);
+ assert(!watch_audio_is_enabled()&&!s_audio_save_failed);safe_page();image("sound-muted");
+ lv_obj_send_event(lv_obj_get_child(s_content,0),LV_EVENT_CLICKED,NULL);
+ assert(watch_audio_is_enabled()&&test_audio_preview_calls==3);
+ watch_settings_back();assert(s_page==HOME);
+
+ /* Weather pages: live data, stale/failure, offline, long city name, city picker, and search */
+ fake_weather.has_data=true;fake_weather.stale=false;fake_weather.state=WATCH_WEATHER_OK;
+ fake_weather.data.temp_c10=-17;fake_weather.data.humidity=55;fake_weather.data.wmo_code=0;fake_weather.data.is_day=1;
+ strcpy(fake_weather.data.observed_at,"2026-12-27T08:30");
+ fake_weather.data.day_count=3;
+ strcpy(fake_weather.data.days[0].date,"2026-12-27");fake_weather.data.days[0].wmo_code=0;fake_weather.data.days[0].temp_min_c10=-41;fake_weather.data.days[0].temp_max_c10=39;
+ strcpy(fake_weather.data.days[1].date,"2026-12-28");fake_weather.data.days[1].wmo_code=61;fake_weather.data.days[1].temp_min_c10=-16;fake_weather.data.days[1].temp_max_c10=94;
+ strcpy(fake_weather.data.days[2].date,"2026-12-29");fake_weather.data.days[2].wmo_code=95;fake_weather.data.days[2].temp_min_c10=0;fake_weather.data.days[2].temp_max_c10=107;
+ page(HOME);safe_page();image("settings-with-weather");
+ page(WEATHER);safe_page();image("weather-ok");
+
+ fake_weather.stale=true;fake_weather.state=WATCH_WEATHER_FAILED;
+ strcpy(fake_weather.message,"更新失败，显示旧数据");
+ page(WEATHER);safe_page();image("weather-stale-fail");
+
+ fake.enabled=false;fake_weather.has_data=false;fake_weather.state=WATCH_WEATHER_FAILED;
+ strcpy(fake_weather.message,"Wi-Fi 已关闭");
+ page(WEATHER);safe_page();image("weather-offline");
+ fake.enabled=true;
+
+ /* Long city name truncation and safe bounds */
+ strcpy(fake_weather.city.name,"San Francisco Bay Area Metropolitan");
+ fake_weather.has_data=true;fake_weather.stale=false;fake_weather.state=WATCH_WEATHER_OK;
+ page(WEATHER);safe_page();
+ fake_weather.city=*watch_weather_preset_at(0);
+
+ /* Preset city picker + NVS save failure */
+ page(WEATHER_CITY);safe_page();image("weather-city");
+ test_weather_city_save_fail=true;
+ lv_obj_send_event(lv_obj_get_child(lv_obj_get_child(s_content,2),1),LV_EVENT_CLICKED,NULL);
+ assert(s_page==WEATHER_CITY && fake_weather.city_save_failed);safe_page();
+ test_weather_city_save_fail=false;
+ lv_obj_send_event(lv_obj_get_child(lv_obj_get_child(s_content,2),1),LV_EVENT_CLICKED,NULL);
+ assert(s_page==WEATHER && !strcmp(fake_weather.city.name,"北京"));safe_page();
+
+ /* City search keyboard + results + drill-down back navigation */
+ s_search_results_mode=false;s_search_draft[0]=0;
+ page(WEATHER_SEARCH);safe_page();image("weather-search-kb");
+ lv_textarea_set_text(s_password,"Suzhou");
+ submit_city_search();
+ assert(s_page==WEATHER_SEARCH && s_search_results_mode && test_weather_search_calls==1);
+ fake_weather.search_state=WATCH_SEARCH_OK;fake_weather.search_count=2;
+ snprintf(fake_weather.search_message,sizeof(fake_weather.search_message),"找到 2 个城市");
+ strcpy(fake_weather.search_results[0].name,"Suzhou");strcpy(fake_weather.search_results[0].region,"Jiangsu, CN");
+ fake_weather.search_results[0].lat_e4=313041;fake_weather.search_results[0].lon_e4=1205954;
+ strcpy(fake_weather.search_results[1].name,"Suzhou");strcpy(fake_weather.search_results[1].region,"Anhui, CN");
+ fake_weather.search_results[1].lat_e4=336361;fake_weather.search_results[1].lon_e4=1169789;
+ page(WEATHER_SEARCH);safe_page();image("weather-search-results");
+ watch_settings_back();assert(s_page==WEATHER_CITY);
+ watch_settings_back();assert(s_page==WEATHER);
+ watch_settings_back();assert(s_page==HOME);
  fake.count=3;strcpy((char*)fake.aps[0].ssid,"Home Wi-Fi");fake.aps[0].authmode=WIFI_AUTH_WPA2_PSK;
  strcpy((char*)fake.aps[1].ssid,"Studio");strcpy((char*)fake.aps[2].ssid,"Guest");page(NETWORK);safe_page();
  for(unsigned i=0;i<2;i++){lv_obj_t *toggle=lv_obj_get_child(lv_obj_get_child(s_content,i),3);safe_control(toggle);assert(lv_obj_check_type(toggle,&lv_switch_class));}

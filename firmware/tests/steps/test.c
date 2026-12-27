@@ -6,8 +6,10 @@
 #include "../../main/watch_steps.c"
 static uint8_t regs[256];
 static int64_t clock_us;
-static bool fail_read,fail_save,walk,corrupt_config;
+static bool fail_read,fail_save,walk,corrupt_config,deep_idle_on=true;
 static int held,cycles,stop_after,write_count,commits,fail_at;
+static unsigned slow_waits,fast_waits,notify_gives,wake_at_cycle,walk_start_cycle,capture_at_cycle;
+static bool pending_notify;
 static uint32_t checkpoint[3];
 static uint64_t history[HISTORY_DAYS];
 static jmp_buf end;
@@ -32,6 +34,7 @@ esp_err_t watch_power_client_create(const char*n,unsigned needs,watch_power_clie
 esp_err_t watch_power_client_acquire(watch_power_client_t p){(void)p;assert(!held);held++;return 0;}
 esp_err_t watch_power_client_release(watch_power_client_t p){(void)p;assert(held==1);held--;return 0;}
 esp_err_t watch_power_client_delete(watch_power_client_t p){(void)p;assert(!held);return 0;}
+bool watch_power_deep_idle_enabled(void){return deep_idle_on;}
 esp_err_t nvs_open(const char*n,int mode,nvs_handle_t*out){(void)n;(void)mode;*out=1;return 0;}
 esp_err_t nvs_get_blob(nvs_handle_t n,const char*k,void*b,size_t*z){(void)n;(void)k;memcpy(b,checkpoint,*z);return 0;}
 esp_err_t nvs_set_blob(nvs_handle_t n,const char*k,const void*b,size_t z){(void)n;(void)k;if(fail_save)return ESP_FAIL;memcpy(checkpoint,b,z);return 0;}
@@ -39,21 +42,39 @@ esp_err_t nvs_set_u64(nvs_handle_t n,const char*k,uint64_t v){(void)n;if(fail_sa
 esp_err_t nvs_get_u64(nvs_handle_t n,const char*k,uint64_t*v){(void)n;unsigned i;assert(sscanf(k,"h%u",&i)==1&&i<HISTORY_DAYS);if(!history[i])return ESP_ERR_NOT_FOUND;*v=history[i];return 0;}
 esp_err_t nvs_commit(nvs_handle_t n){(void)n;commits++;return fail_save?ESP_FAIL:0;}
 void nvs_close(nvs_handle_t n){(void)n;}
-int xTaskCreate(void(*fn)(void*),const char*n,unsigned stack,void*a,unsigned priority,void*out){(void)fn;(void)n;(void)stack;(void)a;(void)priority;(void)out;return pdPASS;}
+int xTaskCreate(void(*fn)(void*),const char*n,unsigned stack,void*a,unsigned priority,TaskHandle_t*out){(void)fn;(void)n;(void)stack;(void)a;(void)priority;if(out)*out=(void*)1;return pdPASS;}
 void vTaskDelete(void*p){(void)p;longjmp(end,1);}
-void vTaskDelay(unsigned ms){
- assert(!held);assert(ms>0&&ms<=80);clock_us+=(int64_t)ms*1000;cycles++;
+void xTaskNotifyGive(TaskHandle_t task){assert(task!=NULL);notify_gives++;pending_notify=true;}
+static void advance_sensor(unsigned ms){
+ assert(!held);
+ if(ms>80){assert(ms<=1000);slow_waits++;}else{assert(ms>0&&ms<=80);fast_waits++;}
+ clock_us+=(int64_t)ms*1000;cycles++;
+ if(walk_start_cycle && (unsigned)cycles==walk_start_cycle)walk=true;
+ if(capture_at_cycle && (unsigned)cycles==capture_at_cycle)watch_steps_request_capture();
+ if(wake_at_cycle && (unsigned)cycles==wake_at_cycle)watch_steps_set_blanked(false);
  if(cycles>=stop_after)longjmp(end,1);
- unsigned ts=(unsigned)cycles*5+1;regs[0x30]=ts;regs[0x31]=ts>>8;regs[0x32]=ts>>16;
- int16_t z=16384+(walk?(int)(5000*sin(cycles*0.08*2*3.141592653589793*2)):0);
+ unsigned ts=(unsigned)(clock_us/16000)+1;regs[0x30]=ts;regs[0x31]=ts>>8;regs[0x32]=ts>>16;
+ double t_s=(double)clock_us/1000000.0;
+ int16_t z=16384+(walk?(int)(5000*sin(t_s*2*3.141592653589793*2)):0);
  regs[0x39]=z&255;regs[0x3a]=(uint16_t)z>>8;
+}
+void vTaskDelay(unsigned ms){advance_sensor(ms);}
+uint32_t ulTaskNotifyTake(int clear, unsigned ms){
+ (void)clear;
+ if(pending_notify){pending_notify=false;advance_sensor(ms>10?10:ms);return 1;}
+ advance_sensor(ms);
+ if(pending_notify){pending_notify=false;return 1;}
+ return 0;
 }
 static void reset(void){
  memset(history,0,sizeof(history));memset(s_history_day,0,sizeof(s_history_day));
  memset(regs,0,sizeof(regs));memset(checkpoint,0,sizeof(checkpoint));
  regs[0]=5;regs[2]=0x20;regs[0x30]=1;regs[0x3a]=0x40;
- clock_us=0;fail_read=fail_save=walk=corrupt_config=false;held=cycles=write_count=commits=0;fail_at=-1;
- s_mutex=(void*)1;s_dev=(void*)1;s_power=(void*)1;
+ clock_us=0;fail_read=fail_save=walk=corrupt_config=false;deep_idle_on=true;
+ held=cycles=write_count=commits=0;fail_at=-1;
+ slow_waits=fast_waits=notify_gives=wake_at_cycle=walk_start_cycle=capture_at_cycle=0;pending_notify=false;
+ s_mutex=(void*)1;s_dev=(void*)1;s_power=(void*)1;s_task=(void*)1;
+ atomic_store(&s_blanked,false);s_slow_mode=false;s_slow_polls=0;
  s_total=s_day=s_requested_day=s_samples=s_gaps=s_read_errors=0;
  s_available=s_saved=s_save_failed=s_config_started=s_diag_requested=s_reinit_requested=s_capture_requested=false;
  watch_step_algorithm_reset();
@@ -88,5 +109,21 @@ int main(void){
  reset();for(unsigned i=0;i<HISTORY_DAYS;i++)assert(persist(20260000+i,i)==0);
  assert(persist(20270000,42)==0);assert(watch_steps_get_day(20260000,&value)==ESP_ERR_NOT_FOUND);
  assert(watch_steps_get_day(20260001,&value)==0&&value==1);
- puts("PASS: software configuration/migration, refusal/rollback, worker lock release, static/walking input, read failure recovery, checkpoint, date/history preservation, save failure, saturation");
+ /* Deep-idle adaptive stationary slowdown: 8s still while blanked -> 1Hz polling, zero gap inflation. */
+ reset();watch_steps_set_blanked(true);run(150);
+ assert(s_slow_mode&&slow_waits>=40&&s_slow_polls>=40&&s_available&&s_gaps<=1&&s_total==0);
+ assert(clock_us>=48000000); /* 150 cycles span ~56s instead of 12s */
+ /* Motion during blanked slow mode wakes immediately back to 80ms and counts steps. */
+ reset();watch_steps_set_blanked(true);walk_start_cycle=120;run(920);
+ assert(!s_slow_mode&&slow_waits>=10&&s_total>110&&s_total<140&&s_available);
+ /* Screen wake during slow mode notifies worker immediately and returns to 80ms. */
+ reset();watch_steps_set_blanked(true);wake_at_cycle=125;run(140);
+ assert(!s_slow_mode&&notify_gives==1&&s_available);
+ /* Capture during slow mode wakes worker and holds 80ms cadence. */
+ reset();watch_steps_set_blanked(true);capture_at_cycle=120;run(140);
+ assert(!s_slow_mode&&notify_gives==1);
+ /* Disabling WATCH_OPT_DEEP_IDLE keeps 80ms polling even when blanked + stationary. */
+ reset();deep_idle_on=false;watch_steps_set_blanked(true);run(200);
+ assert(!s_slow_mode&&slow_waits==0&&fast_waits==200);
+ puts("PASS: software configuration/migration, refusal/rollback, worker lock release, static/walking input, adaptive blank-screen slowdown/motion-wake, read failure recovery, checkpoint, date/history preservation, save failure, saturation");
 }

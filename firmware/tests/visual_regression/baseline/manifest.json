@@ -1,0 +1,123 @@
+{
+  "updated_at": "2026-12-27 12:15:01",
+  "pack_bytes": 3352422,
+  "scenes": [
+    {
+      "id": "01_morning_meadow",
+      "title": "晨光晴天草地 (07:30)",
+      "raw_rgb_sha256": "1813efeda496098efa09f24e3f1830bb319503aa967e2b29748f5456153cfef5",
+      "clock_contrast_ratio": 3.394,
+      "mean_luma": 171.0,
+      "chick_yellow_px": 55308,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "02_noon_meadow",
+      "title": "正午强光草地 (12:30)",
+      "raw_rgb_sha256": "54c94125071df90e87bdab62ea9053b9d605d139a51ba8b2d2896b2f8b21d7d5",
+      "clock_contrast_ratio": 2.249,
+      "mean_luma": 186.43,
+      "chick_yellow_px": 46463,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "03_sunset_meadow",
+      "title": "黄昏晚霞草地 (18:15)",
+      "raw_rgb_sha256": "1c69370f0b073916748f5543c4ff2ae334753e6d386971f9c209d90e319c27a5",
+      "clock_contrast_ratio": 5.923,
+      "mean_luma": 143.99,
+      "chick_yellow_px": 58343,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "04_moonlight_meadow",
+      "title": "月夜草地与萤火虫 (20:30)",
+      "raw_rgb_sha256": "6098581888194acb88ba566dbd2b17d52ef6d8a2f1b22276c5dc01561b2d16c8",
+      "clock_contrast_ratio": 13.899,
+      "mean_luma": 69.57,
+      "chick_yellow_px": 17879,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "05_rain_shelter",
+      "title": "阵雨蘑菇避雨 (14:30)",
+      "raw_rgb_sha256": "91e1add070233746b26280f5c2f40ebc331a399959ee7262b7ad3f012680afee",
+      "clock_contrast_ratio": 5.13,
+      "mean_luma": 137.39,
+      "chick_yellow_px": 11980,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "06_after_rain_puddle",
+      "title": "雨后水洼踩水 (15:00)",
+      "raw_rgb_sha256": "1c16ed831f2bacbd43c058844ccc6a3b2a6d5bfaa2b5c72910fca8fc3251defb",
+      "clock_contrast_ratio": 2.208,
+      "mean_luma": 186.44,
+      "chick_yellow_px": 32445,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "07_peck_forage",
+      "title": "侧身啄地觅食 (09:00)",
+      "raw_rgb_sha256": "3749aaf6474adbc55e620d575b5f02f18e3b8b2d3b59554f5ff48348eadab661",
+      "clock_contrast_ratio": 2.205,
+      "mean_luma": 187.17,
+      "chick_yellow_px": 39794,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "08_preen_45deg",
+      "title": "45度双眼头梳羽 (10:00)",
+      "raw_rgb_sha256": "af6897eb84b86382ccb7589a6586814980e772b25fa860ebe3f8d005a91e6d41",
+      "clock_contrast_ratio": 2.199,
+      "mean_luma": 186.96,
+      "chick_yellow_px": 36504,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "09_doze_alert",
+      "title": "侧身打盹 (13:30)",
+      "raw_rgb_sha256": "d1f8e2b266f88c2df1a49a026283fc3dffd917659ce7ee24bbb25db6c59f30ac",
+      "clock_contrast_ratio": 2.196,
+      "mean_luma": 186.96,
+      "chick_yellow_px": 36672,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "10_catch_butterfly",
+      "title": "白天抓蝴蝶微游戏 (11:00)",
+      "raw_rgb_sha256": "3195e4bd9ffb6611e76062758e9096fcceba6771b8dc70c1b5d2bfc5dc69dcdf",
+      "clock_contrast_ratio": 2.178,
+      "mean_luma": 186.36,
+      "chick_yellow_px": 37276,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "11_night_catch_firefly",
+      "title": "月夜拍萤火虫微游戏 (20:45)",
+      "raw_rgb_sha256": "63b7c0c99aa37d9297c70f266e578fd6960cedba5e92ae53ed4f344cb513abc8",
+      "clock_contrast_ratio": 13.869,
+      "mean_luma": 67.82,
+      "chick_yellow_px": 12654,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "12_night_coop_sleep",
+      "title": "夜间鸡舍安睡 (23:30)",
+      "raw_rgb_sha256": "0a390f64ab0d8157662296f69f1c86dfb4c3627619b48f5f00cfdb56a69d43b5",
+      "clock_contrast_ratio": 4.241,
+      "mean_luma": 121.93,
+      "chick_yellow_px": 52552,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "13_standby_face",
+      "title": "待机纯黑表盘 (08:30)",
+      "raw_rgb_sha256": "b3d18bd3c4f3855def0531ebcae301a2122b26afc9d27d0e3692f36380fc2273",
+      "clock_contrast_ratio": 15.022,
+      "mean_luma": 12.49,
+      "chick_yellow_px": 0,
+      "label_safe_violations": 0
+    }
+  ]
+}
