@@ -98,6 +98,7 @@ idf.py -C firmware -B build-power -D PET_PACK_RESOURCES=ON \
 | WATCH_OPT_TICK | ON | OFF保留原5ms周期tick |
 | WATCH_OPT_SCENE | ON | OFF保留隐藏云/风定时器 |
 | WATCH_OPT_SLEEP | ON | OFF不自动轻睡眠，仍可降频 |
+| WATCH_OPT_DEEP_IDLE | ON | OFF恢复黑屏50ms/100ms/1s/80ms轮询与500ms LVGL上限，用于等时对照 |
 | WATCH_CPU_MIN_MHZ | 80 | 40/80；40为实验值，未验收 |
 | WATCH_CPU_MAX_MHZ | 240 | 80/160/240；降低上限需测动画/触摸 |
 
@@ -211,3 +212,16 @@ host测试覆盖隐藏场景停止/恢复、默认保留Wi-Fi、双应用需求�
 ## 2026-10-19 软件计步候选版
 
 1.2.0默认worker改为每80ms读取QMI加速度并运行Bangle.js算法；传感器±2g/62.5Hz、LPF2，陀螺仪与硬件计步关闭。只有读数/计算/存储时持AWAKE，等待释放，Wi-Fi策略不变，无默认高频日志。显式60秒采集会增加日志负载，不用于功耗对比。相比旧每2秒读硬件计数会增加主控唤醒，尚无功耗改善证据；FIFO批量读取尚未实现。构建/主机测试通过；随后应用刷写/哈希及92秒USB启动、面板休眠后采样通过。USB阻止实际CPU自动轻睡眠，电池侧等时开/关对比与轻睡眠采样连续性均待验收。见[技术说明](../docs/reference/software-steps-port-20261019.md)。
+
+## 2026-12-27 黑屏深度轻睡眠（唤醒降频与事件化）
+
+新增独立编译开关 `WATCH_OPT_DEEP_IDLE`（默认 ON，受 `WATCH_POWER_ENABLED` 总控），针对黑屏息屏期间仍存在的 ~43.5 次/秒高频唤醒逐项降频或事件化：
+
+- **LVGL 空闲睡眠上限**：`main.c` 改用 `bsp_display_start_with_config()`，将 `task_max_sleep_ms` 从 500ms 提至 30000ms（触摸已走 GPIO38 事件中断）。
+- **单次触发电平中断 + 事件型 LVGL 输入设备**：`watch_power.c` 保留 `GPIO0(LOW_LEVEL)` / `GPIO10(HIGH_LEVEL)` 轻睡眠电平唤醒配置，在已有 GPIO ISR 服务上挂载一次性中断（进 ISR 即 `gpio_intr_disable` 防长按中断风暴），并通过未占用的 `LV_INDEV_TYPE_ENCODER` 事件模式设备调用 `lvgl_port_task_wake` 即时唤醒 LVGL 任务（零新增 FreeRTOS 任务、零改动 `esp_lvgl_port`、不重置不活动计时）。
+- **BOOT (50ms) / PWR (100ms) 按键事件化**：黑屏且未插 USB 时暂停 BOOT 50ms 定时器与 PWR 100ms I2C 轮询并布防对应中断；触发后进入 1.5s 消抖/AXP `0x49` 短按确认窗口，未唤醒且按键释放后自动重新暂停并布防；插 USB 时保留 100ms PWR 轮询与 1s 时钟；若 `watch_panel_wake()` 失败保持定时器运行确保重试按键可用。
+- **主时钟 `tick_cb` 黑屏降频**：黑屏无 USB 时从 1000ms 拉长至 30000ms，并跳过隐藏的 `watch_home_clock_update()` 布局重算；SNTP 校时完成时主动触发 `WATCH_WAKE_TIME` 立即写 RTC；亮屏瞬间恢复 1000ms 并即时刷新桌面时间与步数。
+- **软件计步黑屏动静自适应**：沿用已验证的 QMI8658 `0x30` 读数（不引入未在 Rev 7C 核验的 FIFO 握手）；黑屏且连续静止 ≥8s（三轴 L1 变化 <900 LSB 且无新步数、非采集状态）后降为 1000ms (1Hz) 巡检，一旦检测到晃动/姿态变化、亮屏或诊断/采集请求，通过 `xTaskNotifyGive` 立即恢复 80ms (12.5Hz) 计步（静止态不增加 `s_gaps`、保持 `s_available=true`）。
+- **Wi-Fi 保持连接下切 `WIFI_PS_MAX_MODEM`**：黑屏切 `MAX_MODEM`，亮屏及扫描/连接阶段切回 `MIN_MODEM`，严格保留既有默认联网与离线超时策略，不擅自断网；不修改充电参数，暂不开启 `CONFIG_PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP`。
+
+验证边界：主机回归 `sh firmware/tests/power/run.sh`（`policy` + `deep_idle`）、`sh firmware/tests/steps/run.sh`、`sh firmware/tests/settings_ui/run.sh`、`sh firmware/tests/panel/run.sh` 与 `test_host.c` 全部 PASS；当前环境无 USB 真机连接，尚未完成 ESP-IDF 5.4.2 固件构建、电池态 GPIO10/GPIO0 物理唤醒实测与等时电流 A/B 对照（不声称未经测量的续航增加小时数）。

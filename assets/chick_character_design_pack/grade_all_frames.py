@@ -5,7 +5,7 @@ import os, glob
 import numpy as np
 from PIL import Image
 
-PACK = '/Users/Zhuanz1/Documents/trae_projects/mini/assets/chick_character_design_pack'
+PACK = '/Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/assets/chick_character_design_pack'
 TARGET = np.array([253, 214, 73], dtype=float)
 
 def body_mask(a):

@@ -1,0 +1,16 @@
+{
+  "weighted_meshes": true,
+  "uv_present": true,
+  "old_flat_beak_removed": true,
+  "opening_0": true,
+  "Beak.Upper | hollow conical shell_tongue_clear_0": true,
+  "Beak.Lower | hollow conical shell_tongue_clear_0": true,
+  "opening_0.5": true,
+  "Beak.Upper | hollow conical shell_tongue_clear_0.5": true,
+  "Beak.Lower | hollow conical shell_tongue_clear_0.5": true,
+  "opening_1": true,
+  "Beak.Upper | hollow conical shell_tongue_clear_1": true,
+  "Beak.Lower | hollow conical shell_tongue_clear_1": true,
+  "Beak.Upper | hollow conical shell_closed_shell": true,
+  "Beak.Lower | hollow conical shell_closed_shell": true
+}

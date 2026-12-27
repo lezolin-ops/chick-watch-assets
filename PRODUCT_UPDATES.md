@@ -6,6 +6,279 @@
 
 ## 更新记录
 
+
+### PU-121 · 2026-12-27 · 真机发布与排雷 · v1.2.0 向量主线首次真机编译刷写、3 项实机崩溃/内存根因修复与 13/13 HIL 全绿
+
+- **真机首启实测暴露并根治的 3 项真机问题**：
+  1. **`main_task` 11 KB 栈溢出崩溃（`chick_pack.c`）**：ESP32-S3 ROM 的 `tinfl_decompress_mem_to_mem()` 在调用栈上分配 ~11 KB `tinfl_decompressor`，直接撑爆 3.5 KB `main_task` 栈导致日志互斥锁断言失败循环重启。改为单实例 PSRAM BSS `static EXT_RAM_BSS_ATTR tinfl_decompressor s_tinfl` + 直接调用 `tinfl_decompress()`，零栈开销、零内部 DRAM 占用。
+  2. **音频任务首次播音栈溢出（`watch_audio.c`）**：`audio_worker_task` 在 4 KB 栈上放置 `mono`/`stereo`/`zero`/`syn` 共 ~2.9 KB 缓冲，首次开启 ES8311/功放时触发栈溢出。全部迁入 PSRAM BSS（`EXT_RAM_BSS_ATTR`）并将任务栈提至 4,608 B。
+  3. **内部 SRAM 水位告急与 TLS 风险（`sdkconfig.defaults`、`pet_resource_cache.h`、`hil_check.py`）**：首轮实机 `HIL_PROBE` 测得内部 SRAM 空闲仅 6–17 KB（最低 379 B）。将 `CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL` 收敛至 1,024 B、Wi-Fi 静态 RX 缓冲设为 6 / 动态 TX 缓冲、开启 `CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC` + `CONFIG_MBEDTLS_DYNAMIC_BUFFER`（HTTPS 天气握手改走 PSRAM），并将向量主线 `PET_RESOURCE_ENTRY_LIMIT` 从 192 缩至 16；同步更新 `hil_check.py` 兼容 PU-118 `STEP_STATUS` 新增的 `slow=/slow_polls=` 字段。
+  4. **连网瞬间 `watch_weather` 栈溢出重启（`watch_weather.c`）**：真机连上 Wi-Fi 拿到 IP 瞬间自动触发 Open-Meteo HTTPS 拉取，原 8 KB 栈内叠加两份 `watch_wifi_status_t`（~3.4 KB）+ mbedTLS X.509 握手触发栈溢出重启（表现为连上后黑屏重启断开）。将 `s_wst` 移入 PSRAM BSS 并用 `xTaskCreateWithCaps` 将 `watch_weather` 12 KB TLS 栈迁入 PSRAM，实机连网 + 联网后运行稳定零重启，内部 SRAM 保持 **34 KB（最低 28.8 KB）**、PSRAM 余 **5.54 MB**、电源锁全归零。
+- **构建、备份与烧录证据（设备 MAC `b8:1f:3f:d8:96:74`、32MB Flash、8MB PSRAM、`/dev/cu.usbmodem101`）**：
+  - **恢复保护**：确认刷前机内 `0x10000` 与既有备份 `firmware/candidates/v1.2.0/pet_watch_app_v1.2.0_20261019_software-steps.bin` 摘要完全匹配并复用；另备份当前分区表与 24 KB NVS 至 `firmware/backup/pet_watch_partition_nvs_20261227_pre-vec-v120.bin`。三项 BSP 补丁（`qspi_flush_completion`、`fixed_portrait_memory`、`panel_handle_access`）均核验在位。
+  - **构建产物**：ESP-IDF 5.4.2，`PET_PACK_RESOURCES=ON` / `PET_USE_PACKED_ASSETS=1`、`CHICK_USE_VEC_PET=ON`、`WATCH_ENABLE_POWER_MANAGEMENT=ON`、`WATCH_OPT_DEEP_IDLE=ON`；7 项分层资源无损 LZ4 往返通过（1,408,208 B → 511,945 B）；最终 `pet_watch.bin` 大小 **6,021,920 B（5.74 MiB）**，10 MiB 应用分区余量 **4,463,840 B（42.6%）**，SHA256 `6444c33ab96522e72dba5b072f2063fb44929e6913d5aaa7dac030a9d049387a`；镜像归档于 `firmware/backup/pet_watch_app_v1.2.0_20261227_vec-pu121.bin`。
+  - **烧录与启动检查**：仅刷写应用分区 `0x10000`（压缩传输 5,037,664 B，46.4s，写入哈希校验通过，未动 bootloader/分区表/NVS）。冷启动全量 USB HIL 门禁 **13 PASS, 0 WARN, 0 SKIP, 0 FAIL**，连网后 27s 连续运行无崩溃、无重启，内部堆 34 KB（最低 28.8 KB）、PSRAM 余 5,542 KB、空闲锁全部归零。
+- **验收状态**：**已编译、已刷入、冷启动与 13 项 HIL 门禁及真机连网防崩溃验证通过；人工功能与功耗验收待用户实测**（屏幕观感/圆角显示、触摸与抓蝴蝶手感、扬声器实际音质与音量、Wi-Fi 天气页实况显示、拔掉 USB 后电池态按键唤醒与等时续航）。
+- **相关文件**：`firmware/main/chick_vec/chick_pack.c`、`firmware/main/watch_audio.c`、`firmware/main/watch_weather.c`、`firmware/main/pet_resource_cache.h`、`firmware/sdkconfig.defaults`、`firmware/tools/hil_check.py`。
+
+### PU-120 · 2026-12-27 · 工程收口 · 死资产瘦身、PSRAM 修正与全量统一门禁合流
+
+- **构建与内存瘦身**：
+  - `pack_resources.py` 新增 `--vec-only` 并由 `firmware/main/CMakeLists.txt` 在 `CHICK_USE_VEC_PET=ON` 时自动启用，仅打包向量主线用到的 7 张草地分层图（实测原始 1,408,208 B → 压缩存储 511,945 B，较全量 129 项旧精灵打包节省 2 MB+ Flash 与构建时间）；`pet.c` 剔除向量主线无用的 12 处旧精灵 `#include`。
+  - `pet_scene.h` 将 4 块前景植物像素缓冲改用 ESP32 显式 `heap_caps_malloc(..., MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)`，避免挤占内部 DRAM/DMA 堆；`sdkconfig.defaults` 关闭 8 个未使用的 `CONFIG_LV_USE_DEMO_*` 配置项。
+- **多窗口合流与门禁统一**：
+  - 修复 PU-117 接入音频调用后 `firmware/tests/visual_regression/capture.c` 缺少 `watch_audio_play` / `watch_audio_stop` / `watch_audio_set_night_quiet` 无头空桩导致的链接失败。
+  - 将 `firmware/tests/power/run.sh`（PU-118）与 `firmware/tests/weather/run.sh`（PU-116）纳入 `firmware/tests/run_all.sh` 总门禁，并同步更新 `HANDOFF.md`。
+- **状态**：已实现（待真机验收）。`sh firmware/tests/run_all.sh` 全部 5 阶段通过：核心 43 项（ASan/UBSan `-Werror`）、7 个固件子系统回归、13 场景无头视觉回归逐像素零差异（`13 PASS, 0 WARN, 0 FAIL, max_mae=0.0000, safe_viol=0`）、7 项 HIL 单测及资源/分区审计全部 PASS。尚未执行 ESP-IDF 5.4.2 真机编译、烧录及真机验收。
+- **相关文件**：`firmware/tools/pack_resources.py`、`firmware/main/CMakeLists.txt`、`firmware/main/pet.c`、`firmware/main/pet_scene.h`、`firmware/sdkconfig.defaults`、`firmware/tests/visual_regression/capture.c`、`firmware/tests/run_all.sh`、`HANDOFF.md`。
+
+### PU-119 · 2026-12-27 · 性能与功耗 · 消除 LVGL 全屏重绘与冗余合成开销
+
+- **背景与根因**：在 410×502 QSPI（40 行内部 SRAM DMA 局部缓冲，`LV_DISPLAY_RENDER_MODE_PARTIAL`、`LV_INV_BUF_SIZE=32`）管线下，系统存在多处全屏失效或高频全层重绘源：雨天 10 Hz 整屏失效 `s->back`、微游戏起止显隐 410×502 覆盖层、小鸡每帧触发 4–9 次重叠失效且远景缩放仍按原尺寸失效、云朵使用 `opa_layered` 触发临时 ARGB 层分配、桌面/待机时钟每秒无条件重排对齐、以及全屏天空层无裁剪剔除导致局部刷新也提交全屏绘制任务。
+- **具体优化**：
+  - **天空与天气局部脏区 + 裁剪剔除（`chick_sky.h`）**：雨天稳态改用空间合并脏区（24 条雨丝 old+new 合并上限 10 块防溢出 `LV_INV_BUF_SIZE=32` 退化全屏）+ 水洼涟漪/伞沿水滴紧致脏区；夜间与黄昏 5 只背景萤火虫与绘制共用坐标源、暗息期间零失效、仅失效 ~15×15 紧致框；夜间隐藏 `s->back` 且不再因分钟变更触发无变化整屏重绘；`sky_draw` 全绘制路径加入 `l->_clip_area` 相交剔除。
+  - **抓蝴蝶/萤火虫覆盖层零全屏失效（`chick_catch_view.h`、`chick_scene.c`）**：覆盖层保持透明常驻并在空闲时首行早退，消除显隐 410×502 对象导致的全屏重绘；拆分目标/粒子/连击条三块独立脏区，连击条静止期间零重复失效，绘制端同步增加 `l->_clip_area` 裁剪；场景昼夜渐变仅在 `fade_opa` 实际变化时更新样式。
+  - **向量小鸡单次缩放紧致脏区（`chick_player.h/.c`）**：合并 `src`/`pivot`/`scale`/`pos` 过程中的中间自动失效（按 `lv_display_enable_invalidation` 引用计数成对包裹），改用尺寸不变时不重调 `lv_image_set_src`，并在 `parent` 上对前后帧变换后可见紧致框发单次失效（远景/避雨 `scale=0.6` 脏区面积缩减约 64%）。
+  - **云朵零临时层与低频定时器（`pet_scene.h`）**：云朵 `lv_obj_set_style_opa_layered` 改为直混 `lv_obj_set_style_image_opa`（消除临时 ARGB 图层分配）；云朵定时器 `33ms → 250ms`（云移 1px 需 657ms），风吹定时器平静期 `40ms → 250ms`。
+  - **时钟零无效每秒重排（`watch_home_clock.c`）**：`watch_home_clock_update` 与 `watch_standby_face_update` 仅在时间/日期/步数/电量/偏移实际变化时触发布局与对齐，待机时钟 59 秒静态期从每秒刷新降至 0 像素刷新。
+- **验证状态与边界**：已实现（待真机验收）。主机 43 项回归 `test_host.c`（ASan/UBSan `-Werror`）、`sh firmware/tests/settings_ui/run.sh`、`sh firmware/tests/power/run.sh` 与 macOS 模拟器构建全部通过；在等价硬件参数的 LVGL v9 局部刷新（410×40 RGB565 + CO5300 偶数对齐 rounder）离线验证中，白天晴天（均 13.05%）、雨天稳态 10 Hz（均 5.63%，原 100%）、抓蝴蝶起止（均 10.61%）、雨后啄地（均 19.70%）、夜间睡眠萤火虫（均 14.60%）、夜间拍萤火虫（均 19.01%）与待机时钟 59s 静止（0.00%）全部达成 **0 次全屏刷新**，且 7 组主屏局部刷新帧缓冲与整屏重绘基准 **0 像素差异**（待机分钟切换仅 1-LSB 缩放文字条带舍入差）。尚未构建/烧录真机固件，真机实测 FPS 与电池电流待验收。
+- **相关文件**：[向量小鸡说明](firmware/CHICK_VEC.md)、`firmware/main/chick_vec/chick_sky.h`、`chick_catch_view.h`、`chick_player.h/.c`、`chick_scene.c`、`firmware/main/pet_scene.h`、`firmware/main/watch_home_clock.c`。
+
+### PU-118 · 2026-12-27 · 功耗与决策 · 打通黑屏深度轻睡眠（静止唤醒由 ~43.5 次/秒降至 ~1.1 次/秒）
+
+- **用户确认的取舍决策**：
+  - **软件计步黑屏策略**：采用**动静自适应降频**（连续静止 ≥8s 后从 80ms/12.5Hz 降至 1000ms/1Hz 巡检，检测到晃动或亮屏立即恢复 80ms 计步），规避未在 Rev 7C 核验的 QMI8658 FIFO 握手风险，同时兼顾黑屏走路计步。
+  - **PWR 键策略**：电池态黑屏下以 `GPIO10` 电平唤醒 + 一次性中断替代 100ms I2C 轮询，插 USB 时保留 100ms 轮询；`BOOT`（`GPIO0`）中断随时可兜底唤醒。
+  - **安全边界**：默认继续**保留 Wi-Fi 连接**（黑屏仅切 `WIFI_PS_MAX_MODEM`，不擅自断网），不改充电/电压参数，暂不开启 `CONFIG_PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP`；独立总开关 `WATCH_OPT_DEEP_IDLE`（默认 ON）用于真机等时 A/B 对照。
+- **具体变化**：
+  - `main.c` 改用 `bsp_display_start_with_config()`，将 LVGL `task_max_sleep_ms` 从 500ms 提至 30000ms。
+  - `watch_power.h/.c` 新增深度轻睡眠唤醒协调器：保留 `GPIO0/GPIO10` 电平唤醒模式并挂载一次性电平 ISR，经由事件模式 `LV_INDEV_TYPE_ENCODER` 唤醒 LVGL 任务（零新增 FreeRTOS 任务、零补丁、不重置不活动计时）；联动通知 `watch_wifi` 与 `watch_steps` 切换黑屏省电态。
+  - `watch_settings.c` 与 `watch_clock.c` 在无 USB 黑屏时暂停 BOOT 50ms 轮询、PWR 100ms I2C 轮询，将 `tick_cb` 从 1s 拉长到 30s 并跳过隐藏的桌面时钟重排；支持 1.5s 按键确认窗、误触自动回睡、SNTP 校时即时唤醒写 RTC 及面板唤醒失败保底重试。
+  - `watch_steps.c` 实现黑屏动静自适应 80ms ↔ 1000ms 切换与 `xTaskNotifyGive` 即时唤醒，静止巡检不虚增异常间断计数。
+  - `watch_wifi.c` 新增 `watch_wifi_set_power_save()`，黑屏切 `WIFI_PS_MAX_MODEM`，亮屏/扫描/连接恢复 `WIFI_PS_MIN_MODEM`。
+- **状态**：已实现（待真机验收）。主机回归 `sh firmware/tests/power/run.sh`（`policy` + 新增端到端 `deep_idle`：60s 黑屏 0 次按键 I2C 轮询、0 次隐藏桌面刷新、仅 2 次慢检）、`sh firmware/tests/steps/run.sh`（静止降频/运动即醒/亮屏唤醒/UBSan）、`sh firmware/tests/settings_ui/run.sh`、`sh firmware/tests/panel/run.sh` 及 `test_host.c`（43 项）全部 PASS。当前无 USB 真机连接，尚未完成 ESP-IDF 5.4.2 真机编译、烧录、电池态物理按键唤醒及等时电流 A/B 实测。
+- **相关文件**：[电源管理与调优](firmware/POWER_MANAGEMENT.md)、`firmware/main/CMakeLists.txt`、`firmware/main/main.c`、`firmware/main/watch_power.h/.c`、`firmware/main/watch_clock.c`、`firmware/main/watch_settings.h/.c`、`firmware/main/watch_steps.h/.c`、`firmware/main/watch_wifi.h/.c`、`firmware/tests/power/policy.c`、`firmware/tests/power/deep_idle.c`、`firmware/tests/power/run.sh`、`firmware/tests/steps/test.c`。
+
+### PU-117 · 2026-12-27 · 功能 · 唤醒板载音频硬件：纯 C 程序化小鸡拟声与互动音效
+
+- **用户决策与产品规则**：
+  - **音源路线**：采用纯 C 零堆分配程序化拟声合成（`chick_sfx.h/.c`，22050 Hz 16-bit PCM，0 字节素材包增量），每次互动自带轻微音高/时长随机变奏不机械复读，macOS 模拟器（SDL2 Audio）与 ESP32-S3 真机（ES8311）共用同一份合成核心。
+  - **触发与静音策略**：仅在用户主动互动时发声（单点「唧/唧唧」、连点催促、长按温柔安抚咕噜声、四连点生气三连哼唧、点空地/双点召唤应答、打盹/睡梦惊醒颤音、抓蝴蝶/拍萤火虫扑击/连击递增命中音/扑空下落音/5 连击满星庆祝）；自主散步、啄米、日常活动与天气一律静音；夜间鸡舍时段（23:00–07:00）自动静音防打扰。
+  - **设置页「音效」子页**：设置首页转为圆角安全区内垂直可滚列表并新增「音效」入口，进入子页提供「互动音效」总开关、10%–100% 音量滑块（拖动实时调音、松手保存并试听）与「试听音效」按钮，持久化到 NVS（`pet_audio/enabled` 默认开启、`pet_audio/volume` 默认 60%），保存失败保留原值并提示「未保存，请重试」。
+- **硬件驱动与功耗防线（`watch_audio.h/.c`）**：
+  - 独立实现 **TX-only** I2S + ES8311 DAC 链路（复用共享 I2C 句柄与 BSP 引脚宏 MCLK 16 / BCLK 41 / LRCK 45 / DOUT 40 / 功放 GPIO 46，不开启 I2S RX、不触碰 ES7210 麦克风，规避 BSP `bsp_audio_init()` 双工常开阻塞轻睡眠的问题）。
+  - **按需懒初始化 + 1.5 秒静默自动休眠**：启动及静音时保持音频外设未唤醒；播放由独立低优先级 FreeRTOS 任务异步执行（不阻塞 LVGL 渲染）并向 `watch_power` 短暂申请 `WATCH_POWER_AWAKE`；播完静默 1.5s 或进入时钟/设置/黑屏时自动静音、关闭功放 GPIO 46（回退输入下拉防轻睡眠漏电）、suspend ES8311、关闭 I2S TX 并释放电源锁。硬件增益收敛在安全上限（74）+ 波形软限幅与静音帧过渡，防止微型喇叭破音及 USB 无电池供电瞬态压降。
+- **验证状态与边界**：已实现（待真机验收）。主机回归 `test_host.c` 全量 43 项（含新增 11 类音效无爆音/无削波/零直流漂移/分块一致/变奏测试，ASan/UBSan `-Werror`）PASS；`sh firmware/tests/settings_ui/run.sh`（含 `SOUND` 子页开关/滑块/试音/保存失败/静音及 111px+8px 圆角安全区与 4 张渲染图目视复核）PASS；`watch_font_24.c` 已重生成（238 字形 / 58 KB）；macOS 模拟器（含 SDL2 实时发声与 `M`/`[`/`]`/`S` 音频快捷键）编译链接通过；全套 11 段音效已导出 `.wav` 试听集。尚未执行 ESP-IDF 5.4.2 真机编译、烧录及真机扬声器听感/功耗实测。
+- **相关文件**：`firmware/main/chick_vec/chick_sfx.h/.c`、`firmware/main/watch_audio.h/.c`、`firmware/main/chick_vec/chick_scene.c`、`firmware/main/watch_settings.c`、`firmware/main/watch_clock.c`、`firmware/main/main.c`、`firmware/main/watch_font_24.c`、`firmware/main/CMakeLists.txt`、`lvgl-simulator/tools/watch_audio_sdl.c`、`lvgl-simulator/tools/status_preview.c`、`lvgl-simulator/CMakeLists.txt`、`firmware/tests/chick_vec/test_host.c`、`firmware/tests/settings_ui/test.c`。
+
+### PU-116 · 2026-12-27 · 功能 · 落地真实天气（Open-Meteo 实况、3 日预报、城市切换与草地联动，兑现 PU-096）
+
+- **用户可见能力**：
+  - **设置首页新增「天气」入口**：5 项设置一屏完整呈现且全部位于 111px+8px 圆角安全区内，直接预览当前城市、温度与天气状态（无数据或过期时如实标注）。
+  - **天气页**：展示当前城市、实况温度、天气状况中文文案、湿度、观测时间、未来 3 天预报（今天/明天/后天）、真实更新/过期/失败/断网状态、以及底部「刷新」「切换城市」固定按钮；Wi-Fi 关闭或更新中自动禁用刷新。
+  - **城市切换与搜索**：内置 20 个中国常用城市一键切换，并支持通过既有 QWERTY 键盘输入拼音或英文调用 Open-Meteo Geocoding API 搜索全球城市；选中城市原子持久化到 NVS（`pet_weather/city_v1`），保存失败时保留原城市并提示「保存失败，请重试」。
+  - **小鸡草地真实天气联动**：真机联网取得有效天气后，由真实 WMO 天气驱动草地晴/多云/阵雨避雨（躲蘑菇），真实降雨停歇后自动保留 35 分钟雨后水洼踩水窗口；未联网或数据超 3 小时过期时，草地平滑回退本地模拟，天气页仍如实提示未更新/已过期。
+- **工程与省电约束（修正前期静态审计全部 6 项隐患）**：
+  - 纯 C 零堆分配严格 JSON 解析器（`watch_weather_core.c`）校验全部关键字段类型、范围与 ISO 时间，禁止缺字段静默归零；解析到临时结构后原子提交，失败完整保留旧缓存并给出明确失败/过期提示。
+  - 后台 `watch_weather` worker 使用 `esp_http_client` + TLS 证书包（15s 超时、16 KiB 响应上限），仅请求必需字段（实测约 650 B）；每次请求前后通过 `watch_power` `WATCH_POWER_NETWORK` 租约保护并在所有退出路径释放；遵循 30 分钟自动刷新、3 小时过期、`120s→300s→900s→1800s` 有界退避，**黑屏息屏期间不自动联网**，不擅自开启用户关闭的 Wi-Fi。
+  - 重新生成 `watch_font_24.c` 子集字体（229 字形 / 56 KB），覆盖全部预设城市与天气文案无缺字。
+- **状态**：已实现（待真机验收）。主机验证通过：`sh firmware/tests/weather/run.sh`（ASan/UBSan `-Werror`）、`sh firmware/tests/settings_ui/run.sh`（全量圆角安全区与 7 张渲染图目视复核）、`test_host.c` 全量 41 项、`sh firmware/tests/steps/run.sh`、`chick_scene.c` 严格语法检查及本机 Open-Meteo HTTPS 实测均通过。尚未完成 ESP-IDF 5.4.2 真机编译、TLS 内存峰值、烧录与真机功耗/联网验收。
+- **相关文件**：[天气实现说明](firmware/WEATHER.md)、`firmware/main/watch_weather_core.h/.c`、`firmware/main/watch_weather.h/.c`、`firmware/main/watch_settings.c`、`firmware/main/watch_wifi.c`、`firmware/main/watch_clock.c`、`firmware/main/main.c`、`firmware/main/chick_vec/chick_scene.c`、`firmware/main/watch_font_24.c`、`firmware/main/CMakeLists.txt`、`firmware/tools/generate_settings_font.py`、`firmware/tests/weather/`、`firmware/tests/settings_ui/`。
+
+### PU-115 · 2026-12-27 · 质量工程 · 自动化视觉回归与硬件在环（HIL）自检体系
+
+- **无头 LVGL 自动化视觉回归（`firmware/tests/visual_regression/`）**：
+  - 直接链接固件真实运行时（`chick_scene.c`、`pet.c`、`watch_home_clock.c`、`liblvgl.a`），以无窗口 410×502 内存帧缓冲与确定性 33ms 虚拟时钟渲染 13 个关键场景（晨光/正午/晚霞/月夜/阵雨避雨/雨后水洼/啄地/45° 梳羽/打盹/抓蝴蝶/月夜拍萤火虫/夜间鸡舍/纯黑待机表盘），重复运行逐像素确定（`max_mae = 0.0000`）。
+  - 自动校验 4 类视觉不变式：111px/103px 圆角安全区零裁切、顶部时钟与状态文字可读性对比度（主屏 ≥ 1.80、待机 ≥ 8.0）、非纯色黑屏活性与小鸡在场像素、以及场景语义状态（夜/雨/蝴蝶/萤火虫）。
+  - 零第三方依赖（纯 macOS `/usr/bin/python3` 标准库）实现黄金基线对比与离线单文件 HTML 报告 `build/visual_regression/report.html`（基线 / 111px 圆角当前帧 / 4× 放大热力差分图三栏并排），已通过注入视觉退化变异测试验证拦截有效。
+- **硬件在环（HIL）自检与发布门禁（`firmware/tools/hil_check.py` + 固件只读探针 `HIL_PROBE`）**：
+  - 在 `firmware/main/watch_clock.c` 的 USB 串口手工命令轮询中新增只读命令 `HIL_PROBE`，并由 `chick_scene_get_diag()` 提供单一真源运行时诊断结构体；零后台任务、零新增定时器、零常驻日志与功耗开销，向下兼容旧固件。
+  - `hil_check.py` 纯标准库支持 4 种模式：离线构建/素材/10 MiB 分区余量审计（`--audit-build`）、真机 USB 串口 7 项在环门禁（零 Panic/重启循环、显示与向量包就绪、I2C 外设快照、`BATLOG` 完整性、`PET_SLEEP`/`PET_WAKE` 闭环、`STEPS_STATUS` IMU 在线、`HIL_PROBE` 内存水位与电源锁审计）、串口日志离线回放（`--replay`）及等时功耗窗口回归接入（复用 `compare_power_windows.py`）。
+  - 新增统一门禁总入口 `firmware/tests/run_all.sh` 与 7 项 HIL 解析/故障注入单测 `firmware/tests/hil/test_hil_check.py`。
+- **状态**：已实现并通过主机验证——13 场景视觉回归全绿（`max_mae = 0.0000`）且变异测试有效拦截、7 项 HIL 单测全绿、资源与分区离线审计全绿、`test_host.c`（ASan/UBSan `-Werror`）全绿、macOS 模拟器 Release 构建通过。尚未构建 ESP-IDF 真机固件或接入真机 USB 跑实机 HIL（当前主机无 ESP-IDF 构建产物且未检测到 `/dev/cu.usbmodem*`）。
+- **相关文件**：`firmware/main/chick_vec/chick_scene.h`、`firmware/main/chick_vec/chick_scene.c`、`firmware/main/watch_clock.c`、`firmware/tests/visual_regression/`（`capture.c`、`compare.py`、`run.sh`、`README.md`、`baseline/`）、`firmware/tools/hil_check.py`、`firmware/tests/hil/test_hil_check.py`、`firmware/tests/run_all.sh`。
+
+### PU-114 · 2026-12-27 · 架构设计与质量加固 · 日间鸡舍食盆闭环、互动演播室与核心红队排雷
+
+- **三场景生活动线与日间鸡舍食盆方案定稿**：
+  - 确定「晨光草地（远景日常）↔ 日间鸡舍门口（中景饭点/投喂）↔ 夜间鸡舍窝内（近景 23:00–07:00 安睡）」的空间划分与轻量过渡规则；生成时钟安全构图底图 `bg_coop_day_feed_clock_410x502.png`（草窝下压 56px 留出顶部蓝天时钟区）。
+  - 落地纯 C 食盆状态机 `firmware/main/chick_vec/chick_feed.h`（点食盆每次加 `1/3`、3 次填满、满盆管 3 顿；不画饥饿数值条，以食盆粮面为单一视觉真源；空盆且饥饿时小鸡张望后走出右侧过渡到草地自主刨地觅食，张望中途补粮可立即回头吃）。
+- **动画手册升级（`docs/anim_catalog.html`）**：
+  - 「3. 互动」新增 3 个 410×502 实时可玩演播室（日间鸡舍食盆喂食 / 白天抓蝴蝶 / 夜间拍萤火虫），支持模拟白色表盘时钟、111px 圆角遮罩与直接点击试玩；
+  - 全库 22 段动画新增自动体检红绿灯（首尾无缝、四边留白防削边、包体 KB、单帧像素占比）及「✓ 采纳 / ✗ 待改 + 备注 + 一键复制评审清单」。
+- **核心 C 代码红队体检修复 6 项真 Bug**：修复夜间拍萤火虫扑击次帧被强行拉回睡眠与 `night_wake_buffer_ms` 无符号下溢、滑屏切表盘松手误触戳击/召唤、小鸡转头时蝴蝶空中卡顿及白天转身残态泄漏进夜间、`chick_scene_set_paused` 混用两套时钟源、底部 `sqrtf` 负域 UB、以及 49.7 天 `uint32_t` 计时回绕。
+- **状态**：纯 C 模块与红队修复已通过 `test_host.c` 全量回归（含 ASan/UBSan `-Werror`）及 `chick_scene.c` 严格语法编译校验；动画手册已通过真实浏览器截图验货与 `node --check`。日间鸡舍尚未接入 `chick_scene.c` 运行时视图，尚未构建或烧录真机固件。
+- **相关文件**：`firmware/main/chick_vec/chick_feed.h`、`chick_fsm.c`、`chick_touch.c`、`chick_scene.c`、`chick_catch.h`、`firmware/tests/chick_vec/test_host.c`、`firmware/tools/export_anim_catalog.py`、`docs/anim_catalog.html`、`assets/runtime/backgrounds/bg_coop_day_feed_clock_410x502.png`。
+
+### PU-113 · 2026-12-27 · 美术与动画 · 全量侧身动作手感升级、45° 嘴型修复与统一动画手册
+
+- 引入程序化迪士尼动画规范（`disney-animation-rule-skill`）与手表专属互动手感规范（`pet-watch-motion`），完成全部 9 段 `render_peck.c` 侧身动作升级与色调统一：
+  - **已采纳合入主线的 9 段动画优化**：
+    - `peck` 啄地：起手微蹲后仰蓄力 + 触地弹性压扁（防右边界削顶）+ 尾羽/翅膀延迟跟随 + 隐形脖子顺滑过渡 + 抬头轻过冲；
+    - `flutter` 扑翅：起拍微蹲蓄力 → 三拍轻盈微弹 + 尾羽滞后 → 落地缓冲；
+    - `doze` 打盹惊醒：慢坠快收重力点头 + 39 帧一激灵拉长微弹炸翅 + 尾羽回弹；
+    - `preen` 45° 梳羽 / `look` 张望 / `profile_rest` 侧身待机 / `turn` 转身：统一 `draw_34_face(0)` 与 `bill()` 嘴型几何和描边，彻底根治进出 45° 时嘴巴跳变；去掉 `profile_rest` 的 `round()` 阶梯顿挫并加 ±1.5% 柔和呼吸；`look` 加抬头微后仰与蝴蝶视线中心微悬停眨眼；`turn` 加中段微蹲与尾羽轻甩；
+    - `scratch` 刨地：两次刨地叠加身体微前压、轻压扁、平衡张翅与尾羽滞后上翘；
+    - `shelter` 避雨蹲下：落位加轻压扁缓冲。
+  - **主体色调对齐**：将 `render_peck.c` 主体黄从 `0xffda52` 对齐至基础包主色 `#ffd64a`，消除行走切侧身时的轻微亮阶差。
+  - **动画手册与废弃素材清理**：新增离线单文件「小鸡手表 · 动画手册」（`docs/anim_catalog.html` 与 `firmware/tools/export_anim_catalog.py`，整合 1.设定图 / 2.动画·自发含实时 410×502 天气演播室 / 3.互动 / 4.规范技能与 A/B 对照）；清理无引用的 5 张旧静态小鸡预览图及 2 张废弃场景原画（`moonlit_bedroom_source.png`、`kitchen_source.png`）。
+- 状态：**已实现并重打 `CHIK v3` 资源包（`3,352,422 B`，MD5 `57f690f840da442e1c45533f435f22c5`），主机全量回归测试全部 PASS；尚未编译或烧录真机固件**（当前执行环境缺少 `cmake`/`ninja` 且手表 USB 串口未接入，待本机终端编译烧录后进行真机流畅度与功耗验收）。
+- 相关文件：`firmware/tools/render_peck.c`、`firmware/assets_vec/chick_alpha_assets.bin`、`firmware/tools/export_anim_catalog.py`、`docs/anim_catalog.html`。
+
+### PU-112 · 2026-12-27 · 美术与体验 · 场景光影、可读性与抓蝴蝶动画升级
+
+- 针对实测渲染帧的美术与动画审美评审结果，统一优化昼夜氛围、信息可读性与微游戏手感：
+  - **蝴蝶/萤火虫重绘与轨高调整**：蝴蝶改用柔和插画风双层圆翅、翅斑与细弯触角，去掉死板圆盘提示改为轻盈星芒；飞行带整体抬高至时钟下方与小鸡头顶之间（`y∈[216,294]`）绝不压脸，并随黄昏/入夜实时切换蝴蝶与萤火虫形态。
+  - **扑击弹性与盯梢**：蝴蝶飞行期间空闲小鸡自动转向盯梢；扑击增加前 14% 微蹲蓄力与朝目标方向的小幅前扑位移。
+  - **昼夜光影与可读性**：夜间小屋顶部与白天亮天空顶部新增柔和渐变暗角，提升电量与时钟对比度；月夜与黄昏底部新增渐变压暗使前景白花自然入夜，提纯黄昏落日色调；月夜草地（暗度 ≥110 且无雨）与夜间小屋边缘常驻 5 只忽明忽暗缓漂的微光背景萤火虫，与主目标大萤火虫形成主次层次。
+  - **45° 双眼头升级与梳羽修复（替代 PU-105 过渡帧）**：将侧身梳羽、侧身张望/看蝴蝶与侧身待机统一升级为 45°（3/4 视角）双眼头，彻底消除原纯侧脸梳羽过渡帧中嘴部反拧 118°、睁眼错位与大翅膀挡脸的诡异问题；低头梳羽时双眼同步闭成弯弯笑眼，嘴尖轻蹭微伸的小翅尖，首尾平滑衔接原侧身姿态（素材包 3,132,946 字节，帧数与段数不变）。
+  - **雨景与谷子细节**：雨丝改细并在时钟区自动减淡，水洼新增雨滴扩散涟漪与踩水波纹；谷子由单颗描边椭圆升级为带软阴影的 3 粒暖金小簇。
+- 已实现（待验收）。零新素材包增量、无新增定时器。39 项主机测试与既有设置 UI 全量回归通过，macOS ARM64 模拟器构建并通过 11 场景重抓帧核对。未构建或烧录真机固件，真机显示与功耗待验收。
+- 相关文件见 [向量小鸡说明](firmware/CHICK_VEC.md)、firmware/main/chick_vec/ 下的 chick_catch.h、chick_catch_view.h、chick_sky.h、chick_scene.c。
+
+### PU-111 · 2026-12-27 · 功能 · 抓蝴蝶与夜间拍萤火虫微游戏
+
+- 为让手表碎片互动更自然好玩，新增直接融入草地与昼夜场景的单指微游戏。白天晴/多云飘出彩色蝴蝶，夜间或暗黄昏切换为带呼吸光晕和微光尾迹的萤火虫；雨天避雨和睡眠中不打扰。
+- 每隔 35–70 秒偶发出现，也可双击草地空地主动召唤（模拟器按 `B` 键）。小鸡随目标朝向，看准飞入甜区单击草地即扑翅跃起捕捉：扑中爆散微光并亮起 5 格星点连击条（越连越快，5 连击满星撒花庆祝），扑空蝴蝶惊逃、小鸡原地歪头张望，2 次扑空或 14 秒无人操作自动回到日常。夜间限制跳高并禁用高跳动画，确保不遮挡顶部时钟。
+- 已实现（待验收）。零新素材包增量、无新增定时器，空闲隐藏覆盖层。39 项主机测试通过，既有设置 UI 回归通过，macOS ARM64 模拟器构建并启动。未构建或烧录真机固件，真机手感、帧率与功耗待验收。
+- 相关文件见 [向量小鸡说明](firmware/CHICK_VEC.md)、firmware/main/chick_vec/ 下的 chick_catch.h、chick_catch_view.h、chick_scene.c/.h、chick_fsm.c/.h、firmware/tests/chick_vec/test_host.c 和 lvgl-simulator/tools/status_preview.c。
+
+### PU-110 · 2026-12-26 · 体验 · 蹲在蘑菇下看雨
+
+- 为让避雨更安静，延续 PU-109 的构图，冷色草地衬托暖色小鸡与蘑菇，减少雨线，伞沿偶尔滴水。小鸡朝水洼蹲下，间隔眨眼，雨后侧身起立再走，取消途中多余的转正和米粒。
+- 已实现（待验收）。模拟器已构建并抓帧核对，38 项主机检查通过。原 1668 帧压缩数据未变，素材包增加 32457 字节。未构建或烧录真机固件，真机视觉与功耗待验收。
+- 相关文件见 [向量小鸡说明](firmware/CHICK_VEC.md)、firmware/main/chick_vec/ 下的 chick_sky.h、chick_fsm.c/.h、chick_turn.h、chick_assets_index.h、firmware/tools/render_peck.c、pack_peck.py、firmware/assets_vec/ 和 firmware/tests/chick_vec/test_host.c。
+
+### PU-109 · 2026-12-26 · 修正 · 避雨蘑菇的菇柄连接位置
+
+- 根据截图反馈，修正 PU-108 的菇柄偏右问题。菇柄顶端和菌褶对齐伞盖底面中心，增加接缝阴影，下段向右弯曲，保留原有避雨站位。
+- 已实现（待验收）。模拟器构建通过，已核对雨天圆角表盘抓帧及小鸡与菇柄的间距。未构建或烧录真机固件。
+- 相关文件为 firmware/tools/render_weather.c、firmware/main/chick_vec/weather_art.inc 和 chick_sky.h。
+
+### PU-108 · 2026-12-26 · 修正 · 蘑菇避雨站位与回窝、出窝过渡
+
+- 针对 PU-107 中头顶穿过伞盖、嘴贴近菇柄和换景突兀的问题，调整菇柄、落脚点与伞下缩放，同步触摸范围。回窝和出窝时场景渐暗再渐亮，表盘信息保持可见。
+- 已实现（待验收）。模拟器构建成功，已核对圆角遮罩下避雨和双向切换采样帧，38 项主机检查通过。未构建或烧录真机固件，真机流畅度与功耗待核验。
+- 相关文件见 [向量小鸡说明](firmware/CHICK_VEC.md)、firmware/main/chick_vec/ 下的 chick_scene.c、chick_weather.h、chick_sky.h、chick_fsm.c/.h、weather_art.inc，以及 firmware/tools/render_weather.c、firmware/tests/chick_vec/test_host.c。
+
+### PU-107 · 2026-12-26 · 功能 · 草地昼夜与天气互动
+
+- 为让小鸡随环境变化有事可做，草地从晨光、白天、晚霞渐变到月夜。晴天、多云、阵雨和雨后由本地模拟。小鸡会跑到蘑菇下避雨，雨后去水洼扑翅溅水。保留 23:00 至次日 07:00 回窝休息。
+- 已实现（待验收）。模拟器构建通过，已观察避雨和雨后玩水，38 项主机检查通过。未构建或烧录真机固件，真机显示、帧率和功耗待核验。
+- 相关文件见 [向量小鸡说明](firmware/CHICK_VEC.md)、firmware/main/chick_vec/ 下的 chick_weather.h、chick_sky.h、weather_art.inc、chick_scene.c、chick_fsm.c/.h、firmware/tools/render_weather.c、firmware/tests/chick_vec/test_host.c、[模拟器说明](lvgl-simulator/README.md) 和 lvgl-simulator/tools/status_preview.c。
+
+### PU-106 · 2026-12-26 · 修正 · 侧身动作衔接
+
+- 用户反馈侧身啄米后有时突然转正。调整 PU-103、PU-104 的动作收尾。侧身啄米和日常动作结束后保留朝向，侧身眨眼待机。需要转正或换向时经过中间姿势，低头啄食被打断时先抬头。
+- 已实现（待验收）。保留原 1498 帧，新增左右转身和侧身待机。37 项主机检查通过，模拟器构建成功。未编译、烧录或验收真机。
+- 相关文件见 firmware/main/chick_vec/chick_turn.h、chick_scene.c、chick_fsm.c、firmware/tools/render_peck.c、pack_peck.py、firmware/assets_vec/、firmware/tests/chick_vec/test_host.c、[向量宠物说明](firmware/CHICK_VEC.md)。
+
+### PU-105 · 2026-12-26 · 修正 · 侧身梳羽动作
+
+- 根据侧身梳羽异常反馈修正 PU-104。先抬翅，再低头沿羽缘梳理两次，最后抬头收翅。调整眼、嘴和翅膀的间距与遮挡。
+- 已实现（待验收）。核对左右关键帧，打包前后对比仅左右侧身第 116–178 帧变化，首尾姿态及其他动作未变。35 项主机测试通过，模拟器重新构建并启动，未刷写或验收真机。
+- 文件为 firmware/tools/render_peck.c、firmware/assets_vec/、firmware/main/chick_vec/chick_assets_index.h。
+
+### PU-104 · 2026-12-26 · 功能 · 小鸡按时段自主活动
+
+- 扩展 PU-103，替代其固定觅食概率。早晚偏向找谷子，可能先刨后啄。散步后可以看蝴蝶、梳羽、打盹或扑翅。点到打盹的小鸡会惊醒，其他日常动作可被触摸打断。
+- 主屏隐藏至少 30 秒后，符合条件的白天自主状态在返回时重新选取活动。沿用暂停机制，不在后台播放，不增加抬腕检测。
+- 已实现（待验收）。模拟器构建、启动和梳羽预览通过，主机 35 项通过，解码 1498 帧。未构建或刷写真机，分区余量、功耗、长时间返回和触摸体验仍需设备验收。
+- 文件见 [向量宠物说明](firmware/CHICK_VEC.md)、firmware/main/chick_vec/、firmware/assets_vec/、firmware/tools/render_peck.c、firmware/tools/pack_peck.py、firmware/tests/chick_vec/test_host.c、lvgl-simulator/tools/status_preview.c。
+
+### PU-103 · 2026-12-26 · 调整 · 小鸡主动寻找谷子
+
+- 用户反馈小鸡长时间站着。原自主等待 15–35 秒，主屏闲置 15 秒即切时钟。调整 PU-100、PU-101 的自主节奏与觅食触发，保留 PU-099 的低频摆动和 PU-102 细屑。白天首次自主活动提前，可能先去找谷子，啄完抬头后有时再走几步。待机、夜间和息屏策略不变。
+- 已实现（待验收）。主机 34 项通过，100 组初始条件的 15 秒模拟中均开始活动，78 次觅食、50 次觅食后短走。macOS 模拟器编译通过，无点击观察到谷子、啄地和换位置。未构建、刷写或验收真机。
+- 相关文件为 firmware/main/chick_vec/chick_fsm.c、chick_fsm.h、chick_scene.c、firmware/tests/chick_vec/test_host.c 和 [向量宠物说明](firmware/CHICK_VEC.md)。
+
+### PU-102 · 2026-12-26 · 调整 · 啄地时偶尔弹起泥点和草屑
+
+- 根据轻微、随机的反馈，在 PU-101 两次触地时分别随机产生 0–2 粒细屑，第二次更轻。跟随朝向和透视，随动作自然消失。
+- 已实现（待验收）。模拟器编译通过，主机回归 33 项通过，检查左右动作的触地时段、颗粒位置和消失，未构建、烧录或验收真机。
+- 文件见 firmware/main/chick_vec/chick_peck_dust.h、chick_scene.c、firmware/tests/chick_vec/test_host.c 和 [向量宠物说明](firmware/CHICK_VEC.md)。
+
+### PU-101 · 2026-12-26 · 功能 · 草地觅食
+
+- 为散步增加自然停顿。白天自主散步到达后，小鸡偶尔沿行走方向低头啄两下、抬头眨眼。触摸可打断，夜间和点击召唤到达时不自动啄地。
+- 已实现（待验收）。主机解码 13 段共 1058 帧，检查啄地圆角边界、方向、触摸打断、夜间切换和间隔。macOS 模拟器编译运行，按 P 观察到俯身动作。未构建或刷写真机。
+- 相关文件见 [向量宠物说明](firmware/CHICK_VEC.md)、firmware/main/chick_vec/、firmware/assets_vec/、firmware/tools/render_peck.c、firmware/tools/pack_peck.py、firmware/tests/chick_vec/test_host.c、lvgl-simulator/tools/status_preview.c。
+
+### PU-100 · 2026-12-26 · 功能 · 白天草地透视散步
+
+- 依据用户希望利用草地纵深的反馈，白天可自主斜行或点空地召唤，脚底由近到远移动，角色、阴影、步行速度和触摸范围随距离变化。保留 PU-099 的安静停顿和夜间鸡舍规则。
+- 已实现（待验收）。主机测试通过，macOS 模拟器构建成功并观察到近景向左侧远景移动、缩小和停步。沿用左右侧身素材，未构建、烧录或验收真机。
+- 相关文件见 [向量宠物说明](firmware/CHICK_VEC.md)、firmware/main/chick_vec/、firmware/tests/chick_vec/test_host.c。
+
+### PU-099 · 2026-12-26 · 调整 · 降低向量小鸡白天待机摆动频率
+
+- **用户反馈**：左右晃动过于频繁。原 idle_life 为 120 帧 × 40ms，4.8秒连续循环；不改变散步及触摸反馈。
+- **变化**：白天待机按 0.8 倍速播放一次（约6秒），以接近首帧的居中末帧随机停留6–9秒，之后再播放；触摸等高优先级事件可立即打断。停留期间不执行重复解码或申请CPU需求。夜间惊醒缓冲不变。
+- **状态**：已实现（待用户视觉验收）。macOS模拟器主线重新编译成功；28条主机测试PASS输出（新增节奏、停顿、可打断检查），未构建或刷写真机。
+- **相关文件**：`firmware/main/chick_vec/chick_fsm.c`、`chick_fsm.h`、`chick_scene.c`、`firmware/tests/chick_vec/test_host.c`、[向量宠物说明](firmware/CHICK_VEC.md)。
+
+
+
+### PU-098 · 2026-12-26 · 新增与调整 · 1.2 主线透明向量小鸡及昼夜场景
+
+- **用户选择与依据**：用户确认整合 `feat/chick-vec-alpha-v1`（基线 `bbf5f16`，来源 `5bbe9ab`）进入 1.2 主线。校验补丁 SHA256 一致，20文件无冲突应用，保留既有主线计步、时钟及设置。
+- **变化**：0.69x透明新角色、11个动画 clip（含镜像），白天草地/夜间小屋、23:00–07:00自动切换；触摸反馈、空白召唤、四连点生气、长按安抚；夜间入睡回窝 x=245，走动限域，唤醒缓冲后睡眠，夜间非跳跃反馈。整合补充日出自动起身、圆角触摸防护及夜间隐藏背景暂停刷新。默认模拟器使用同一份固件向量运行时代码，N 切换昼夜，不恢复独立开心跳实验。
+- **状态**：已实现（待验收）。macOS ARM64 模拟器构建成功，实际查看日间、点击反应、夜间窝睡、日间恢复；主机 968帧/11 clip、27条 PASS 输出，既有设置UI回归通过；参考圆角遮罩非真机校准。夜间电量文字可读性、真机性能和功耗待验收。
+- **固件发布边界**：ESP-IDF组件管理器受环境进程权限限制，离线配置依赖名解析失败；未完成新固件构建及压缩/分区余量核验、未刷机。三项板级补丁反向预检查通过，Wi-Fi策略不变。1.2.0仍为候选线。
+- **相关文件**：[向量小鸡说明](firmware/CHICK_VEC.md)、`firmware/main/chick_vec/`、`firmware/assets_vec/`、`firmware/tests/chick_vec/`、`lvgl-simulator/CMakeLists.txt`、`lvgl-simulator/tools/status_preview.c`。
+
+
+
+### PU-097 · 2026-12-26 · 决策与调整 · 模拟器恢复固件 1.2.0 主线预览
+
+- **用户选择**：退出开心跳实验版本，回到主线 1.2。本条替代 PU-092 的默认只循环开心跳决策。
+- **变化**：完整工作区默认 `bin/main` 直接编译当前固件 `pet.c`、`watch_home_clock.c` 及相关字体，显示原草地宠物、主屏和待机时钟；日常动画与点击响应沿用固件实现，不再自动循环实验跳跃。实验代码和素材保留，独立 `animation-preview` CMake 目标按需构建，不进入默认目标。
+- **依据与边界**：`firmware/version.txt` 为 1.2.0，沿用候选版；桌面预览使用未压缩素材、固定演示时钟/步数/电量及主机电源桩，不模拟完整设置页、硬件按键、真实传感器、网络或实际功耗。本次未修改、构建或刷写真机固件。
+- **状态**：已实现（待用户验收）。默认目标在 macOS ARM64 Release 构建通过；实际图形窗口显示 1.2.0 主屏、原场景和状态信息，截图包含111px参考圆角遮罩，点击小鸡后观察到表情变化；已退出旧实验窗口。既有设置 UI 主机回归通过，覆盖1440种时间、长文字/步数极值、失败状态、键盘、BOOT和圆角边界；非真机验收。可选实验目标及 Windows 脚本本次未构建/实测。
+- **相关文件**：`lvgl-simulator/CMakeLists.txt`、`lvgl-simulator/tools/status_preview.c`、[预览入口](README.md#三常用命令)、`lvgl-simulator/PREVIEW_WORKSPACE.md`。
+
+
+
+### PU-096 · 2026-10-28 · 决策 · 天气功能采用 Open-Meteo 路线
+
+- **用户选择**：同意采用 Open-Meteo 方案并开始工作；以此前研究的天气数据模块为移植参考，天气页和城市设置适配手表。
+- **依据**：参考项目与现有 ESP-IDF 技术路线较接近，具备天气及城市搜索模块；仍需修正字段校验、缓存和刷新策略。
+- **状态**：已确认（待实现）。服务连通性、具体页面、固件构建、烧录及真机功能和功耗均待验证；未确认商业服务条款。
+- **相关文件**：[天气研究](docs/research/weather-station-assessment.md)、[项目比较](docs/research/weather-project-comparison.md)。
+
+
+### PU-095 · 2026-10-24 · 调整 · 小鸡模型脸型改为饱满圆脸
+
+- **用户反馈与依据**：用户指出脸部侧壁板直，要求原设定中肥嘟嘟的脸型，并补充两张三维截图，明确两侧鼓脸与圆润脸下缘的形态。
+- **变化**：新增 v4，增大侧脸颊和前脸下部体积，形成脸下缘与腹部衔接弧线，收圆底部；中空鸟喙、内部舌头及基础控制沿用 v3。保留历史模型。
+- **状态**：已实现（待外形与动画验收）；提供可编辑 Blender 文件、GLB 和三视图，渲染与基础结构检查结果见目录。不宣称与参考精确一致。
+- **检查**：三视图渲染已输出；权重/UV/壳体及闭合、半开、全开三种状态的舌头相交检查通过。外形仍待用户确认。
+- **范围与文件**：仅离线模型调整，未改固件或模拟器；[v4 使用说明](assets/chick_character_design_pack/3d/reference_chick_v4/README.md)。
+
+### PU-094 · 2026-10-24 · 调整 · 小鸡三维嘴部改为中空锥形鸟喙
+
+- **用户反馈与决策**：用户指出 PU-093 模型嘴形不对，明确要求中空锥形、张开后内部有舌头；本条替代 PU-093 嘴部结构，其他造型沿用。
+- **变化**：在独立 v3 文件重建上下喙锥壳、真实内壁、嘴部凹槽及口腔衬里，舌头置于下喙内部；新增 `beak_open` 开合属性，驱动下喙与舌头，保留 v2 便于对比。
+- **状态**：已实现（待外形与动画验收）。提供 Blender 原文件、GLB 默认张嘴快照、全身与嘴部特写及验证脚本；GLB 不包含开合驱动，动画以 blend 为准。不是完整口型系统，不宣称严格还原或大动作验收通过。
+- **检查结果**：最终三角度与开合特写已输出；闭合/半开/全开三种采样状态舌头与上下喙相交数均为0，驱动、壳体边界、权重和UV检查通过；外形仍待用户确认。
+- **范围与文件**：离线资产优化，未修改/构建/烧录固件；[v3 模型说明](assets/chick_character_design_pack/3d/reference_chick_v3/README.md)。
+
+### PU-093 · 2026-10-24 · 新增 · 参考设定图的小鸡三维动画源模型
+
+- **用户目标**：严格依据用户提供的同一小鸡多角度设定制作 Blender 模型，供后续动画使用。
+- **变化**：新增独立 v2 模型目录，保留旧模型；提供 Blender 原文件、GLB、四视图对照、基础骨骼、眨眼和整体挤压控制，以及可复现脚本。沿用黄色蛋形小鸡、双瓣头毛、橙嘴、腮红、扇形翅膀和三趾脚设定。
+- **状态与证据**：已实现（待外形与动画验收）。Blender 5.0.1 实际渲染并迭代，重开/权重/UV/材质/眨眼驱动/小幅组合姿态检查见模型目录；二维未明确的厚度仍含推断，不宣称严格一致或完整生产绑定。尚无完整口型、IK及大动作修形。
+- **范围**：仅离线制作资产，未接入固件或模拟器，未构建/烧录；不改变 PU-092 当前只保留开心跳动画的决策。
+- **相关文件**：[模型及使用说明](assets/chick_character_design_pack/3d/reference_chick_v2/README.md)。
+
+### PU-092 · 2026-10-24 · 决策 · 模拟器当前只保留开心跳动画
+
+- **决策**：用户明确当前阶段模拟器只保留开心跳（happy jump）动画，冻结呼吸、眨眼、扇翅、转头、走路、睡觉、风吹等所有日常行为动画。
+- **实现**：`lvgl-simulator/src/main.c` 默认 `happy_demo=true`，启动即进入 `pet_set_demo_mode(true)` 冻结日常行为，循环播放开心跳。无需命令行 `--happy-demo` 参数。
+- **原因**：聚焦开心跳动画本身的打磨，其他动画后续再恢复。
+- **状态**：已实现（待验收），仅模拟器，未进固件。
+- **相关文件**：`lvgl-simulator/src/main.c:144`、`lvgl-simulator/src/pet.c`（happy_progress_cb 段1关键帧曲线）。
+
 ### PU-091 · 2026-10-19 · 新增与决策 · Bangle.js软件计步候选版
 
 - **首轮行走反馈（2026-10-19）**：用户走51步、结束显示115，随后确认未记录开始数字。不能将日累计115当本次净增，准确度仍未完成验收；不据此认定已定位双计或计算误差。随后20秒串口采集触发新启动，已保存累计115恢复，四次total均115、gaps2、errors0，不当作该51步同步日志。未清零、未调参/改算法/刷写；下一轮需要明确起止累计。

@@ -1,0 +1,8 @@
+{
+  "all_mesh_vertices_weighted": true,
+  "all_meshes_have_uv": true,
+  "all_meshes_have_materials": true,
+  "neutral_blend_reopens": true,
+  "blink_drivers_at_one": true,
+  "posed_vertices_finite": true
+}

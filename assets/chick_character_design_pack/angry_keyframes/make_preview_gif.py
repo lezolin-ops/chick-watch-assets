@@ -5,7 +5,7 @@ import os
 import numpy as np
 from PIL import Image
 
-BASE = '/Users/Zhuanz1/Documents/trae_projects/mini/assets/chick_character_design_pack/angry_keyframes'
+BASE = '/Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/assets/chick_character_design_pack/angry_keyframes'
 G = os.path.join(BASE, 'graded')
 SEQ = [
     ('frame_01_pout.png', 8),

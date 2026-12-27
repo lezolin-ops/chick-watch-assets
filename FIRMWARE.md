@@ -26,16 +26,16 @@
 |-|-|
 | ESP-IDF | **v5.4.2**（`~/esp/esp-idf-5.4/`，必须 ≥5.4，见 §3.3） |
 | 工具链 | 已装 `~/.espressif/tools`（xtensa-esp-elf 14.2 / riscv / openocd / gdb） |
-| cmake/ninja | 系统 PATH 没有 → 用项目自带：`export PATH=/Users/Zhuanz1/Documents/trae_projects/mini/tools/venv/bin:$PATH` |
+| cmake/ninja | 系统 PATH 没有 → 用项目自带：`export PATH=/Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/tools/venv/bin:$PATH` |
 | 开发板 USB | `/dev/cu.usbmodem1101` |
 | 官方例程 | `~/esp/waveshare-2.06/examples/esp-idf/02_lvgl_demo_v9`（BSP 组件在组件管理器拉取） |
 
 ## 2. 完整编译命令（直接复制可用）
 
 ```bash
-export PATH=/Users/Zhuanz1/Documents/trae_projects/mini/tools/venv/bin:$PATH
+export PATH=/Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/tools/venv/bin:$PATH
 source ~/esp/esp-idf-5.4/export.sh
-cd /Users/Zhuanz1/Documents/trae_projects/mini/firmware
+cd /Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/firmware
 idf.py build            # 首次或跨版本先: rm -rf build managed_components && idf.py set-target esp32s3
 idf.py -p /dev/cu.usbmodem1101 flash monitor   # 烧录+串口日志
 ```

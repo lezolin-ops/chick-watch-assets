@@ -1,5 +1,15 @@
 # 项目协作规则
 
+## 新会话快速接手与向量主线入口
+
+- **接续顺序**：新会话先读 [HANDOFF.md](HANDOFF.md) 与 [PRODUCT_UPDATES.md](PRODUCT_UPDATES.md) 顶部最新条目，再按需查阅 [firmware/CHICK_VEC.md](firmware/CHICK_VEC.md)。
+- **当前主线（v1.2.0 候选版）**：核心运行时在 `firmware/main/chick_vec/`（`chick_scene.c`、`chick_fsm.c/.h`、`chick_touch.c/.h`、`chick_sky.h`、`chick_weather.h`、`chick_catch.h`、`chick_catch_view.h`），素材包在 `firmware/assets_vec/chick_alpha_assets.bin`，macOS 模拟器直接编译同一份固件代码。
+- **常用本地验证命令**：
+  - 主机回归（39 项）：`clang -O2 -Wall -Wextra -Werror -Ifirmware/main/chick_vec firmware/tests/chick_vec/test_host.c firmware/main/chick_vec/chick_pack.c firmware/main/chick_vec/chick_fsm.c firmware/main/chick_vec/chick_touch.c -lz -lm -o /tmp/chick_vec_host && /tmp/chick_vec_host`
+  - 设置 UI 回归：`sh firmware/tests/settings_ui/run.sh`
+  - 编译并启动模拟器：`sh lvgl-simulator/tools/run_status_preview.sh`（快捷键：`B` 抓蝴蝶/萤火虫、`N` 昼夜、`T` 时段、`W` 天气、`P` 啄地、`1`–`5` 日常动作、`D` 自动演示）
+- **环境踩坑**：重打包 `firmware/tools/pack_peck.py` 必须显式使用 `/usr/bin/python3`（本机默认 PATH 的 Python 3.14 会静默退出不写入文件）。
+
 ## 官方硬件资料与诊断入口
 
 - 开始硬件驱动、电源管理或真机故障诊断前阅读 `docs/reference/waveshare-2.06-guide.md`，再核对对应官方来源、当前组件版本及项目补丁。

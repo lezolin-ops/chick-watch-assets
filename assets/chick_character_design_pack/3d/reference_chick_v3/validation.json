@@ -1,0 +1,16 @@
+{
+  "blender": "5.0.1",
+  "mesh_objects": 29,
+  "base_vertices": 32824,
+  "bones": [
+    "root",
+    "body",
+    "head",
+    "crest",
+    "wing.R",
+    "wing.L",
+    "foot.R",
+    "foot.L"
+  ],
+  "reference_packed": true
+}

@@ -48,18 +48,25 @@
 
 ## 三、常用命令
 
-```bash
-# 编译模拟器（tools/venv 提供 cmake + ninja）
-cd ~/Documents/trae_projects/mini/lvgl-simulator
-../tools/venv/bin/cmake --build build -j8
+先读[当前交接](HANDOFF.md)和[产品更新](PRODUCT_UPDATES.md)。固件与素材在主仓，预览使用[模拟器独立仓](lvgl-simulator/)的[动作预览工作台](lvgl-simulator/PREVIEW_WORKSPACE.md)。模拟器的 origin 指向 LVGL 上游，cloud 指向 lezolin-ops/chick-watch-simulator。两仓共同跟踪 32 个路径，修改前后都要在主仓分别执行 `git status --short` 和 `git -C lvgl-simulator status --short`。
 
-# 运行模拟器（需 DYLD_LIBRARY_PATH 指向本地 SDL2）
+迁移后原虚拟环境启动脚本和 build 缓存仍引用旧路径。首次构建直接使用随项目保留的 CMake 二进制，在 build-local 重新配置。构建会更新 bin/main。仅预览已有版本可进入模拟器目录后直接执行运行命令。
+
+```bash
+cd ~/Projects/02-lezolin-ops/chick-watch-assets/lvgl-simulator
+cmake_bin="../tools/venv/lib/python3.14/site-packages/cmake/data/bin/cmake"
+"$cmake_bin" -S . -B build-local -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/../tools/sdl2-prefix"
+"$cmake_bin" --build build-local -j8
+
+# 默认运行主线固件 UI 预览（桌面时钟、步数、电量为演示数据；非真机）
+# N 键切换昼夜，也可使用 --night 启动夜间
 DYLD_LIBRARY_PATH=../tools/sdl2-prefix/lib ./bin/main
 
-# 动作预览工作台（冻结日常，只循环单个动作；仅模拟器）
-DYLD_LIBRARY_PATH=../tools/sdl2-prefix/lib ./bin/main --happy-demo
-DYLD_LIBRARY_PATH=../tools/sdl2-prefix/lib ./bin/main --angry-demo
-DYLD_LIBRARY_PATH=../tools/sdl2-prefix/lib ./bin/main --sleep-demo
+# 历史动作实验工作台（单独构建，不再作为默认入口）
+"$cmake_bin" --build build-local --target animation-preview -j8
+DYLD_LIBRARY_PATH=../tools/sdl2-prefix/lib ./bin/animation-preview --happy-demo
+DYLD_LIBRARY_PATH=../tools/sdl2-prefix/lib ./bin/animation-preview --angry-demo
+DYLD_LIBRARY_PATH=../tools/sdl2-prefix/lib ./bin/animation-preview --sleep-demo
 ```
 
 真机固件的编译、烧录、备份与发布检查见 [FIRMWARE.md](FIRMWARE.md) 和 [发布流程](firmware/RELEASE_WORKFLOW.md)；不要用模拟器构建替代发布构建。

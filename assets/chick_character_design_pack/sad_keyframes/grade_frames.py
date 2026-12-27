@@ -4,7 +4,7 @@ import os
 import numpy as np
 from PIL import Image
 
-BASE = '/Users/Zhuanz1/Documents/trae_projects/mini/assets/chick_character_design_pack/sad_keyframes'
+BASE = '/Users/Zhuanz1/Projects/02-lezolin-ops/chick-watch-assets/assets/chick_character_design_pack/sad_keyframes'
 OUT = os.path.join(BASE, 'graded')
 os.makedirs(OUT, exist_ok=True)
 TARGET = np.array([253, 214, 73], dtype=float)
