@@ -349,7 +349,7 @@ def analyze_hil_log(
 
     # 6. IMU / Pedometer online check (STEPS_STATUS)
     m_step = re.search(
-        r"STEP_STATUS\s+software=(\d+)\s+total=(\d+)\s+samples=(\d+)\s+gaps=(\d+)\s+errors=(\d+)(?:\s+slow=\d+\s+slow_polls=\d+)?\s+ax=(-?\d+)\s+ay=(-?\d+)\s+az=(-?\d+)",
+        r"STEP_STATUS\s+software=(\d+)\s+total=(\d+)\s+samples=(\d+)\s+gaps=(\d+)\s+errors=(\d+)(?:\s+slow=\d+\s+slow_polls=\d+)?(?:\s+wrist_wakes=\d+)?\s+ax=(-?\d+)\s+ay=(-?\d+)\s+az=(-?\d+)",
         text,
     )
     if expect_steps or m_step:

@@ -65,6 +65,7 @@ typedef struct {
     uint8_t  *rgba_buf[2];  /* RGB565A8 double buffers, each >= max_frame_px * 3 */
     uint8_t   front;        /* buffer currently handed to LVGL */
     const uint8_t *palette; /* palette of the clip being displayed (3 bytes/entry) */
+    const uint8_t *pal_override; /* optional remapped 128-entry fur palette (NULL = native yellow) */
     uint8_t  *rle_buf;      /* size >= max_rle_buf */
     size_t    idx_cap;
     size_t    rle_cap;

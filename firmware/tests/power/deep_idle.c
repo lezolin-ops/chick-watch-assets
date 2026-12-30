@@ -199,6 +199,16 @@ int main(void)
     advance_ms(61000, 100);
     assert(s_blanked && !lv_timer_get_paused(s_key_timer) && !g_pwr_irq_armed && !s_deep_idle_timers);
 
-    puts("PASS: deep-idle black-screen cuts LVGL/I2C wakeups (0 key polls, 0 hidden home updates, 2 ticks/60s), wakes on PWR IRQ / SNTP / USB, handles glitch & panel-wake failure");
+    /* 8. IMU wrist-raise during battery black screen -> wakes directly to pet home & restores timers. */
+    g_usb_connected = false;
+    apply_blank_timers(true);
+    assert(s_blanked && lv_timer_get_paused(s_key_timer) && g_pwr_irq_armed);
+    home_before = g_home_clock_updates;
+    watch_power_signal_wake(WATCH_WAKE_WRIST);
+    assert(!s_blanked && !s_showing && !g_power_blanked && !g_settings_blanked && !g_weather_blanked);
+    assert(!lv_timer_get_paused(s_key_timer) && !g_pwr_irq_armed && !s_deep_idle_timers);
+    assert(g_home_clock_updates == home_before + 1);
+
+    puts("PASS: deep-idle black-screen cuts LVGL/I2C wakeups (0 key polls, 0 hidden home updates, 2 ticks/60s), wakes on PWR IRQ / WRIST / SNTP / USB, handles glitch & panel-wake failure");
     return 0;
 }

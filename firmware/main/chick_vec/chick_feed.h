@@ -58,6 +58,7 @@ typedef struct {
     chick_world_scene_t scene;
     chick_feed_phase_t phase;
     uint8_t food_level;        /* 0 (empty) .. 3 (full), single source of truth */
+    uint8_t last_meal_slot;    /* 0 none, 1 breakfast, 2 lunch, 3 dinner (prevents re-enter in same meal) */
     bool hungry;
     float pet_x;
     uint32_t last_eat_ms;
@@ -67,6 +68,30 @@ typedef struct {
     chick_feed_grain_t grains[CHICK_FEED_MAX_PARTICLES];
     uint8_t grain_count;
 } chick_feed_t;
+
+/* Three daytime meal windows: 07:00-08:00 (1), 12:00-13:00 (2), 18:00-19:00 (3). */
+static inline uint8_t chick_feed_meal_slot(int minute)
+{
+    if (minute >= 420 && minute < 480) return 1u;
+    if (minute >= 720 && minute < 780) return 2u;
+    if (minute >= 1080 && minute < 1140) return 3u;
+    return 0u;
+}
+
+/* Returns true once per meal window when entering a new meal slot; resets outside meal windows. */
+static inline bool chick_feed_should_auto_enter(chick_feed_t *f, int minute)
+{
+    uint8_t slot = chick_feed_meal_slot(minute);
+    if (slot == 0u) {
+        f->last_meal_slot = 0u;
+        return false;
+    }
+    if (slot != f->last_meal_slot) {
+        f->last_meal_slot = slot;
+        return true;
+    }
+    return false;
+}
 
 static inline uint32_t chick_feed_rand(chick_feed_t *f)
 {

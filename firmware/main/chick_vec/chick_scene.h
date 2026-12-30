@@ -26,7 +26,13 @@ void chick_scene_set_paused(bool paused);
 void chick_scene_preview_activity(unsigned action);
 void chick_scene_preview_peck(void);
 void chick_scene_preview_catch(void);
+void chick_scene_preview_toggle_coop(void);
+void chick_scene_preview_hungry(void);
+void chick_scene_preview_cycle_season(void);
+void chick_scene_preview_cycle_outfit(void);
 #endif
+void chick_scene_get_wardrobe(uint8_t *fur, uint8_t *hat, uint8_t *neck);
+void chick_scene_set_wardrobe(uint8_t fur, uint8_t hat, uint8_t neck);
 typedef struct {
     bool ready;
     bool night;

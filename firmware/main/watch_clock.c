@@ -90,6 +90,8 @@ static void apply_blank_timers(bool blanked)
     }
 }
 
+static void wake_cb(lv_event_t *e);
+
 static void power_wake_cb(unsigned events)
 {
     if((events & WATCH_WAKE_PWR) && s_key_timer) {
@@ -100,6 +102,10 @@ static void power_wake_cb(unsigned events)
     }
     if((events & WATCH_WAKE_TIME) && s_tick_timer) {
         lv_timer_ready(s_tick_timer);
+    }
+    if((events & WATCH_WAKE_WRIST) && s_blanked && !watch_settings_active()) {
+        s_showing = true;
+        wake_cb(NULL);
     }
 }
 static void apply_network_time(void)

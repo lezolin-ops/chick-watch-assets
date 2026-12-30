@@ -23,6 +23,7 @@ text = ''.join(
         'watch_home_clock.c',
         'watch_weather_core.c',
         'watch_weather.c',
+        'chick_vec/chick_wardrobe.c',
     )
     if (source / name).exists()
 )

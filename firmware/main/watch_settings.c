@@ -5,15 +5,30 @@
 #include "watch_home_clock.h"
 #include "watch_power.h"
 #include "watch_audio.h"
+#include "chick_vec/chick_scene.h"
+#include "chick_vec/chick_wardrobe.h"
 #include "lvgl.h"
 #include "driver/gpio.h"
 #include "bsp/display.h"
 #include "nvs.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#ifdef ESP_PLATFORM
+#include "esp_heap_caps.h"
+static void *wd_ui_alloc(size_t sz) { return heap_caps_malloc(sz, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
+static void  wd_ui_free(void *p) { heap_caps_free(p); }
+#else
+static void *wd_ui_alloc(size_t sz) { return malloc(sz); }
+static void  wd_ui_free(void *p) { free(p); }
+#endif
 LV_FONT_DECLARE(watch_font_24);
-enum { HOME, NETWORK, WEATHER, WEATHER_CITY, WEATHER_SEARCH, PASSWORD, RESULT, BRIGHTNESS, SOUND, UPDATE };
-static lv_obj_t *s_screen, *s_content, *s_title, *s_password, *s_keyboard, *s_value;
+enum { HOME, NETWORK, WEATHER, WEATHER_CITY, WEATHER_SEARCH, PASSWORD, RESULT, BRIGHTNESS, SOUND, UPDATE, WARDROBE };
+static lv_obj_t *s_screen, *s_content, *s_title, *s_back_btn, *s_password, *s_keyboard, *s_value;
+static uint8_t s_wd_tab; /* 0=毛色, 1=头饰, 2=颈饰 */
+static uint8_t *s_wd_icon_buf[8];
+static lv_image_dsc_t s_wd_icon_dsc[8];
+static bool s_wd_icon_ok[8];
 static lv_timer_t *s_timer;
 static int s_page;
 static bool s_active, s_ready, s_waiting;
@@ -46,6 +61,36 @@ static const char *const extra_map[] = {"[","]","{","}","<",">","\\","|","~","`"
     "\"","'",";","!","@","#","$","%","&","*","\n",
     "-","_","=","+","/","?",".",",",":",LV_SYMBOL_BACKSPACE,"\n","abc"," ",LV_SYMBOL_OK,""};
 static lv_buttonmatrix_ctrl_t letter_ctrl[31], symbol_ctrl[33];
+static void wd_ui_release_icons(void)
+{
+    for(unsigned i = 0; i < 8; i++) {
+        if(s_wd_icon_buf[i]) { wd_ui_free(s_wd_icon_buf[i]); s_wd_icon_buf[i] = NULL; }
+        s_wd_icon_ok[i] = false;
+    }
+}
+static const lv_image_dsc_t *wd_ui_get_icon(uint8_t slot, uint8_t item_id)
+{
+    if(slot > 1 || item_id < 1 || item_id > 4) return NULL;
+    unsigned idx = (unsigned)slot * 4u + (unsigned)(item_id - 1u);
+    if(!s_wd_icon_ok[idx]) {
+        if(!s_wd_icon_buf[idx]) s_wd_icon_buf[idx] = (uint8_t *)wd_ui_alloc(64u * 64u * 3u);
+        if(s_wd_icon_buf[idx]) {
+            s_wd_icon_ok[idx] = chick_wd_decode_icon(slot, item_id, s_wd_icon_buf[idx],
+                                                     64u * 64u * 3u, &s_wd_icon_dsc[idx]);
+        }
+    }
+    return s_wd_icon_ok[idx] ? &s_wd_icon_dsc[idx] : NULL;
+}
+static void apply_screen_theme(bool warm)
+{
+    lv_obj_set_style_bg_color(s_screen, lv_color_hex(warm ? 0xFFF8EC : 0x090B0B), 0);
+    lv_obj_set_style_text_color(s_screen, lv_color_hex(warm ? 0x4A331C : 0xF3F5F2), 0);
+    lv_obj_set_style_text_color(s_title, lv_color_hex(warm ? 0x4A331C : 0xF3F5F2), 0);
+    if(s_back_btn) {
+        lv_obj_set_style_bg_color(s_back_btn, lv_color_hex(warm ? 0xF2E4CE : 0x252B24), 0);
+        lv_obj_set_style_text_color(s_back_btn, lv_color_hex(warm ? 0x5C4328 : 0xF3F5F2), 0);
+    }
+}
 static void page(int next);
 static lv_obj_t *label(lv_obj_t *parent, const char *text, int x, int y, int width)
 {
@@ -153,7 +198,23 @@ static void volume_event(lv_event_t *e)
 static void action(lv_event_t *event)
 {
     int code = (intptr_t)lv_event_get_user_data(event);
-    if(code >= 300) {
+    if(code == 400) {
+        page(WARDROBE);
+    } else if(code >= 410 && code <= 412) {
+        s_wd_tab = (uint8_t)(code - 410);
+        page(WARDROBE);
+    } else if(code >= 420 && code <= 424) {
+        uint8_t fur = 0, hat = 0, neck = 0;
+        chick_scene_get_wardrobe(&fur, &hat, &neck);
+        uint8_t sel = (uint8_t)(code - 420);
+        if(s_wd_tab == 0 && sel < CHICK_FUR_COUNT) fur = sel;
+        else if(s_wd_tab == 1 && sel < CHICK_HAT_COUNT) hat = sel;
+        else if(s_wd_tab == 2 && sel < CHICK_NECK_COUNT) neck = sel;
+        chick_scene_set_wardrobe(fur, hat, neck);
+        page(WARDROBE);
+    } else if(code == 430) {
+        watch_settings_exit();
+    } else if(code >= 300) {
         unsigned index = (unsigned)(code - 300);
         if(index >= s_weather.search_count) return;
         if(watch_weather_set_city(&s_weather.search_results[index]) == ESP_OK) page(WEATHER);
@@ -290,8 +351,10 @@ static void page(int next)
     watch_weather_snapshot(&s_weather);
     s_weather_rev = s_weather.revision;
     s_weather_search_rev = s_weather.search_revision;
-    const char *titles[] = {"设置", "Wi-Fi", "天气", "切换城市", "搜索城市", "输入密码", "连接 Wi-Fi", "屏幕亮度", "音效", "系统更新"};
+    const char *titles[] = {"设置", "Wi-Fi", "天气", "切换城市", "搜索城市", "输入密码", "连接 Wi-Fi", "屏幕亮度", "音效", "系统更新", "小鸡衣橱"};
     lv_label_set_text(s_title, titles[next]);
+    apply_screen_theme(next == WARDROBE);
+    if(next != WARDROBE) wd_ui_release_icons();
     if(next == HOME) {
         lv_obj_t *list = lv_obj_create(s_content);
         lv_obj_set_pos(list, 0, 0); lv_obj_set_size(list, 362, 336);
@@ -333,7 +396,14 @@ static void page(int next)
         if(watch_audio_is_enabled()) snprintf(adetail, sizeof(adetail), "已开启 · %u%%", (unsigned)watch_audio_get_volume());
         else snprintf(adetail, sizeof(adetail), "已静音");
         home_row(list, "音效", adetail, 274, SOUND);
-        home_row(list, "系统更新", "功能待接入", 342, UPDATE);
+        uint8_t wfur = 0, what = 0, wneck = 0;
+        chick_scene_get_wardrobe(&wfur, &what, &wneck);
+        char wddetail[64];
+        if(!what && !wneck) snprintf(wddetail, sizeof(wddetail), "%s", chick_wd_fur_name(wfur));
+        else if(what && wneck) snprintf(wddetail, sizeof(wddetail), "%s · %s", chick_wd_hat_name(what), chick_wd_neck_name(wneck));
+        else snprintf(wddetail, sizeof(wddetail), "%s", what ? chick_wd_hat_name(what) : chick_wd_neck_name(wneck));
+        home_row(list, "小鸡衣橱", wddetail, 342, 400);
+        home_row(list, "系统更新", "功能待接入", 410, UPDATE);
         lv_obj_t *hint = label(s_content, "按 BOOT 返回", 66, 342, 230);
         lv_obj_set_style_text_align(hint, LV_TEXT_ALIGN_CENTER, 0);
     } else if(next == WEATHER) {
@@ -587,11 +657,152 @@ static void page(int next)
         lv_obj_t *hint = label(s_content, s_audio_vol_save_failed ? "音量未保存，请重试" :
             "仅互动时发声\n夜间自动静音", 8, 258, 346);
         lv_obj_set_style_text_color(hint, lv_color_hex(s_audio_vol_save_failed ? 0xE8B546 : 0xA9B0A4), 0);
+    } else if(next == WARDROBE) {
+        uint8_t fur = 0, hat = 0, neck = 0;
+        chick_scene_get_wardrobe(&fur, &hat, &neck);
+        static const uint32_t fur_hex[CHICK_FUR_COUNT] = {0xFFD44A, 0xFFC6D6, 0xFDF8EC};
+        static const uint32_t fur_bd[CHICK_FUR_COUNT]  = {0xE0A820, 0xE892AE, 0xD8C4A8};
+
+        /* Warm sunlit rounded preview card (strictly inside safe area) */
+        lv_obj_t *prev = lv_obj_create(s_content);
+        lv_obj_set_pos(prev, 22, 4); lv_obj_set_size(prev, 318, 128);
+        lv_obj_set_style_bg_color(prev, lv_color_hex(0xD8EFFB), 0);
+        lv_obj_set_style_bg_grad_color(prev, lv_color_hex(0xB8DF84), 0);
+        lv_obj_set_style_bg_grad_dir(prev, LV_GRAD_DIR_VER, 0);
+        lv_obj_set_style_bg_opa(prev, LV_OPA_COVER, 0);
+        lv_obj_set_style_radius(prev, 32, 0);
+        lv_obj_set_style_border_width(prev, 2, 0);
+        lv_obj_set_style_border_color(prev, lv_color_hex(0xECDAC0), 0);
+        lv_obj_set_style_pad_all(prev, 0, 0);
+        lv_obj_set_scrollable(prev, false);
+
+        /* Equipped fur swatch + hat/neck preview icons */
+        lv_obj_t *sw = lv_obj_create(prev);
+        lv_obj_set_pos(sw, 26, 20); lv_obj_set_size(sw, 56, 56);
+        lv_obj_set_style_radius(sw, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_bg_color(sw, lv_color_hex(fur_hex[fur < CHICK_FUR_COUNT ? fur : 0]), 0);
+        lv_obj_set_style_border_width(sw, 3, 0);
+        lv_obj_set_style_border_color(sw, lv_color_hex(fur_bd[fur < CHICK_FUR_COUNT ? fur : 0]), 0);
+        lv_obj_set_scrollable(sw, false);
+
+        const lv_image_dsc_t *hat_ic = wd_ui_get_icon(0, hat);
+        if(hat_ic) {
+            lv_obj_t *hi = lv_image_create(prev);
+            lv_image_set_src(hi, hat_ic);
+            lv_obj_set_pos(hi, 124, 16);
+        }
+        const lv_image_dsc_t *neck_ic = wd_ui_get_icon(1, neck);
+        if(neck_ic) {
+            lv_obj_t *ni = lv_image_create(prev);
+            lv_image_set_src(ni, neck_ic);
+            lv_obj_set_pos(ni, 214, 16);
+        }
+        char summary[96];
+        snprintf(summary, sizeof(summary), "%s · %s · %s",
+                 chick_wd_fur_name(fur), chick_wd_hat_name(hat), chick_wd_neck_name(neck));
+        lv_obj_t *sum_lbl = label(prev, summary, 12, 92, 294);
+        lv_obj_set_style_text_color(sum_lbl, lv_color_hex(0x4A331C), 0);
+        lv_obj_set_style_text_align(sum_lbl, LV_TEXT_ALIGN_CENTER, 0);
+        lv_label_set_long_mode(sum_lbl, LV_LABEL_LONG_MODE_DOTS);
+        lv_obj_set_height(sum_lbl, 28);
+
+        /* 3 pill category tabs: 毛色 / 头饰 / 颈饰 */
+        static const char *const tab_names[3] = {"毛色", "头饰", "颈饰"};
+        for(unsigned t = 0; t < 3; t++) {
+            lv_obj_t *tb = button(s_content, tab_names[t], 16 + (int)t * 112, 144, 104, 42, 410 + (int)t);
+            lv_obj_set_style_radius(tb, 21, 0);
+            lv_obj_set_style_bg_color(tb, lv_color_hex(s_wd_tab == t ? 0xE88D2A : 0xF3E6D0), 0);
+            lv_obj_set_style_text_color(tb, lv_color_hex(s_wd_tab == t ? 0xFFFFFF : 0x5C4328), 0);
+        }
+
+        /* Horizontal card strip (3 cards visible at a time, smooth horizontal scroll) */
+        lv_obj_t *strip = lv_obj_create(s_content);
+        lv_obj_set_pos(strip, 12, 198); lv_obj_set_size(strip, 338, 110);
+        lv_obj_set_style_bg_opa(strip, LV_OPA_TRANSP, 0);
+        lv_obj_set_style_border_width(strip, 0, 0);
+        lv_obj_set_style_pad_all(strip, 0, 0);
+        lv_obj_set_scroll_dir(strip, LV_DIR_HOR);
+        lv_obj_set_scrollbar_mode(strip, LV_SCROLLBAR_MODE_OFF);
+
+        unsigned count = (s_wd_tab == 0) ? CHICK_FUR_COUNT : (s_wd_tab == 1 ? CHICK_HAT_COUNT : CHICK_NECK_COUNT);
+        uint8_t active = (s_wd_tab == 0) ? fur : (s_wd_tab == 1 ? hat : neck);
+        for(unsigned i = 0; i < count; i++) {
+            bool sel = (i == active);
+            lv_obj_t *card = lv_button_create(strip);
+            lv_obj_set_pos(card, (int)i * 110 + 4, 4);
+            lv_obj_set_size(card, 100, 100);
+            lv_obj_set_style_radius(card, 18, 0);
+            lv_obj_set_style_bg_color(card, lv_color_hex(sel ? 0xFFFDF8 : 0xF8EFE0), 0);
+            lv_obj_set_style_border_width(card, sel ? 3 : 1, 0);
+            lv_obj_set_style_border_color(card, lv_color_hex(sel ? 0xE88D2A : 0xE4D3BA), 0);
+            lv_obj_set_style_shadow_width(card, 0, 0);
+            lv_obj_set_style_pad_all(card, 0, 0);
+            lv_obj_set_scrollable(card, false);
+            lv_obj_add_event_cb(card, action, LV_EVENT_CLICKED, (void *)(intptr_t)(420 + (int)i));
+
+            if(s_wd_tab == 0) {
+                lv_obj_t *dot = lv_obj_create(card);
+                lv_obj_set_pos(dot, 27, 10); lv_obj_set_size(dot, 44, 44);
+                lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
+                lv_obj_set_style_bg_color(dot, lv_color_hex(fur_hex[i]), 0);
+                lv_obj_set_style_border_width(dot, 2, 0);
+                lv_obj_set_style_border_color(dot, lv_color_hex(fur_bd[i]), 0);
+                lv_obj_set_clickable(dot, false);
+                lv_obj_set_scrollable(dot, false);
+                static const char *const short_fur[3] = {"鹅黄", "樱花", "奶白"};
+                lv_obj_t *nl = label(card, short_fur[i], 4, 62, 90);
+                lv_obj_set_style_text_color(nl, lv_color_hex(0x4A331C), 0);
+                lv_obj_set_style_text_align(nl, LV_TEXT_ALIGN_CENTER, 0);
+                lv_obj_set_clickable(nl, false);
+            } else {
+                const lv_image_dsc_t *ic = (i > 0) ? wd_ui_get_icon((uint8_t)(s_wd_tab - 1u), (uint8_t)i) : NULL;
+                if(ic) {
+                    lv_obj_t *im = lv_image_create(card);
+                    lv_image_set_src(im, ic);
+                    lv_obj_set_pos(im, 16, 4);
+                    lv_obj_set_clickable(im, false);
+                }
+                const char *nm = (s_wd_tab == 1) ? chick_wd_hat_name((uint8_t)i) : chick_wd_neck_name((uint8_t)i);
+                lv_obj_t *nl = label(card, nm, 4, ic ? 68 : 34, 90);
+                lv_obj_set_style_text_color(nl, lv_color_hex(0x4A331C), 0);
+                lv_obj_set_style_text_align(nl, LV_TEXT_ALIGN_CENTER, 0);
+                lv_obj_set_clickable(nl, false);
+            }
+            if(sel) {
+                lv_obj_t *chk = lv_obj_create(card);
+                lv_obj_set_pos(chk, 72, 4); lv_obj_set_size(chk, 22, 22);
+                lv_obj_set_style_radius(chk, LV_RADIUS_CIRCLE, 0);
+                lv_obj_set_style_bg_color(chk, lv_color_hex(0xE88D2A), 0);
+                lv_obj_set_style_border_width(chk, 0, 0);
+                lv_obj_set_style_pad_all(chk, 0, 0);
+                lv_obj_set_clickable(chk, false);
+                lv_obj_set_scrollable(chk, false);
+                lv_obj_t *ok = lv_label_create(chk);
+                lv_label_set_text(ok, LV_SYMBOL_OK);
+                lv_obj_set_style_text_font(ok, &lv_font_montserrat_14, 0);
+                lv_obj_set_style_text_color(ok, lv_color_hex(0xFFFFFF), 0);
+                lv_obj_center(ok);
+            }
+        }
+
+        /* Bottom primary button (y=320..364 -> screen y=414..458, well inside 111px safe area!) */
+        lv_obj_t *done = button(s_content, "穿戴中", 91, 320, 180, 44, 430);
+        lv_obj_set_style_radius(done, 22, 0);
+        lv_obj_set_style_bg_color(done, lv_color_hex(0xE88D2A), 0);
+        lv_obj_set_style_text_color(done, lv_color_hex(0xFFFFFF), 0);
     } else label(s_content, "更新功能待接入", 8, 40, 346);
 }
 bool watch_settings_active(void) { return s_active; }
 unsigned watch_settings_brightness(void) { return s_brightness; }
-void watch_settings_exit(void) { page(HOME); s_active = false; watch_clock_settings_close(); }
+void watch_settings_exit(void)
+{
+    if(s_keyboard) { lv_obj_delete(s_keyboard); s_keyboard = NULL; }
+    s_password = NULL;
+    if(s_content) lv_obj_clean(s_content);
+    s_page = HOME;
+    s_active = false;
+    watch_clock_settings_close();
+}
 void watch_settings_back(void)
 {
     if(!s_active) return;
@@ -680,7 +891,7 @@ void watch_settings_init(void)
     s_screen = lv_obj_create(NULL); lv_obj_set_style_bg_color(s_screen, lv_color_hex(0x090B0B), 0);
     lv_obj_set_style_text_color(s_screen, lv_color_hex(0xF3F5F2), 0);
     lv_obj_set_style_text_font(s_screen, &watch_font_24, 0); lv_obj_set_scrollable(s_screen, false);
-    button(s_screen, LV_SYMBOL_LEFT, 56, 40, 48, 48, 13);
+    s_back_btn = button(s_screen, LV_SYMBOL_LEFT, 56, 40, 48, 48, 13);
     s_title = label(s_screen, "设置", 120, 50, 234);
     s_content = lv_obj_create(s_screen); lv_obj_set_pos(s_content, 24, 94); lv_obj_set_size(s_content, 362, 380);
     lv_obj_set_style_bg_opa(s_content, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(s_content, 0, 0);

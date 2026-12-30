@@ -18,6 +18,7 @@ static SDL_atomic_t next_time, next_weather, toggle_demo;
 static int times[]={450,630,900,1050,1110,1170,1260,1410};
 static SDL_atomic_t toggle_scene, preview_peck, preview_activity, preview_catch;
 static SDL_atomic_t toggle_mute, vol_delta, preview_sfx;
+static SDL_atomic_t preview_coop, preview_hungry, preview_season, preview_outfit;
 static int SDLCALL preview_key(void *unused, SDL_Event *e)
 {
     (void)unused;
@@ -26,6 +27,10 @@ static int SDLCALL preview_key(void *unused, SDL_Event *e)
         if(e->key.keysym.sym==SDLK_w) SDL_AtomicSet(&next_weather,1);
         if(e->key.keysym.sym==SDLK_d) SDL_AtomicSet(&toggle_demo,1);
         if(e->key.keysym.sym==SDLK_b) SDL_AtomicSet(&preview_catch,1);
+        if(e->key.keysym.sym==SDLK_f) SDL_AtomicSet(&preview_coop,1);
+        if(e->key.keysym.sym==SDLK_h) SDL_AtomicSet(&preview_hungry,1);
+        if(e->key.keysym.sym==SDLK_g) SDL_AtomicSet(&preview_season,1);
+        if(e->key.keysym.sym==SDLK_o) SDL_AtomicSet(&preview_outfit,1);
         if(e->key.keysym.sym==SDLK_m) SDL_AtomicSet(&toggle_mute,1);
         if(e->key.keysym.sym==SDLK_s) SDL_AtomicSet(&preview_sfx,1);
         if(e->key.keysym.sym==SDLK_LEFTBRACKET) SDL_AtomicSet(&vol_delta,-10);
@@ -113,6 +118,10 @@ int main(int argc, char **argv)
         }
         if(SDL_AtomicCAS(&preview_peck,1,0)) chick_scene_preview_peck();
         if(SDL_AtomicCAS(&preview_catch,1,0)) chick_scene_preview_catch();
+        if(SDL_AtomicCAS(&preview_coop,1,0)) chick_scene_preview_toggle_coop();
+        if(SDL_AtomicCAS(&preview_hungry,1,0)) chick_scene_preview_hungry();
+        if(SDL_AtomicCAS(&preview_season,1,0)) chick_scene_preview_cycle_season();
+        if(SDL_AtomicCAS(&preview_outfit,1,0)) chick_scene_preview_cycle_outfit();
         if(SDL_AtomicCAS(&toggle_mute,1,0)) {
             bool next=!watch_audio_is_enabled();
             watch_audio_set_enabled(next);

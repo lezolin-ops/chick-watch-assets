@@ -1,14 +1,7 @@
 /* Vector alpha chick runtime: CHIK v3 pack -> FSM/touch -> LVGL RGB565A8 image,
- * plus RTC day/night background switching (meadow by day, coop_sleep 23:00-07:00). */
-#include "chick_scene.h"
-#include "chick_player.h"
+ * plus RTC day/night, weather, catch mini-game, and Day Coop orchestration. */
+#include "chick_scene_priv.h"
 #include "chick_peck_dust.h"
-#include "chick_touch.h"
-#include "chick_fsm.h"
-#include "chick_turn.h"
-#include "chick_sky.h"
-#include "chick_catch.h"
-#include "chick_catch_view.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -21,6 +14,11 @@
 #include "watch_weather.h"
 #define chick_alloc(n) heap_caps_malloc((n), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
 #define chick_free(p) heap_caps_free(p)
+static const char *TAG = "chick_vec";
+extern const uint8_t chick_alpha_assets_bin_start[] asm("_binary_chick_alpha_assets_bin_start");
+extern const uint8_t chick_alpha_assets_bin_end[]   asm("_binary_chick_alpha_assets_bin_end");
+extern const uint8_t chick_wardrobe_bin_start[]     asm("_binary_chick_wardrobe_bin_start");
+extern const uint8_t chick_wardrobe_bin_end[]       asm("_binary_chick_wardrobe_bin_end");
 #else
 #include <stdio.h>
 #define chick_alloc(n) malloc(n)
@@ -32,77 +30,12 @@ extern int chick_preview_weather(void);
 #endif
 #include "watch_settings.h"
 #include "watch_clock.h"
-#include "watch_power.h"
 #include "watch_audio.h"
-
-#ifdef ESP_PLATFORM
-static const char *TAG = "chick_vec";
-#endif
 
 #define CHICK_TICK_PERIOD_MS 33u
 
-#ifdef ESP_PLATFORM
-extern const uint8_t chick_alpha_assets_bin_start[] asm("_binary_chick_alpha_assets_bin_start");
-extern const uint8_t chick_alpha_assets_bin_end[]   asm("_binary_chick_alpha_assets_bin_end");
-extern const uint8_t bg_coop_sleep_bin_start[] asm("_binary_bg_coop_sleep_bin_start");
-extern const uint8_t bg_coop_sleep_bin_end[]   asm("_binary_bg_coop_sleep_bin_end");
-#else
-static uint8_t *read_asset(const char *name, size_t *len)
-{
-    char path[2048];
-    if (snprintf(path, sizeof(path), "%s/%s", CHICK_PREVIEW_ASSET_DIR, name) >= (int)sizeof(path)) return NULL;
-    FILE *fp = fopen(path, "rb");
-    if (!fp) return NULL;
-    if (fseek(fp, 0, SEEK_END) != 0) { fclose(fp); return NULL; }
-    long size = ftell(fp);
-    if (size <= 0 || fseek(fp, 0, SEEK_SET) != 0) { fclose(fp); return NULL; }
-    uint8_t *data = malloc((size_t)size);
-    if (!data || fread(data, 1, (size_t)size, fp) != (size_t)size) { free(data); fclose(fp); return NULL; }
-    fclose(fp); *len = (size_t)size; return data;
-}
-#endif
-
-typedef struct {
-    chick_pack_t pack;
-    chick_player_t player;
-    chick_touch_t touch;
-    chick_fsm_t fsm;
-    chick_view_t view;
-    chick_turn_t turn;
-    chick_sky_t sky;
-    chick_catch_t catch_rt;
-    chick_catch_view_t catch_view;
-    int fade_ms;
-    lv_opa_t fade_opa;
-
-    lv_obj_t *parent;
-    lv_obj_t *grain;
-    bool grain_visible;
-    int16_t grain_x, grain_y;
-    lv_obj_t *coop_img;
-    lv_image_dsc_t coop_dsc;
-    uint8_t *coop_pixels;
-
-    lv_obj_t *clouds[2];
-    unsigned cloud_count;
-    lv_obj_t *plants[4];
-    unsigned plant_count;
-    void (*pause_meadow)(bool);
-
-    lv_timer_t *timer;
-    bool pressed;
-    int16_t px, py;
-    uint32_t last_tick_ms;
-    bool paused;
-    uint32_t paused_at;
-    int night;            /* -1 unknown, 0 day, 1 night */
-    bool ready;
-    uint32_t pack_bytes;
-    uint8_t last_weather;
-    watch_power_client_t cpu;
-} chick_scene_rt_t;
-
-static chick_scene_rt_t s;
+chick_scene_rt_t g_chick_scene;
+#define s g_chick_scene
 
 static uint32_t now_ms(void)
 {
@@ -113,14 +46,14 @@ static uint32_t now_ms(void)
 #endif
 }
 
-static bool cpu_acquire(void)
+bool chick_scene_cpu_acquire(void)
 {
     if (!WATCH_POWER_ENABLED) return false;
     if (!s.cpu && watch_power_client_create("chick_vec", WATCH_POWER_CPU, &s.cpu) != ESP_OK) return false;
     return watch_power_client_acquire(s.cpu) == ESP_OK;
 }
 
-static void cpu_release(bool held)
+void chick_scene_cpu_release(bool held)
 {
     if (held) watch_power_client_release(s.cpu);
 }
@@ -128,84 +61,110 @@ static void cpu_release(bool held)
 static int scene_minute(chick_weather_t *weather)
 {
 #ifndef ESP_PLATFORM
-    *weather=(chick_weather_t)chick_preview_weather();
+    *weather = (chick_weather_t)chick_preview_weather();
     return chick_preview_minute();
 #else
-    *weather=SKY_CLEAR;
+    *weather = SKY_CLEAR;
     if (!watch_clock_time_valid()) return 720;
-    time_t now=time(NULL);
+    time_t now = time(NULL);
     struct tm t;
-    localtime_r(&now,&t);
-    if (t.tm_year+1900<2025) return 720;
-    int minute=t.tm_hour*60+t.tm_min;
+    localtime_r(&now, &t);
+    if (t.tm_year + 1900 < 2025) return 720;
+    int minute = t.tm_hour * 60 + t.tm_min;
     if (!watch_weather_scene_sky(weather))
-        *weather=chick_forecast(t.tm_year*366u+t.tm_yday,minute);
+        *weather = chick_forecast(t.tm_year * 366u + t.tm_yday, minute);
     return minute;
 #endif
 }
 
-static void apply_background(bool night)
+static chick_season_t current_season(void)
 {
-    if (s.coop_img) lv_obj_set_hidden(s.coop_img, !night);
-    if (s.pause_meadow && WATCH_OPT_SCENE) s.pause_meadow(night || s.paused);
-    for (unsigned i = 0; i < s.cloud_count; ++i) lv_obj_set_hidden(s.clouds[i], night);
-    for (unsigned i = 0; i < s.plant_count; ++i) lv_obj_set_hidden(s.plants[i], night);
-    ESP_LOGI(TAG, "background -> %s (ground_y=%d)", night ? "coop_sleep" : "morning_meadow", (int)s.fsm.ground_y);
+#ifndef ESP_PLATFORM
+    return s.season;
+#else
+    if (!watch_clock_time_valid()) return CHICK_SEASON_SUMMER;
+    time_t now = time(NULL);
+    struct tm t;
+    localtime_r(&now, &t);
+    if (t.tm_year + 1900 < 2025) return CHICK_SEASON_SUMMER;
+    return chick_season_from_month(t.tm_mon + 1);
+#endif
+}
+
+void chick_scene_apply_background(bool night)
+{
+    chick_bg_id_t want = chick_bg_desired(night, s.feed.scene, current_season());
+    chick_bg_apply(&s.bg, want, s.paused, (int)s.fsm.ground_y);
 }
 
 static void update_day_night(uint32_t dt)
 {
     chick_weather_t weather;
-    int minute=scene_minute(&weather);
-    int hour=minute/60;
+    int minute = scene_minute(&weather);
+    int hour = minute / 60;
     int night = (hour >= 0 && (hour >= 23 || hour < 7)) ? 1 : 0;
-    bool snap=s.night<0 || s.paused;
+    bool snap = s.night < 0 || s.paused;
     /* Reverse smoothly on a second request. Swap both scene and pose under
      * full cover. The foreground veil sits below the clock and never takes input. */
-    if (snap) s.fade_ms=0;
-    if (s.sky.veil && (snap || night!=s.night || s.fade_ms)) {
-        bool lock=cpu_acquire();
+    if (snap) {
+        s.fade_ms = 0;
+        chick_coop_update_fade(0, now_ms(), true);
+    }
+    if (s.sky.veil && (snap || night != s.night || s.fade_ms)) {
+        bool lock = chick_scene_cpu_acquire();
         if (!snap) {
-            s.fade_ms += night!=s.night ? (int)dt : -(int)dt;
-            if (s.fade_ms<0) s.fade_ms=0;
-            if (s.fade_ms>520) s.fade_ms=520;
+            s.fade_ms += night != s.night ? (int)dt : -(int)dt;
+            if (s.fade_ms < 0) s.fade_ms = 0;
+            if (s.fade_ms > 520) s.fade_ms = 520;
         }
-        float t=s.fade_ms/520.f;
-        lv_opa_t opa=(lv_opa_t)(255*t*t*(3-2*t)+.5f);
-        if (opa != s.fade_opa) {
-            lv_obj_set_style_bg_color(s.sky.veil,lv_color_hex(0x20243c),0);
-            lv_obj_set_style_bg_opa(s.sky.veil,opa,0);
+        float t = s.fade_ms / 520.f;
+        lv_opa_t opa = (lv_opa_t)(255 * t * t * (3 - 2 * t) + .5f);
+        if (opa != s.fade_opa || (opa > 0 && s.fade_color != 0x20243cu)) {
+            lv_obj_set_style_bg_color(s.sky.veil, lv_color_hex(0x20243cu), 0);
+            lv_obj_set_style_bg_opa(s.sky.veil, opa, 0);
             s.fade_opa = opa;
+            s.fade_color = 0x20243cu;
         }
-        cpu_release(lock);
-        if (!snap && night!=s.night && s.fade_ms<520) return;
+        chick_scene_cpu_release(lock);
+        if (!snap && night != s.night && s.fade_ms < 520) return;
     }
     if (night != s.night) {
-        snap=true;
+        snap = true;
         s.night = night;
+        s.coop_fade_ms = 0;
+        s.coop_fade_dir = 0;
+        s.coop_pending = 0;
+        if (night && s.feed.scene == CHICK_WORLD_COOP_DAY) {
+            s.feed.scene = CHICK_WORLD_COOP_NIGHT;
+            chick_feed_view_sync(&s.feed_view);
+        } else if (!night && s.feed.scene == CHICK_WORLD_COOP_NIGHT) {
+            s.feed.scene = CHICK_WORLD_MEADOW;
+        }
         /* Drop any in-flight daytime/night turn so a stale clip never resumes after scene swap. */
         s.turn.active = false;
         s.turn.rise = 0;
         s.turn.recover = 0;
         s.turn.pose = 0;
-        apply_background(night == 1);
+        chick_scene_apply_background(night == 1);
         watch_audio_set_night_quiet(night == 1);
+    } else if (chick_bg_desired(night == 1, s.feed.scene, current_season()) != s.bg.active) {
+        chick_scene_apply_background(night == 1);
     }
     /* FSM keeps its own night logic; invalid time is treated as daytime. */
     s.fsm.hour_of_day = (uint8_t)hour;
-    if (night) weather=SKY_CLEAR;
+    if (night || s.feed.scene == CHICK_WORLD_COOP_DAY) weather = SKY_CLEAR;
     s.last_weather = (uint8_t)weather;
-    uint32_t now=now_ms();
-    chick_fsm_weather(&s.fsm,weather,now);
-    bool splash = weather==SKY_AFTER && s.fsm.visited_pool && s.fsm.state==CHICK_STATE_ACTIVITY &&
-                  s.fsm.activity==CHICK_FLUTTER && s.fsm.ground_y==POOL_Y &&
-                  (int)s.fsm.pet_x==POOL_X && !s.turn.active;
+    uint32_t now = now_ms();
+    chick_fsm_weather(&s.fsm, weather, now);
+    bool splash = weather == SKY_AFTER && s.fsm.visited_pool && s.fsm.state == CHICK_STATE_ACTIVITY &&
+                  s.fsm.activity == CHICK_FLUTTER && s.fsm.ground_y == POOL_Y &&
+                  (int)s.fsm.pet_x == POOL_X && !s.turn.active;
     bool fireflies = night || (chick_light(minute).dark >= 110 && weather != SKY_RAIN && s.sky.shower < 40);
-    bool animate = fireflies || (!night && (splash || weather==SKY_RAIN || s.sky.shower));
-    bool held = animate && s.sky.phase!=now/100 && cpu_acquire();
-    sky_update(&s.sky,minute,weather,now,splash,snap);
-    s.fsm.shelter_opacity=s.sky.shower;
-    cpu_release(held);
+    bool animate = fireflies || (!night && (splash || weather == SKY_RAIN || s.sky.shower));
+    bool held = animate && s.sky.phase != now / 100 && chick_scene_cpu_acquire();
+    sky_update(&s.sky, minute, weather, now, splash, snap);
+    s.fsm.shelter_opacity = s.sky.shower;
+    chick_scene_cpu_release(held);
 }
 
 static void grain_draw_cb(lv_event_t *e)
@@ -228,9 +187,9 @@ static void grain_draw_cb(lv_event_t *e)
     sky_box(l, cx - gw / 2, cy - gh + 1, gw, gh, LV_RADIUS_CIRCLE, 0xffe07a, 255);
 }
 
-static void sync_grain(void)
+void chick_scene_sync_grain(void)
 {
-    bool visible = !s.night && s.fsm.forage &&
+    bool visible = !s.night && s.feed.scene == CHICK_WORLD_MEADOW && s.fsm.forage &&
         (s.fsm.state == CHICK_STATE_IDLE || s.fsm.state == CHICK_STATE_AUTO_WALK ||
          (s.fsm.state == CHICK_STATE_ACTIVITY && s.fsm.activity == CHICK_SCRATCH) ||
          (s.fsm.state == CHICK_STATE_PECK && (s.turn.active || s.player.current_frame < 14)));
@@ -248,11 +207,37 @@ static void sync_grain(void)
     s.grain_visible = visible;
 }
 
-static void apply_pending_anim(void)
+void chick_scene_sync_view(int16_t pet_x, int16_t ground_y, float scale)
+{
+    chick_wd_view_sync(&s.wd_view, &s.player, pet_x, ground_y, scale,
+                       s.store.fur_id, s.store.hat_id, s.store.neck_id);
+    chick_view_sync(&s.view, &s.player, pet_x, ground_y, scale);
+}
+
+void chick_scene_get_wardrobe(uint8_t *fur, uint8_t *hat, uint8_t *neck)
+{
+    if (fur) *fur = s.store.fur_id;
+    if (hat) *hat = s.store.hat_id;
+    if (neck) *neck = s.store.neck_id;
+}
+
+void chick_scene_set_wardrobe(uint8_t fur, uint8_t hat, uint8_t neck)
+{
+    if (!chick_store_set_wardrobe(&s.store, fur, hat, neck)) return;
+    s.fsm.dressed_acc = (s.store.hat_id != 0 || s.store.neck_id != 0);
+    s.fsm.dressed_neck = (s.store.neck_id != 0);
+    chick_store_save_nvs(&s.store);
+    if (s.ready) {
+        float sc = (s.feed.scene == CHICK_WORLD_COOP_DAY) ? 0.88f : chick_pose_scale(&s.fsm);
+        chick_scene_sync_view((int16_t)s.fsm.pet_x, s.fsm.ground_y, sc);
+    }
+}
+
+void chick_scene_apply_pending_anim(void)
 {
     chick_anim_cmd_t cmd;
     if (!chick_fsm_take_anim_cmd(&s.fsm, &cmd)) {
-        sync_grain();
+        chick_scene_sync_grain();
         return;
     }
     if (cmd.speed_only) {
@@ -260,39 +245,69 @@ static void apply_pending_anim(void)
         else chick_player_set_speed(&s.player, cmd.speed);
         return;
     }
-    if (chick_turn_queue(&s.turn,&s.player,cmd)) {
-        sync_grain();
+    if (!s.fsm.dressed_acc && chick_turn_queue(&s.turn, &s.player, cmd)) {
+        chick_scene_sync_grain();
         return;
     }
-    bool held = cpu_acquire();
+    if (s.fsm.dressed_acc) {
+        s.turn.active = false;
+        s.turn.pose = chick_heading(cmd.clip_id);
+    }
+    bool held = chick_scene_cpu_acquire();
     bool ok = chick_player_play_segment(&s.player, cmd.clip_id, cmd.seg_idx, cmd.speed, cmd.loop);
-    cpu_release(held);
-    sync_grain();
-    if (ok) chick_view_sync(&s.view, &s.player, (int16_t)s.fsm.pet_x, s.fsm.ground_y,
+    chick_scene_cpu_release(held);
+    chick_scene_sync_grain();
+    if (ok) chick_scene_sync_view((int16_t)s.fsm.pet_x, s.fsm.ground_y,
                         chick_pose_scale(&s.fsm));
     else ESP_LOGE(TAG, "failed to start clip=%d seg=%u", (int)cmd.clip_id, (unsigned)cmd.seg_idx);
 }
 
+void chick_scene_play_direct_clip(chick_clip_id_t clip, uint16_t seg, float speed, bool loop)
+{
+    s.turn.active = false;
+    bool held = chick_scene_cpu_acquire();
+    bool ok = chick_player_play_segment(&s.player, clip, seg, speed, loop);
+    chick_scene_cpu_release(held);
+    if (ok) {
+        float sc = (s.feed.scene == CHICK_WORLD_COOP_DAY) ? 0.88f : chick_pose_scale(&s.fsm);
+        chick_scene_sync_view((int16_t)s.fsm.pet_x, s.fsm.ground_y, sc);
+    }
+}
+
 #ifndef ESP_PLATFORM
+void chick_scene_preview_cycle_outfit(void)
+{
+    static const uint8_t presets[5][3] = {
+        {CHICK_FUR_YELLOW, CHICK_HAT_NONE,       CHICK_NECK_NONE},
+        {CHICK_FUR_YELLOW, CHICK_HAT_STRAW,      CHICK_NECK_MINT_BOW},
+        {CHICK_FUR_SAKURA, CHICK_HAT_BOW_CLIP,   CHICK_NECK_PINK_COLLAR},
+        {CHICK_FUR_CREAM,  CHICK_HAT_SUNGLASSES, CHICK_NECK_RED_BANDANA},
+        {CHICK_FUR_YELLOW, CHICK_HAT_BEANIE,     CHICK_NECK_PLAID_SCARF},
+    };
+    static unsigned idx = 0;
+    idx = (idx + 1u) % 5u;
+    chick_scene_set_wardrobe(presets[idx][0], presets[idx][1], presets[idx][2]);
+}
 void chick_scene_preview_activity(unsigned action)
 {
-    if (!s.ready || s.paused || action<CHICK_LOOK || action>CHICK_FLUTTER) return;
+    if (!s.ready || s.paused || action < CHICK_LOOK || action > CHICK_FLUTTER) return;
     chick_fsm_preview_activity(&s.fsm, now_ms(), (chick_activity_t)action);
-    apply_pending_anim();
+    chick_scene_apply_pending_anim();
 }
 
 void chick_scene_preview_peck(void)
 {
-    if (s.ready && !s.paused && chick_fsm_peck(&s.fsm, now_ms())) apply_pending_anim();
+    if (s.ready && !s.paused && chick_fsm_peck(&s.fsm, now_ms())) chick_scene_apply_pending_anim();
 }
 
 void chick_scene_preview_catch(void)
 {
     if (!s.ready || s.paused) return;
     uint32_t now = now_ms();
+    if (s.feed.scene == CHICK_WORLD_COOP_DAY) chick_coop_leave(now, false);
     if (chick_fsm_is_sleeping(&s.fsm)) {
         chick_fsm_force_wake(&s.fsm, now);
-        apply_pending_anim();
+        chick_scene_apply_pending_anim();
     }
     chick_weather_t weather;
     int minute = scene_minute(&weather);
@@ -301,11 +316,35 @@ void chick_scene_preview_catch(void)
     chick_catch_spawn(&s.catch_rt, s.fsm.pet_x, s.fsm.ground_y, chick_pose_scale(&s.fsm), firefly, true);
     chick_catch_view_sync(&s.catch_view);
 }
+
+void chick_scene_preview_toggle_coop(void)
+{
+    if (!s.ready || s.paused || s.night == 1) return;
+    uint32_t now = now_ms();
+    if (s.feed.scene == CHICK_WORLD_COOP_DAY) chick_coop_leave(now, false);
+    else chick_coop_enter(now);
+}
+
+void chick_scene_preview_hungry(void)
+{
+    if (!s.ready || s.paused || s.night == 1) return;
+    uint32_t now = now_ms();
+    if (s.feed.scene != CHICK_WORLD_COOP_DAY) chick_coop_enter(now);
+    chick_feed_trigger_hungry(&s.feed, now);
+}
+
+void chick_scene_preview_cycle_season(void)
+{
+    if (!s.ready || s.paused) return;
+    s.season = (chick_season_t)(((int)s.season + 1) % 4);
+    if (s.night == 0 && s.feed.scene == CHICK_WORLD_MEADOW) chick_scene_apply_background(false);
+}
 #endif
 
 static bool catch_can_play(bool night, chick_weather_t weather)
 {
     if (watch_settings_active() || s.fsm.forced_sleep) return false;
+    if (s.feed.scene == CHICK_WORLD_COOP_DAY) return false;
     if (!night && weather == SKY_RAIN) return false;
     if (s.fsm.state == CHICK_STATE_SIT_DOWN || s.fsm.state == CHICK_STATE_SIT_LOOP ||
         s.fsm.state == CHICK_STATE_SIT_UP || s.fsm.state == CHICK_STATE_NEST_WALK ||
@@ -322,22 +361,24 @@ static void handle_catch_event(chick_catch_event_t cev, uint32_t now)
     case CHICK_CATCH_EV_POUNCE:
         watch_audio_play(CHICK_SFX_POUNCE, 0, seed);
         chick_fsm_catch_react(&s.fsm, now, CHICK_CATCH_ACT_POUNCE, s.catch_rt.facing_left);
-        apply_pending_anim();
+        chick_scene_apply_pending_anim();
         break;
     case CHICK_CATCH_EV_HIT:
         watch_audio_play(CHICK_SFX_CATCH_HIT, s.catch_rt.combo, seed);
         chick_fsm_catch_react(&s.fsm, now, CHICK_CATCH_ACT_HIT, s.catch_rt.facing_left);
-        apply_pending_anim();
+        if (chick_store_record_catch(&s.store, s.catch_rt.combo)) chick_store_save_nvs(&s.store);
+        chick_scene_apply_pending_anim();
         break;
     case CHICK_CATCH_EV_MISS:
         watch_audio_play(CHICK_SFX_CATCH_MISS, 0, seed);
         chick_fsm_catch_react(&s.fsm, now, CHICK_CATCH_ACT_MISS, s.catch_rt.facing_left);
-        apply_pending_anim();
+        chick_scene_apply_pending_anim();
         break;
     case CHICK_CATCH_EV_CELEBRATE:
         watch_audio_play(CHICK_SFX_CATCH_CELEBRATE, 5, seed);
         chick_fsm_catch_react(&s.fsm, now, CHICK_CATCH_ACT_CELEBRATE, s.catch_rt.facing_left);
-        apply_pending_anim();
+        if (chick_store_record_catch(&s.store, 5u)) chick_store_save_nvs(&s.store);
+        chick_scene_apply_pending_anim();
         break;
     default:
         break;
@@ -351,6 +392,21 @@ static void feed_touch(bool pressed)
     chick_rect_t hb = chick_fsm_get_hit_box(&s.fsm);
     chick_gesture_event_t gev = chick_touch_update(&s.touch, pressed, s.px, s.py, now, &hb);
     if (gev.type == CHICK_GESTURE_NONE) return;
+
+    if (s.feed.scene == CHICK_WORLD_COOP_DAY) {
+        chick_coop_handle_touch(&gev, now);
+        return;
+    }
+
+    /* Tapping the distant straw hut on the right hill enters Day Coop feeding scene with warm fade. */
+    if (gev.type == CHICK_GESTURE_TAP_EMPTY && s.night == 0 && !chick_catch_is_active(&s.catch_rt) &&
+        gev.x >= 324 && gev.x <= 398 && gev.y >= 202 && gev.y <= 268) {
+        chick_weather_t w;
+        uint8_t slot = chick_feed_meal_slot(scene_minute(&w));
+        if (slot) s.feed.last_meal_slot = slot;
+        chick_coop_request_enter(now, false);
+        return;
+    }
 
     if ((gev.type == CHICK_GESTURE_TAP_EMPTY || gev.type == CHICK_GESTURE_TAP_CHICK) &&
         chick_catch_is_active(&s.catch_rt)) {
@@ -412,7 +468,7 @@ static void feed_touch(bool pressed)
         break;
     }
 
-    apply_pending_anim();
+    chick_scene_apply_pending_anim();
 }
 
 static void touch_cb(lv_event_t *e)
@@ -451,16 +507,48 @@ static void tick_cb(lv_timer_t *t)
     if (dt > 200u) dt = 200u;
 
     if (s.pressed) feed_touch(true);
+    chick_coop_poll_step_rewards(now);
     float prev_scale = chick_pose_scale(&s.fsm);
     update_day_night(dt);
+
+    /* Three-meal automatic entry (07:00-08:00 / 12:00-13:00 / 18:00-19:00):
+     * once per meal slot while idling in sunny/cloudy meadow (valid RTC only on device). */
+    if (s.night == 0 && s.fade_ms == 0 && s.coop_fade_dir == 0 &&
+        s.feed.scene == CHICK_WORLD_MEADOW && !s.fsm.forced_sleep &&
+        s.fsm.state == CHICK_STATE_IDLE && !s.turn.active &&
+        !chick_catch_is_active(&s.catch_rt)) {
+#if defined(CHICK_DISABLE_AUTO_MEAL)
+        bool time_ok = false;
+#elif defined(ESP_PLATFORM)
+        bool time_ok = watch_clock_time_valid();
+#else
+        bool time_ok = true;
+#endif
+        if (time_ok) {
+            chick_weather_t mw;
+            int m_min = scene_minute(&mw);
+            if (mw != SKY_RAIN && chick_feed_should_auto_enter(&s.feed, m_min)) {
+                chick_coop_request_enter(now, true);
+            }
+        }
+    }
+
+    if (s.fade_ms == 0 && chick_coop_update_fade(dt, now, false)) {
+        return;
+    }
+
+    if (s.feed.scene == CHICK_WORLD_COOP_DAY) {
+        chick_coop_tick(dt, now);
+        return;
+    }
 
     bool turning = false;
     bool new_frame = false;
     if (s.turn.active && s.fsm.was_night == (s.night == 1)) {
         turning = true;
-        bool held = cpu_acquire();
-        bool ok = chick_turn_step(&s.turn,&s.player,s.fsm.prio >= CHICK_PRIO_TAP_EMPTY);
-        cpu_release(held);
+        bool held = chick_scene_cpu_acquire();
+        bool ok = chick_turn_step(&s.turn, &s.player, s.fsm.prio >= CHICK_PRIO_TAP_EMPTY);
+        chick_scene_cpu_release(held);
         if (ok) {
             new_frame = true;
         } else {
@@ -469,11 +557,11 @@ static void tick_cb(lv_timer_t *t)
             ESP_LOGE(TAG, "turn playback failed");
         }
     } else if (!s.player.finished) {
-        bool held = cpu_acquire();
+        bool held = chick_scene_cpu_acquire();
         new_frame = chick_player_tick(&s.player, dt);
         if (new_frame && s.fsm.state == CHICK_STATE_PECK)
             chick_peck_dust(&s.player, s.fsm.rng_state);
-        cpu_release(held);
+        chick_scene_cpu_release(held);
     }
 
     float prev_x = s.fsm.pet_x;
@@ -482,7 +570,7 @@ static void tick_cb(lv_timer_t *t)
     int16_t prev_dx = (int16_t)(s.catch_rt.pounce_dx >= 0.0f ? s.catch_rt.pounce_dx + 0.5f : s.catch_rt.pounce_dx - 0.5f);
     if (!turning) {
         chick_fsm_tick(&s.fsm, dt, now, s.player.finished);
-        apply_pending_anim();
+        chick_scene_apply_pending_anim();
     }
 
     chick_weather_t weather;
@@ -508,12 +596,12 @@ static void tick_cb(lv_timer_t *t)
             .loop = false,
             .speed_only = false,
         };
-        apply_pending_anim();
+        chick_scene_apply_pending_anim();
     }
     if (chick_catch_is_visible(&s.catch_rt)) {
-        bool held = cpu_acquire();
+        bool held = chick_scene_cpu_acquire();
         chick_catch_view_sync(&s.catch_view);
-        cpu_release(held);
+        chick_scene_cpu_release(held);
     } else if (s.catch_view.has_dirty) {
         chick_catch_view_sync(&s.catch_view);
     }
@@ -523,37 +611,9 @@ static void tick_cb(lv_timer_t *t)
     if (new_frame || prev_scale != chick_pose_scale(&s.fsm) ||
         (int16_t)s.fsm.pet_x != (int16_t)prev_x || s.fsm.ground_y != prev_g ||
         jump_y != prev_jump || pounce_dx != prev_dx) {
-        chick_view_sync(&s.view, &s.player, (int16_t)(s.fsm.pet_x + pounce_dx), (int16_t)(s.fsm.ground_y - jump_y),
+        chick_scene_sync_view((int16_t)(s.fsm.pet_x + pounce_dx), (int16_t)(s.fsm.ground_y - jump_y),
                         chick_pose_scale(&s.fsm));
     }
-}
-
-static bool decode_coop(const uint8_t *src, size_t len)
-{
-    if (!src) return false;
-    if (len < 16 || memcmp(src, "CBG1", 4) != 0) return false;
-    uint16_t w, h;
-    uint32_t raw_len, def_len;
-    memcpy(&w, src + 4, 2);
-    memcpy(&h, src + 6, 2);
-    memcpy(&raw_len, src + 8, 4);
-    memcpy(&def_len, src + 12, 4);
-    if (w != 410 || h != 502 || raw_len != (uint32_t)w * h * 2u || 16u + def_len > len) return false;
-    s.coop_pixels = chick_alloc(raw_len);
-    if (!s.coop_pixels) return false;
-    bool held = cpu_acquire();
-    bool ok = chick_inflate_raw(src + 16, def_len, s.coop_pixels, raw_len);
-    cpu_release(held);
-    if (!ok) { chick_free(s.coop_pixels); s.coop_pixels = NULL; return false; }
-    memset(&s.coop_dsc, 0, sizeof(s.coop_dsc));
-    s.coop_dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
-    s.coop_dsc.header.cf = LV_COLOR_FORMAT_RGB565;
-    s.coop_dsc.header.w = w;
-    s.coop_dsc.header.h = h;
-    s.coop_dsc.header.stride = (uint32_t)w * 2u;
-    s.coop_dsc.data_size = raw_len;
-    s.coop_dsc.data = s.coop_pixels;
-    return true;
 }
 
 void chick_scene_create(lv_obj_t *parent)
@@ -561,13 +621,14 @@ void chick_scene_create(lv_obj_t *parent)
     memset(&s, 0, sizeof(s));
     s.parent = parent;
     s.night = -1;
+    s.season = CHICK_SEASON_SUMMER;
 
 #ifdef ESP_PLATFORM
     const uint8_t *blob = chick_alpha_assets_bin_start;
     size_t blob_len = (size_t)(chick_alpha_assets_bin_end - chick_alpha_assets_bin_start);
 #else
     size_t blob_len = 0;
-    const uint8_t *blob = read_asset("chick_alpha_assets.bin", &blob_len);
+    const uint8_t *blob = chick_bg_read_host_asset("chick_alpha_assets.bin", &blob_len);
 #endif
     if (!chick_pack_init(&s.pack, blob, blob_len)) {
         ESP_LOGE(TAG, "CHIK v3 asset pack invalid (%u bytes)", (unsigned)blob_len);
@@ -575,23 +636,7 @@ void chick_scene_create(lv_obj_t *parent)
     }
     s.pack_bytes = (uint32_t)blob_len;
 
-#ifdef ESP_PLATFORM
-    bool coop_ok = decode_coop(bg_coop_sleep_bin_start, (size_t)(bg_coop_sleep_bin_end - bg_coop_sleep_bin_start));
-#else
-    size_t coop_len = 0;
-    uint8_t *coop_blob = read_asset("bg_coop_sleep.bin", &coop_len);
-    bool coop_ok = decode_coop(coop_blob, coop_len);
-    free(coop_blob);
-#endif
-    if (coop_ok) {
-        s.coop_img = lv_image_create(parent);
-        lv_image_set_src(s.coop_img, &s.coop_dsc);
-        lv_obj_set_pos(s.coop_img, 0, 0);
-        lv_obj_set_clickable(s.coop_img, false);
-        lv_obj_set_hidden(s.coop_img, true);
-    } else {
-        ESP_LOGE(TAG, "coop_sleep background decode failed");
-    }
+    chick_bg_init(&s.bg, parent, chick_scene_cpu_acquire, chick_scene_cpu_release);
 
     size_t max_px = s.pack.hdr->max_frame_px;
     size_t max_rle = s.pack.hdr->max_rle_buf;
@@ -613,18 +658,45 @@ void chick_scene_create(lv_obj_t *parent)
 
     uint32_t now = now_ms();
     chick_weather_t weather;
-    int minute=scene_minute(&weather);
-    int hour=minute/60;
+    int minute = scene_minute(&weather);
+    int hour = minute / 60;
     chick_fsm_init(&s.fsm, now, hour < 0 ? 12u : (uint8_t)hour, now ^ 0x13579BDFu);
 
-    s.sky.back=sky_layer(parent,&s.sky);
+    chick_store_load_nvs(&s.store);
+    s.fsm.dressed_acc = (s.store.hat_id != 0 || s.store.neck_id != 0);
+    s.fsm.dressed_neck = (s.store.neck_id != 0);
+    chick_feed_init(&s.feed, now, now ^ 0x51A7F00Du);
+    s.feed.scene = CHICK_WORLD_MEADOW;
+    s.feed.food_level = s.store.food_level;
+#ifndef ESP_PLATFORM
+    /* Preserve static preview/regression boots (e.g. fixed 12:00 meadow shots);
+     * crossing into a meal slot at runtime still triggers automatic entry. */
+    s.feed.last_meal_slot = chick_feed_meal_slot(minute);
+#endif
+
+    s.sky.back = sky_layer(parent, &s.sky);
     s.grain = lv_obj_create(parent);
     lv_obj_remove_style_all(s.grain);
     lv_obj_set_clickable(s.grain, false);
     lv_obj_set_scrollable(s.grain, false);
     lv_obj_add_event_cb(s.grain, grain_draw_cb, LV_EVENT_DRAW_MAIN, NULL);
     lv_obj_set_hidden(s.grain, true);
+    chick_feed_view_init(&s.feed_view, parent, &s.feed);
     chick_view_init(&s.view, parent);
+#ifdef ESP_PLATFORM
+    const uint8_t *wd_blob = chick_wardrobe_bin_start;
+    size_t wd_len = (size_t)(chick_wardrobe_bin_end - chick_wardrobe_bin_start);
+#else
+    size_t wd_len = 0;
+    const uint8_t *wd_blob = chick_bg_read_host_asset("chick_wardrobe.bin", &wd_len);
+#endif
+    if (wd_blob && chick_wd_pack_init(&s.wd_pack, wd_blob, wd_len)) {
+        chick_wd_set_global_pack(&s.wd_pack);
+        chick_wd_view_init(&s.wd_view, &s.wd_pack, parent);
+    } else {
+        chick_wd_set_global_pack(NULL);
+        chick_wd_view_init(&s.wd_view, NULL, parent);
+    }
     chick_catch_init(&s.catch_rt, now, now ^ 0x9E3779B9u);
     chick_catch_view_init(&s.catch_view, parent, &s.catch_rt, &s.fsm);
 
@@ -639,11 +711,10 @@ void chick_scene_create(lv_obj_t *parent)
     lv_obj_add_event_cb(touch_layer, touch_cb, LV_EVENT_PRESSING, NULL);
     lv_obj_add_event_cb(touch_layer, touch_cb, LV_EVENT_RELEASED, NULL);
     lv_obj_add_event_cb(touch_layer, touch_cb, LV_EVENT_PRESS_LOST, NULL);
-    /* Keep the touch layer above the chick but it is transparent; foreground is not clickable. */
     s.ready = true;
 
     update_day_night(0);
-    apply_pending_anim();
+    chick_scene_apply_pending_anim();
     s.last_tick_ms = now_ms();
     s.timer = lv_timer_create(tick_cb, CHICK_TICK_PERIOD_MS, NULL);
     ESP_LOGI(TAG, "vector chick ready: pack %u bytes, PSRAM buffers %u KB",
@@ -654,13 +725,9 @@ void chick_scene_bind_foreground(lv_obj_t *const *clouds, unsigned cloud_count,
                                  lv_obj_t *const *plants, unsigned plant_count,
                                  void (*pause_meadow)(bool))
 {
-    if (!s.sky.veil) s.sky.veil=sky_layer(s.parent,&s.sky);
-    s.pause_meadow = pause_meadow;
-    s.cloud_count = cloud_count > 2 ? 2 : cloud_count;
-    for (unsigned i = 0; i < s.cloud_count; ++i) s.clouds[i] = clouds[i];
-    s.plant_count = plant_count > 4 ? 4 : plant_count;
-    for (unsigned i = 0; i < s.plant_count; ++i) s.plants[i] = plants[i];
-    if (s.night >= 0) apply_background(s.night == 1);
+    if (!s.sky.veil) s.sky.veil = sky_layer(s.parent, &s.sky);
+    chick_bg_bind_foreground(&s.bg, clouds, cloud_count, plants, plant_count, pause_meadow);
+    if (s.night >= 0) chick_scene_apply_background(s.night == 1);
 }
 
 void chick_scene_set_paused(bool paused)
@@ -692,25 +759,25 @@ void chick_scene_set_paused(bool paused)
         s.last_tick_ms = now;
         update_day_night(0);
         chick_fsm_resume_day(&s.fsm, s.last_tick_ms, dt);
-        apply_pending_anim();
+        chick_scene_apply_pending_anim();
         lv_timer_resume(s.timer);
     }
     s.paused = paused;
-    if (s.pause_meadow && WATCH_OPT_SCENE) s.pause_meadow(paused || s.night == 1);
+    chick_bg_set_meadow_paused(&s.bg, paused || s.night == 1);
 }
 
 void chick_scene_force_sleep(void)
 {
     if (!s.ready) return;
     chick_fsm_force_sleep(&s.fsm, now_ms());
-    apply_pending_anim();
+    chick_scene_apply_pending_anim();
 }
 
 void chick_scene_force_wake(void)
 {
     if (!s.ready) return;
     chick_fsm_force_wake(&s.fsm, now_ms());
-    apply_pending_anim();
+    chick_scene_apply_pending_anim();
 }
 
 pet_sleep_phase_t chick_scene_sleep_phase(void)

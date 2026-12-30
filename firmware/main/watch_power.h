@@ -20,6 +20,9 @@
 #ifndef WATCH_OPT_DEEP_IDLE
 #define WATCH_OPT_DEEP_IDLE 1
 #endif
+#ifndef WATCH_OPT_WRIST_WAKE
+#define WATCH_OPT_WRIST_WAKE 1
+#endif
 
 /* Called under the display lock. Bright UI retains a NO_LIGHT_SLEEP lock. */
 esp_err_t watch_power_init(void);
@@ -28,9 +31,10 @@ bool watch_power_deep_idle_enabled(void);
 bool watch_power_is_blanked(void);
 
 enum {
-    WATCH_WAKE_BOOT = 1,
-    WATCH_WAKE_PWR  = 2,
-    WATCH_WAKE_TIME = 4,
+    WATCH_WAKE_BOOT  = 1,
+    WATCH_WAKE_PWR   = 2,
+    WATCH_WAKE_TIME  = 4,
+    WATCH_WAKE_WRIST = 8,
 };
 typedef void (*watch_wake_cb_t)(unsigned events);
 esp_err_t watch_power_register_wake_cb(watch_wake_cb_t cb);

@@ -19,6 +19,9 @@ static bool is_night(uint8_t hour)
 
 static void emit_anim(chick_fsm_t *fsm, chick_clip_id_t clip, uint16_t seg, float speed, bool loop)
 {
+    if (fsm->dressed_neck && clip == CHICK_CLIP_SHY) {
+        clip = is_night(fsm->hour_of_day) ? CHICK_CLIP_PROUD : CHICK_CLIP_HAPPY;
+    }
     fsm->pending_cmd.changed = true;
     fsm->pending_cmd.clip_id = clip;
     fsm->pending_cmd.seg_idx = seg;
@@ -131,7 +134,7 @@ static void plan_meadow(chick_fsm_t *f, uint32_t now)
     if (is_night(f->hour_of_day) || f->energy <= 35 || f->weather == SKY_RAIN) return;
     bool feeding = f->hour_of_day < 10 || (f->hour_of_day >= 16 && f->hour_of_day < 19);
     unsigned chance = feeding ? 70 : (f->hour_of_day >= 19 ? 22 : 40);
-    f->forage = !f->last_walk_pecked && xorshift32(f)%100 < chance;
+    f->forage = !f->dressed_acc && !f->last_walk_pecked && xorshift32(f)%100 < chance;
     int y = CHICK_FAR_Y + xorshift32(f) % (CHICK_DEFAULT_GROUND_Y - CHICK_FAR_Y + 1);
     int margin = chick_meadow_margin(y) + (f->forage ? 12 : 0);
     int x = margin + xorshift32(f) % (411 - 2*margin);
@@ -160,7 +163,7 @@ static void start_roam(chick_fsm_t *f, uint32_t now)
 
 static void emit_idle_pose(chick_fsm_t *fsm)
 {
-    if (fsm->profile_rest) {
+    if (fsm->profile_rest && !fsm->dressed_acc) {
         emit_anim(fsm, fsm->facing_left ? CHICK_CLIP_PECK_LEFT : CHICK_CLIP_PECK_RIGHT,
                   CHICK_SEG_PROFILE_REST, 1.0f, false);
     } else {
@@ -212,6 +215,10 @@ static chick_activity_t choose_activity(chick_fsm_t *f)
     bool quiet = (f->hour_of_day >= 11 && f->hour_of_day < 14) || f->hour_of_day >= 19;
     unsigned roll = xorshift32(f)%100;
     chick_activity_t pick;
+    if (f->dressed_acc) {
+        /* When wearing hat/neckwear, restrict to upright side flutter (skip 45-deg preen/look, nod doze, and scratch->peck). */
+        return CHICK_FLUTTER;
+    }
     if (roll < (quiet ? 46u : 10u)) pick = CHICK_NOD;
     else if (roll < (quiet ? 80u : 45u)) pick = CHICK_PREEN;
     else if (roll < 88u) pick = CHICK_LOOK;
@@ -298,7 +305,7 @@ void chick_fsm_resume_day(chick_fsm_t *f, uint32_t now, uint32_t hidden_ms)
 
 bool chick_fsm_peck(chick_fsm_t *fsm, uint32_t now_ms)
 {
-    if (!fsm || is_night(fsm->hour_of_day) || fsm->energy <= 35u ||
+    if (!fsm || fsm->dressed_acc || is_night(fsm->hour_of_day) || fsm->energy <= 35u ||
         (fsm->state != CHICK_STATE_IDLE && fsm->state != CHICK_STATE_AUTO_WALK)) return false;
     if (fsm->state != CHICK_STATE_AUTO_WALK) fsm->forage = false;
     fsm->look_ms = 0;
@@ -556,6 +563,10 @@ void chick_fsm_tick(chick_fsm_t *fsm, uint32_t dt_ms, uint32_t now_ms, bool anim
             break;
         }
         if (fsm->energy <= 35u && (int32_t)(now_ms - fsm->next_auto_ms) >= 0) {
+            if (fsm->dressed_acc) {
+                request_sit_down(fsm, now_ms, false, false, CHICK_PRIO_IDLE);
+                break;
+            }
             fsm->state = CHICK_STATE_DOZE;
             fsm->prio = CHICK_PRIO_IDLE;
             fsm->state_enter_ms = now_ms;
@@ -674,9 +685,10 @@ void chick_fsm_tick(chick_fsm_t *fsm, uint32_t dt_ms, uint32_t now_ms, bool anim
                     break;
                 }
                 fsm->last_walk_pecked = false;
-                if (fsm->energy > 35 && !is_night(fsm->hour_of_day))
-                    begin_activity(fsm, now_ms, choose_activity(fsm));
-                else enter_idle(fsm, now_ms);
+                if (fsm->energy > 35 && !is_night(fsm->hour_of_day)) {
+                    if (fsm->dressed_acc && (xorshift32(fsm) % 3u) != 0u) enter_idle(fsm, now_ms);
+                    else begin_activity(fsm, now_ms, choose_activity(fsm));
+                } else enter_idle(fsm, now_ms);
             }
         } else {
             fsm->pet_x += diff * (step / distance);

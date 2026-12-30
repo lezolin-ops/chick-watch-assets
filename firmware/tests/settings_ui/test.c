@@ -20,6 +20,13 @@ static unsigned test_audio_preview_calls;
 int test_gpio_level=1;
 static uint32_t pixels[410*502];
 
+static uint8_t fake_wd_fur, fake_wd_hat, fake_wd_neck;
+void chick_scene_get_wardrobe(uint8_t *f,uint8_t *h,uint8_t *n){if(f)*f=fake_wd_fur;if(h)*h=fake_wd_hat;if(n)*n=fake_wd_neck;}
+void chick_scene_set_wardrobe(uint8_t f,uint8_t h,uint8_t n){fake_wd_fur=f;fake_wd_hat=h;fake_wd_neck=n;}
+bool chick_wd_decode_icon(uint8_t s,uint8_t id,uint8_t *b,size_t c,lv_image_dsc_t *d){(void)s;(void)id;(void)b;(void)c;(void)d;return false;}
+const char *chick_wd_fur_name(uint8_t id){static const char *k[]={"原色鹅黄","樱花粉","奶白棉花"};return id<3?k[id]:k[0];}
+const char *chick_wd_hat_name(uint8_t id){static const char *k[]={"无","草帽","蝴蝶结","墨镜","针织帽"};return id<5?k[id]:k[0];}
+const char *chick_wd_neck_name(uint8_t id){static const char *k[]={"无","领结","花边领","红领巾","围巾"};return id<5?k[id]:k[0];}
 esp_err_t watch_audio_init(void){return 0;}
 void watch_audio_play(chick_sfx_id_t id,uint8_t p,uint32_t s){(void)id;(void)p;(void)s;}
 void watch_audio_play_preview(void){test_audio_preview_calls++;}
@@ -174,6 +181,23 @@ int main(void){
 
  /* Sound subpage: switch, volume slider, audition preview, save failure & muted state */
  page(SOUND);safe_page();image("sound-on");
+ page(HOME);
+ { lv_obj_t *list = lv_obj_get_child(s_content, 0);
+   lv_obj_t *wd_row = lv_obj_get_child(list, 5);
+   lv_obj_send_event(wd_row, LV_EVENT_CLICKED, NULL);
+   assert(s_page == WARDROBE); }
+ safe_page();image("wardrobe-fur");
+ { lv_obj_t *hat_tab = lv_obj_get_child(s_content, 2);
+   lv_obj_send_event(hat_tab, LV_EVENT_CLICKED, NULL);
+   assert(s_page == WARDROBE && s_wd_tab == 1); }
+ safe_page();image("wardrobe-hat");
+ { lv_obj_t *strip = lv_obj_get_child(s_content, 4);
+   lv_obj_t *straw_card = lv_obj_get_child(strip, 1);
+   lv_obj_send_event(straw_card, LV_EVENT_CLICKED, NULL);
+   assert(fake_wd_hat == 1); }
+ chick_scene_set_wardrobe(1,2,2);s_wd_tab=2;page(WARDROBE);safe_page();image("wardrobe-neck");
+ watch_settings_back();assert(s_page==HOME);
+ page(SOUND);
  assert(watch_audio_is_enabled()&&watch_audio_get_volume()==60);
  test_audio_preview_calls=0;
  lv_obj_send_event(lv_obj_get_child(s_content,3),LV_EVENT_CLICKED,NULL);

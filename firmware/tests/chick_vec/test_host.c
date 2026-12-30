@@ -12,6 +12,7 @@
 #include "chick_turn.h"
 #include "chick_catch.h"
 #include "chick_feed.h"
+#include "chick_store.h"
 #include "chick_sfx.h"
 #define FB ((uint8_t *)chick_player_front_buffer(&pl))
 
@@ -1316,7 +1317,25 @@ static void test_day_coop_feed(void)
     assert(chick_feed_on_tap(&fd, CHICK_FEED_BOWL_X, CHICK_FEED_BOWL_Y, t + 100, &ev));
     assert(fd.food_level == 1 && fd.phase == CHICK_FEED_WALK_TO_BOWL);
 
-    puts("[PASS] Day coop food bowl: 3-tap fill, 3-meal drain, empty-bowl meadow forage & mid-check rescue");
+    /* Three-meal windows (07:00-08:00 / 12:00-13:00 / 18:00-19:00):
+     * trigger once per meal slot, never pull back within the same meal, re-arm outside window. */
+    assert(chick_feed_meal_slot(419) == 0 && chick_feed_meal_slot(420) == 1 && chick_feed_meal_slot(479) == 1 && chick_feed_meal_slot(480) == 0);
+    assert(chick_feed_meal_slot(719) == 0 && chick_feed_meal_slot(720) == 2 && chick_feed_meal_slot(779) == 2 && chick_feed_meal_slot(780) == 0);
+    assert(chick_feed_meal_slot(1079) == 0 && chick_feed_meal_slot(1080) == 3 && chick_feed_meal_slot(1139) == 3 && chick_feed_meal_slot(1140) == 0);
+    assert(chick_feed_meal_slot(1380) == 0);
+
+    fd.last_meal_slot = 0;
+    assert(!chick_feed_should_auto_enter(&fd, 415));
+    assert(chick_feed_should_auto_enter(&fd, 420));   /* 07:00 breakfast triggers once */
+    assert(!chick_feed_should_auto_enter(&fd, 435));  /* still breakfast: do NOT re-enter */
+    assert(!chick_feed_should_auto_enter(&fd, 500));  /* 08:20 resets slot */
+    assert(chick_feed_should_auto_enter(&fd, 725));   /* 12:05 lunch triggers once */
+    assert(!chick_feed_should_auto_enter(&fd, 750));  /* still lunch: do NOT re-enter */
+    assert(!chick_feed_should_auto_enter(&fd, 900));  /* 15:00 resets slot */
+    assert(chick_feed_should_auto_enter(&fd, 1085));  /* 18:05 dinner triggers once */
+    assert(!chick_feed_should_auto_enter(&fd, 1130)); /* still dinner: do NOT re-enter */
+
+    puts("[PASS] Day coop food bowl: 3-tap fill, 3-meal drain, empty-bowl meadow forage, rescue & 3-meal windows");
 }
 
 static void test_redteam_regressions(void)
@@ -1493,6 +1512,52 @@ static void test_sfx_synthesizer(void)
     puts("[PASS] Procedural chick SFX synth: all 11 events, click-free, chunk-exact, variation, headroom");
 }
 
+static void test_store_and_seasons(void)
+{
+    /* Season mapping covers all 12 months + invalid fallback */
+    assert(chick_season_from_month(3) == CHICK_SEASON_SPRING);
+    assert(chick_season_from_month(5) == CHICK_SEASON_SPRING);
+    assert(chick_season_from_month(6) == CHICK_SEASON_SUMMER);
+    assert(chick_season_from_month(8) == CHICK_SEASON_SUMMER);
+    assert(chick_season_from_month(9) == CHICK_SEASON_AUTUMN);
+    assert(chick_season_from_month(11) == CHICK_SEASON_AUTUMN);
+    assert(chick_season_from_month(12) == CHICK_SEASON_WINTER);
+    assert(chick_season_from_month(1) == CHICK_SEASON_WINTER);
+    assert(chick_season_from_month(2) == CHICK_SEASON_WINTER);
+    assert(chick_season_from_month(0) == CHICK_SEASON_SUMMER);
+
+    /* Store defaults, step-milestone rewards, cap at 3, day rollover */
+    chick_store_t st;
+    chick_store_init(&st);
+    assert(chick_store_valid(&st) && st.food_level == 1u);
+
+    uint8_t bonus = 99;
+    /* First observation on a day sets baseline without retroactive flood */
+    assert(chick_store_apply_steps(&st, 20261227u, 1642u, &bonus));
+    assert(bonus == 0 && st.reward_steps_k == 1u && st.food_level == 1u);
+    /* Same milestone -> no change */
+    assert(!chick_store_apply_steps(&st, 20261227u, 1999u, &bonus));
+    assert(bonus == 0);
+    /* Crossing 2,000 steps awards +1 grain (1 -> 2) */
+    assert(chick_store_apply_steps(&st, 20261227u, 2050u, &bonus));
+    assert(bonus == 1u && st.food_level == 2u && st.reward_steps_k == 2u);
+    /* Crossing +3,000 more steps caps bowl cleanly at 3 */
+    assert(chick_store_apply_steps(&st, 20261227u, 5200u, &bonus));
+    assert(bonus == 1u && st.food_level == 3u && st.reward_steps_k == 5u);
+    /* Next day resets baseline cleanly */
+    assert(chick_store_apply_steps(&st, 20261228u, 120u, &bonus));
+    assert(bonus == 0 && st.reward_steps_k == 0u && st.food_level == 3u);
+
+    /* Feed & catch record updates */
+    assert(chick_store_set_food(&st, 2u, false) && st.food_level == 2u && st.total_feeds == 0u);
+    assert(chick_store_set_food(&st, 3u, true) && st.food_level == 3u && st.total_feeds == 1u);
+    assert(chick_store_record_catch(&st, 3u) && st.best_catch_combo == 3u && st.total_catches == 1u);
+    assert(chick_store_record_catch(&st, 2u) && st.best_catch_combo == 3u && st.total_catches == 2u);
+    assert(chick_store_record_catch(&st, 5u) && st.best_catch_combo == 5u && st.total_catches == 3u);
+
+    puts("[PASS] Care store & seasons: month->season, 1000-step grain rewards, rollover, feed/catch records");
+}
+
 int main(void)
 {
     test_pack_and_decoder();
@@ -1512,6 +1577,7 @@ int main(void)
     test_day_coop_feed();
     test_redteam_regressions();
     test_sfx_synthesizer();
+    test_store_and_seasons();
     printf("ALL HOST TESTS PASSED!\n");
         return 0;
 }

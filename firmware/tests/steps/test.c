@@ -8,7 +8,7 @@ static uint8_t regs[256];
 static int64_t clock_us;
 static bool fail_read,fail_save,walk,corrupt_config,deep_idle_on=true;
 static int held,cycles,stop_after,write_count,commits,fail_at;
-static unsigned slow_waits,fast_waits,notify_gives,wake_at_cycle,walk_start_cycle,capture_at_cycle;
+static unsigned slow_waits,fast_waits,notify_gives,wake_at_cycle,walk_start_cycle,capture_at_cycle,wrist_wake_signals;
 static bool pending_notify;
 static uint32_t checkpoint[3];
 static uint64_t history[HISTORY_DAYS];
@@ -35,6 +35,7 @@ esp_err_t watch_power_client_acquire(watch_power_client_t p){(void)p;assert(!hel
 esp_err_t watch_power_client_release(watch_power_client_t p){(void)p;assert(held==1);held--;return 0;}
 esp_err_t watch_power_client_delete(watch_power_client_t p){(void)p;assert(!held);return 0;}
 bool watch_power_deep_idle_enabled(void){return deep_idle_on;}
+void watch_power_signal_wake(unsigned events){if(events&WATCH_WAKE_WRIST)wrist_wake_signals++;}
 esp_err_t nvs_open(const char*n,int mode,nvs_handle_t*out){(void)n;(void)mode;*out=1;return 0;}
 esp_err_t nvs_get_blob(nvs_handle_t n,const char*k,void*b,size_t*z){(void)n;(void)k;memcpy(b,checkpoint,*z);return 0;}
 esp_err_t nvs_set_blob(nvs_handle_t n,const char*k,const void*b,size_t z){(void)n;(void)k;if(fail_save)return ESP_FAIL;memcpy(checkpoint,b,z);return 0;}
@@ -72,9 +73,9 @@ static void reset(void){
  regs[0]=5;regs[2]=0x20;regs[0x30]=1;regs[0x3a]=0x40;
  clock_us=0;fail_read=fail_save=walk=corrupt_config=false;deep_idle_on=true;
  held=cycles=write_count=commits=0;fail_at=-1;
- slow_waits=fast_waits=notify_gives=wake_at_cycle=walk_start_cycle=capture_at_cycle=0;pending_notify=false;
+ slow_waits=fast_waits=notify_gives=wake_at_cycle=walk_start_cycle=capture_at_cycle=wrist_wake_signals=0;pending_notify=false;
  s_mutex=(void*)1;s_dev=(void*)1;s_power=(void*)1;s_task=(void*)1;
- atomic_store(&s_blanked,false);s_slow_mode=false;s_slow_polls=0;
+ atomic_store(&s_blanked,false);s_slow_mode=false;s_slow_polls=0;s_wrist_wakes=0;
  s_total=s_day=s_requested_day=s_samples=s_gaps=s_read_errors=0;
  s_available=s_saved=s_save_failed=s_config_started=s_diag_requested=s_reinit_requested=s_capture_requested=false;
  watch_step_algorithm_reset();
@@ -125,5 +126,40 @@ int main(void){
  /* Disabling WATCH_OPT_DEEP_IDLE keeps 80ms polling even when blanked + stationary. */
  reset();deep_idle_on=false;watch_steps_set_blanked(true);run(200);
  assert(!s_slow_mode&&slow_waits==0&&fast_waits==200);
- puts("PASS: software configuration/migration, refusal/rollback, worker lock release, static/walking input, adaptive blank-screen slowdown/motion-wake, read failure recovery, checkpoint, date/history preservation, save failure, saturation");
+ /* Wrist-raise-to-wake pure-C state machine: arm -> raise -> hold, cooldown, and false-trigger rejection. */
+ {
+  watch_wrist_wake_t w;
+  watch_wrist_wake_init(&w);
+  int64_t t=1000000LL;
+  /* 1. Flat on desk with micro-vibrations (never armed) -> never wakes. */
+  for(int i=0;i<20;i++,t+=80000LL)assert(!watch_wrist_wake_sample(&w,200,-300,-16300,t,true));
+  /* 2. Arm down -> brief swing past viewing angle (80ms < 160ms hold) -> rejected. */
+  assert(!watch_wrist_wake_sample(&w,15000,1000,1000,t,true));t+=240000LL;
+  assert(!watch_wrist_wake_sample(&w,3000,2000,-14500,t,true));t+=80000LL;
+  assert(!watch_wrist_wake_sample(&w,15000,1000,1000,t,true));t+=80000LL;
+  /* 3. High-G shock/running (>1.45g) -> rejected. */
+  assert(!watch_wrist_wake_sample(&w,14000,1000,2000,t,true));t+=240000LL;
+  assert(!watch_wrist_wake_sample(&w,5000,5000,-24000,t,true));t+=160000LL;
+  assert(!watch_wrist_wake_sample(&w,5000,5000,-24000,t,true));t+=160000LL;
+  /* 4. Deliberate wrist raise (arm down -> 320ms raise -> 160ms steady hold) -> triggers once. */
+  assert(!watch_wrist_wake_sample(&w,15500,1200,500,t,true));t+=320000LL;
+  assert(!watch_wrist_wake_sample(&w,4000,3000,-14500,t,true));t+=80000LL;
+  assert(!watch_wrist_wake_sample(&w,3800,2900,-14600,t,true));t+=80000LL;
+  assert(watch_wrist_wake_sample(&w,3900,2800,-14550,t,true));t+=80000LL;
+  /* 5. Immediate repeat inside 2.5s cooldown -> suppressed. */
+  assert(!watch_wrist_wake_sample(&w,15500,1200,500,t,true));t+=320000LL;
+  assert(!watch_wrist_wake_sample(&w,4000,3000,-14500,t,true));t+=240000LL;
+  assert(!watch_wrist_wake_sample(&w,4000,3000,-14500,t,true));
+  /* 6. After cooldown expires -> second deliberate raise triggers cleanly. */
+  t+=3000000LL;
+  assert(!watch_wrist_wake_sample(&w,15000,0,-2000,t,true));t+=400000LL;
+  assert(!watch_wrist_wake_sample(&w,2000,3000,-15200,t,true));t+=200000LL;
+  assert(watch_wrist_wake_sample(&w,2000,3000,-15200,t,true));
+  /* 7. Screen already awake (blanked=false) -> never wakes. */
+  t+=3000000LL;
+  assert(!watch_wrist_wake_sample(&w,15000,0,-2000,t,false));t+=400000LL;
+  assert(!watch_wrist_wake_sample(&w,2000,3000,-15200,t,false));t+=200000LL;
+  assert(!watch_wrist_wake_sample(&w,2000,3000,-15200,t,false));
+ }
+ puts("PASS: software configuration/migration, refusal/rollback, worker lock release, static/walking input, adaptive blank-screen slowdown/motion-wake, wrist-raise wake, read failure recovery, checkpoint, date/history preservation, save failure, saturation");
 }

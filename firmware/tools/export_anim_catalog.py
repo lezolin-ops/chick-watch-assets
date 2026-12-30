@@ -92,12 +92,12 @@ SCENE_ANIMS = [
     {
         "id": "sa_rain", "name": "阵雨与蘑菇避雨", "tag": "15:00 · 阵雨 + 伞沿滴水 + 涟漪",
         "minute": 900, "weather": "rain", "autoTime": False, "splash": False, "clip": "shelter_blink",
-        "desc": "实时播放：时钟区减淡细雨丝 + 真机 weather_art 蘑菇与水洼 + 伞沿周期滴水 + 水洼双涟漪 + 伞下避雨小鸡。",
+        "desc": "实时播放：时钟区减淡细雨丝 + 真机 weather_art 蘑菇与水洼 + 伞沿周期滴水 + 水洼双涟漪 + 伞下避雨小鸡。真机联网后由 Open-Meteo 实况天气自动驱动（PU-116）。",
     },
     {
         "id": "sa_after", "name": "雨后水洼踩水", "tag": "16:10 · 雨后 + 水花波纹",
         "minute": 970, "weather": "after", "autoTime": False, "splash": True, "clip": "flutter",
-        "desc": "实时播放：雨后晴空水洼 + 扑翅踩水扩散波纹与 6 粒飞溅水珠（复刻 chick_sky.h splashing 逻辑）。",
+        "desc": "实时播放：雨后晴空水洼 + 扑翅踩水扩散波纹与 6 粒飞溅水珠（复刻 chick_sky.h splashing 逻辑）；真机真实降雨停歇后自动保留 35 分钟踩水窗口。",
     },
     {
         "id": "sa_fireflies", "name": "月夜微光萤火虫", "tag": "21:00 月夜草地 / 23:30 鸡舍",
@@ -106,19 +106,38 @@ SCENE_ANIMS = [
     },
 ]
 
-# 3. 互动 — 手势反馈 + 实时演播室微游戏（引用基础段，零数据冗余）
+# 3. 互动 — 手势反馈 + 实时演播室微游戏 + 互动拟声（引用基础段，零数据冗余）
 INTERACTIONS = [
     {"id": "int_coop_feed", "kind": "minigame", "studio": "feed",      "name": "实时演播 · 日间鸡舍食盆喂食", "trigger": "点食盆 3 次填满 · 空盆自立去草地", "clip": "peck",     "bg": "src_coop_day_clock", "desc": "点击画面中黄色食盆每次加 1/3（掉粮粒子 + 粮面升高，3 次满盆）；满盆管 3 顿；点击「模拟饿了」可测试有粮干饭、空盆张望后走出右侧平滑过渡到草地自主刨地觅食。源码：chick_feed.h。"},
-    {"id": "mg_butterfly",  "kind": "minigame", "studio": "butterfly", "name": "实时演播 · 白天抓蝴蝶",       "trigger": "甜区单击扑击 · 5 连击撒花",        "clip": "flutter",  "bg": "src_meadow_v2",      "desc": "1:1 复刻 chick_catch.h：蝴蝶在头顶安全带(y∈[216,294])做 8 字盘旋；在甜区点击画面触发 14% 微蹲蓄力 + 前扑位移，命中爆散粒子并点亮 5 格星点连击条；扑空惊逃 + 原地张望(look)。"},
-    {"id": "mg_firefly",    "kind": "minigame", "studio": "firefly",   "name": "实时演播 · 夜间拍萤火虫",     "trigger": "暗度 ≥140 自动切换 · 跳高≤12px",   "clip": "proud",    "bg": "src_coop_night",     "desc": "1:1 复刻 chick_catch.h 夜间模式：带呼吸光晕与 2 点尾迹的萤火虫；夜间限制跳高 ≤12px 且命中反应切为得意(proud)，配合模拟时钟可直验顶部时钟零遮挡。"},
-    {"id": "int_tap_day",   "kind": "gesture",  "name": "轻点小鸡（白天）",   "trigger": "短按角色区 · 优先级 3", "clip": "happy",    "bg": "src_meadow_v2",  "desc": "白天随机轮播开心/得意/害羞（防连续 3 次重复）；重复轻点以 1.15x 加速完成。"},
-    {"id": "int_tap_night", "kind": "gesture",  "name": "轻点小鸡（夜间）",   "trigger": "短按角色区 · 优先级 3", "clip": "proud",    "bg": "src_coop_night", "desc": "夜间禁用高跳，改为得意/害羞反应，避免撞到顶部时钟并保持安静氛围。"},
-    {"id": "int_shy",       "kind": "gesture",  "name": "互动 · 害羞反馈",    "trigger": "随机情绪反馈 · 优先级 3", "clip": "shy",    "bg": "src_meadow_v2",  "desc": "柔和害羞表情与轻晃反应。"},
-    {"id": "int_angry",     "kind": "gesture",  "name": "四连点生气",         "trigger": "连续点击 4 次 · 优先级 4", "clip": "angry", "bg": "src_meadow_v2",  "desc": "高频戳击触发炸毛生气，优先级高于普通轻点，不可被普通行走打断。"},
-    {"id": "int_soothe",    "kind": "gesture",  "name": "长按安抚",           "trigger": "长按角色区 · 优先级 5", "clip": "sit_down", "bg": "src_meadow_v2",  "desc": "最高优先级手势，长按使小鸡安静坐下陪伴。"},
-    {"id": "int_call",      "kind": "gesture",  "name": "轻点空地召唤",       "trigger": "点击 y≥285 草地 · 优先级 2", "clip": "walk_right", "bg": "src_meadow_v2", "desc": "小鸡按远近透视（近 100% / 远 60%）走向触点并反馈。"},
-    {"id": "int_wake",      "kind": "gesture",  "name": "打断打盹 / 夜间惊醒", "trigger": "睡眠或打盹时点击",     "clip": "surprise", "bg": "src_coop_night", "desc": "触发惊醒动作，夜间惊醒后保留 2.5s 缓冲，无后续互动则自动回窝。"},
+    {"id": "mg_butterfly",  "kind": "minigame", "studio": "butterfly", "name": "实时演播 · 白天抓蝴蝶",       "trigger": "甜区单击扑击 · 5 连击撒花",        "clip": "flutter",  "bg": "src_meadow_v2",      "desc": "1:1 复刻 chick_catch.h：蝴蝶在头顶安全带(y∈[216,294])做 8 字盘旋；在甜区点击画面触发 14% 微蹲蓄力 + 前扑位移，命中爆散粒子并点亮 5 格星点连击条；扑空惊逃 + 原地张望(look)。已接入 PU-117 扑击/连击/庆祝拟声。"},
+    {"id": "mg_firefly",    "kind": "minigame", "studio": "firefly",   "name": "实时演播 · 夜间拍萤火虫",     "trigger": "暗度 ≥140 自动切换 · 跳高≤12px",   "clip": "proud",    "bg": "src_coop_night",     "desc": "1:1 复刻 chick_catch.h 夜间模式：带呼吸光晕与 2 点尾迹的萤火虫；夜间限制跳高 ≤12px 且命中反应切为得意(proud)，配合模拟时钟可直验顶部时钟零遮挡。真机 23:00–07:00 自动静音。"},
+    {"id": "int_sfx_board", "kind": "sfx",      "studio": "sfx_board", "name": "互动拟声试听台（11 类）",     "trigger": "chick_sfx.c 纯 C 合成 · 0B 素材增量", "clip": "idle_life", "bg": "src_meadow_v2",   "desc": "直接由真机同源 firmware/main/chick_vec/chick_sfx.c 实时合成（22050 Hz 16-bit PCM）；仅用户主动互动发声，自主活动/天气静音，23:00–07:00 自动静音，ES8311 静默 1.5s 自动休眠。"},
+    {"id": "int_tap_day",   "kind": "gesture",  "sfx": "chirp",        "name": "轻点小鸡（白天）",   "trigger": "短按角色区 · 优先级 3", "clip": "happy",    "bg": "src_meadow_v2",  "desc": "白天随机轮播开心/得意/害羞（防连续 3 次重复）；重复轻点以 1.15x 加速完成，伴随「唧/唧唧」或催促高音拟声。"},
+    {"id": "int_tap_night", "kind": "gesture",  "sfx": "chirp",        "name": "轻点小鸡（夜间）",   "trigger": "短按角色区 · 优先级 3", "clip": "proud",    "bg": "src_coop_night", "desc": "夜间禁用高跳，改为得意/害羞反应，避免撞到顶部时钟并保持安静氛围（23:00–07:00 自动静音）。"},
+    {"id": "int_shy",       "kind": "gesture",  "sfx": "chirp",        "name": "互动 · 害羞反馈",    "trigger": "随机情绪反馈 · 优先级 3", "clip": "shy",    "bg": "src_meadow_v2",  "desc": "柔和害羞表情与轻晃反应。"},
+    {"id": "int_angry",     "kind": "gesture",  "sfx": "angry",        "name": "四连点生气",         "trigger": "连续点击 4 次 · 优先级 4", "clip": "angry", "bg": "src_meadow_v2",  "desc": "高频戳击触发炸毛生气与急促三连哼唧声，优先级高于普通轻点，不可被普通行走打断。"},
+    {"id": "int_soothe",    "kind": "gesture",  "sfx": "soothe",       "name": "长按安抚",           "trigger": "长按角色区 · 优先级 5", "clip": "sit_down", "bg": "src_meadow_v2", "desc": "最高优先级手势，长按使小鸡安静坐下陪伴，伴随温柔安抚咕噜声。"},
+    {"id": "int_call",      "kind": "gesture",  "sfx": "call",         "name": "轻点空地召唤",       "trigger": "点击 y≥285 草地 · 优先级 2", "clip": "walk_right", "bg": "src_meadow_v2", "desc": "小鸡应答一声短促「唧！」后按远近透视（近 100% / 远 60%）走向触点。"},
+    {"id": "int_wake",      "kind": "gesture",  "sfx": "surprise",     "name": "打断打盹 / 夜间惊醒", "trigger": "睡眠或打盹时点击",     "clip": "surprise", "bg": "src_coop_night", "desc": "触发惊醒动作与上扬惊醒颤音，夜间惊醒后保留 2.5s 缓冲，无后续互动则自动回窝。"},
     {"id": "int_sad",       "kind": "gesture",  "name": "委屈难过情绪",       "trigger": "低精力/扩展负面反馈",  "clip": "sad",      "bg": "src_meadow_v2",  "desc": "低落情绪表达素材，待接入低电量/久未互动触发。"},
+]
+
+# 3. 互动拟声清单（与 chick_sfx.h 枚举 1:1 对应，导出时直接编译 chick_sfx.c 合成）
+SFX_ITEMS = [
+    {"key": "chirp",           "enum": "CHICK_SFX_CHIRP",           "param": 0, "seed": 101, "name": "轻点应答 · 唧唧",       "trigger": "单点小鸡",             "note": "65% 欢快双声「唧-唧」、35% 单声，每次带轻微音高/时长变奏"},
+    {"key": "chirp_hurry",     "enum": "CHICK_SFX_CHIRP_HURRY",     "param": 0, "seed": 202, "name": "连点催促 · 脆唧",       "trigger": "反应中再次轻点",       "note": "短促偏高音调，配合 1.15x 加速完成当前情绪"},
+    {"key": "soothe",          "enum": "CHICK_SFX_SOOTHE",          "param": 0, "seed": 303, "name": "长按安抚 · 暖咕噜",     "trigger": "长按角色区",           "note": "低频温暖颤音咕噜声，匹配安静坐下陪伴"},
+    {"key": "angry",           "enum": "CHICK_SFX_ANGRY",           "param": 0, "seed": 404, "name": "四连点生气 · 三连哼唧", "trigger": "连续戳击 4 次",        "note": "急促炸毛三连哼唧，表达不满"},
+    {"key": "call",            "enum": "CHICK_SFX_CALL",            "param": 0, "seed": 505, "name": "空地召唤 · 雀跃应答",   "trigger": "点击草地 / 双击召唤",  "note": "清脆短促应答声，随后小鸡跑向触点"},
+    {"key": "surprise",        "enum": "CHICK_SFX_SURPRISE",        "param": 0, "seed": 606, "name": "打盹惊醒 · 上扬颤音",   "trigger": "打断打盹或睡眠",       "note": "快速上扬小惊呼，匹配惊醒动作"},
+    {"key": "pounce",          "enum": "CHICK_SFX_POUNCE",          "param": 0, "seed": 707, "name": "微游戏 · 扑翅呼风",     "trigger": "抓蝴蝶/萤火虫起跳",    "note": "轻盈气声扑翅音效，随起跳动作同步触发"},
+    {"key": "catch_hit_1",     "enum": "CHICK_SFX_CATCH_HIT",       "param": 1, "seed": 801, "name": "命中 1 连击 · 叮唧",    "trigger": "抓蝴蝶/萤火虫 1 连击", "note": "清脆钟铃 + 小鸡欢呼，音高随连击递增"},
+    {"key": "catch_hit_2",     "enum": "CHICK_SFX_CATCH_HIT",       "param": 2, "seed": 802, "name": "命中 2 连击 · 升调",    "trigger": "抓蝴蝶/萤火虫 2 连击", "note": "连击递增音高（2/5）"},
+    {"key": "catch_hit_3",     "enum": "CHICK_SFX_CATCH_HIT",       "param": 3, "seed": 803, "name": "命中 3 连击 · 升调",    "trigger": "抓蝴蝶/萤火虫 3 连击", "note": "连击递增音高（3/5）"},
+    {"key": "catch_hit_4",     "enum": "CHICK_SFX_CATCH_HIT",       "param": 4, "seed": 804, "name": "命中 4 连击 · 冲刺",    "trigger": "抓蝴蝶/萤火虫 4 连击", "note": "连击递增音高（4/5），再中即满星"},
+    {"key": "catch_miss",      "enum": "CHICK_SFX_CATCH_MISS",      "param": 0, "seed": 909, "name": "扑空 · 好奇下落音",     "trigger": "微游戏扑空",           "note": "温和向下滑音，匹配歪头张望(look)"},
+    {"key": "catch_celebrate", "enum": "CHICK_SFX_CATCH_CELEBRATE", "param": 5, "seed": 955, "name": "5 连击满星 · 撒花庆祝", "trigger": "微游戏 5 连击满星",    "note": "明亮三音节小号角 + 双声欢呼"},
+    {"key": "test_tone",       "enum": "CHICK_SFX_TEST_TONE",       "param": 0, "seed": 999, "name": "设置试音 · 标准双唧",   "trigger": "设置页「试听音效」",   "note": "确定性友好双声试听音，用于音量滑块松手验证"},
 ]
 
 # 1. 设定图（角色设定 / 场景原画 / 道具与图层）
@@ -131,7 +150,11 @@ DESIGN_ASSETS = [
     {"id": "chr_parts",      "name": "小鸡部件拆解图（透明）",  "group": "char",  "alpha": True,  "path": "assets/chick_character_design_pack/05_component_breakdown_transparent.png", "note": "头、身、翅、喙、爪子部件结构拆解"},
     {"id": "chr_angles",     "name": "小鸡补充角度（透明）",    "group": "char",  "alpha": True,  "path": "assets/chick_character_design_pack/06_additional_angles_transparent.png",   "note": "45° 半侧等补充视角参考"},
     # 场景原画
-    {"id": "src_meadow_v2",     "name": "晨光草地原画 v2",           "group": "scene", "alpha": False, "path": "assets/backgrounds/source/morning_meadow_home_source_v2.png",    "note": "白天草地主页定稿原画（真机 y=446）"},
+    {"id": "src_meadow_v2",     "name": "晨光草地原画 v2（夏）",     "group": "scene", "alpha": False, "path": "assets/backgrounds/source/morning_meadow_home_source_v2.png",    "note": "白天草地主页定稿原画（夏季默认，真机 y=446）"},
+    {"id": "src_spring_sakura", "name": "四季 · 春季樱花草地",       "group": "scene", "alpha": False, "path": "assets/runtime/backgrounds/bg_spring_sakura_home_410x502.png",   "note": "春季 410×502 时钟安全构图（已打包 bg_spring_sakura.bin，待接入运行时）"},
+    {"id": "src_autumn_maple",  "name": "四季 · 秋季枫叶草地",       "group": "scene", "alpha": False, "path": "assets/runtime/backgrounds/bg_autumn_maple_home_410x502.png",    "note": "秋季 410×502 时钟安全构图（已打包 bg_autumn_maple.bin，待接入运行时）"},
+    {"id": "src_winter_snow",   "name": "四季 · 冬季雪景草地",       "group": "scene", "alpha": False, "path": "assets/runtime/backgrounds/bg_winter_snow_home_410x502.png",     "note": "冬季 410×502 时钟安全构图（已打包 bg_winter_snow.bin，待接入运行时）"},
+    {"id": "src_seasons_sheet", "name": "四季草地总览对照表",        "group": "scene", "alpha": False, "isSheet": True, "path": "assets/backgrounds/previews/seasons_preview_contact_sheet.png", "note": "春 / 夏 / 秋 / 冬四景并排构图与时钟区可读性对照"},
     {"id": "src_coop_night",    "name": "夜间鸡舍原画 v1",           "group": "scene", "alpha": False, "path": "assets/backgrounds/source/coop_night_sleep_source_v1.png",       "note": "夜间回窝原画（真机 y=412, x=245）"},
     {"id": "src_coop_day_clock","name": "日间鸡舍（时钟安全构图）", "group": "scene", "alpha": False, "path": "assets/runtime/backgrounds/bg_coop_day_feed_clock_410x502.png", "note": "草窝下压 56px 留出顶部蓝天时钟区，用于食盆喂食场景"},
     {"id": "src_coop_day",      "name": "日间鸡舍喂食原画 v1",       "group": "scene", "alpha": False, "path": "assets/backgrounds/source/coop_day_feed_source_v1.png",          "note": "室内喂食原画设定"},
@@ -143,6 +166,9 @@ DESIGN_ASSETS = [
     {"id": "lay_grass",         "name": "图层 · 前景草丛（透明）",   "group": "prop",  "alpha": True,  "path": "assets/backgrounds/layers/grass_source.png",                     "note": "前景遮挡草丛层（含透明通道）"},
     {"id": "lay_flowers",       "name": "图层 · 前景小白花（透明）", "group": "prop",  "alpha": True,  "path": "assets/backgrounds/layers/flowers_source.png",                   "note": "前景花朵层（含透明通道，入夜渐暗）"},
     {"id": "lay_clouds",        "name": "图层 · 云朵素材（透明）",   "group": "prop",  "alpha": True,  "path": "assets/backgrounds/clouds_v2/source.png",                        "note": "白天飘动云层素材（含透明通道）"},
+    # v1.3 换装概念效果图（PU-125）
+    {"id": "wd_outfits_4sets",  "name": "换装概念 · 4 套日常上身对比", "group": "char", "alpha": False, "isSheet": True, "path": "docs/design/wardrobe/wardrobe_outfits_4sets.jpg", "note": "v1.3 换装概念稿：夏日田园 / 樱花甜心 / 酷盖探险 / 冬日暖绒（调色板换毛色 + 头颈锚点挂件）"},
+    {"id": "wd_ui_mockup",      "name": "换装概念 · 手表端极简衣橱 UI", "group": "char", "alpha": False, "isSheet": True, "path": "docs/design/wardrobe/wardrobe_ui_mockup.jpg",    "note": "v1.3 410×502 圆角安全区极简衣橱界面：顶部点数、实时预览、毛色/头饰/颈饰单层切换"},
 ]
 
 AB_META = {
@@ -278,7 +304,7 @@ def load_design_assets():
             for line in info.splitlines():
                 if "pixelWidth:" in line: w = int(line.split(":")[1].strip())
                 elif "pixelHeight:" in line: h = int(line.split(":")[1].strip())
-            max_dim = "760" if s["group"] == "char" else "520"
+            max_dim = "1100" if s.get("isSheet") else ("760" if s["group"] == "char" else "520")
             if s["alpha"]:
                 dst = tmp_dir / f"{s['id']}.png"
                 subprocess.run(["sips", "-Z", max_dim, "-s", "format", "png", str(p), "--out", str(dst)],
@@ -295,11 +321,78 @@ def load_design_assets():
                 "name": s["name"],
                 "group": s["group"],
                 "alpha": s["alpha"],
+                "isSheet": bool(s.get("isSheet", False)),
                 "path": s["path"],
                 "note": s["note"],
                 "origSize": f"{w}×{h}",
                 "src": f"data:{mime};base64,{base64.b64encode(dst.read_bytes()).decode('ascii')}",
             })
+    return out
+
+
+def pcm16_to_wav(pcm_bytes: bytes, sample_rate: int = 22050) -> bytes:
+    data_sz = len(pcm_bytes)
+    hdr = struct.pack(
+        "<4sI4s4sIHHIIHH4sI",
+        b"RIFF", 36 + data_sz, b"WAVE",
+        b"fmt ", 16, 1, 1, sample_rate, sample_rate * 2, 2, 16,
+        b"data", data_sz,
+    )
+    return hdr + pcm_bytes
+
+
+def load_sfx_catalog() -> list:
+    """Compile and run chick_sfx.c directly (single source of truth) to render WAV previews."""
+    sfx_c = ROOT / "firmware/main/chick_vec/chick_sfx.c"
+    if not sfx_c.exists():
+        return []
+    driver_lines = [
+        '#include "chick_sfx.h"',
+        "#include <stdio.h>",
+        "#include <stdint.h>",
+        "int main(int argc, char **argv) {",
+        "    if (argc < 2) return 2;",
+        "    static int16_t buf[22050 * 3];",
+        "    chick_sfx_synth_t syn;",
+        "    char path[512];",
+    ]
+    for it in SFX_ITEMS:
+        driver_lines += [
+            f'    chick_sfx_start(&syn, {it["enum"]}, {it["param"]}, {it["seed"]}u);',
+            "    { size_t n = chick_sfx_render(&syn, buf, sizeof(buf)/sizeof(buf[0]), 85);",
+            f'      snprintf(path, sizeof(path), "%s/{it["key"]}.pcm", argv[1]);',
+            '      FILE *fp = fopen(path, "wb"); if (!fp) return 3;',
+            "      fwrite(buf, sizeof(int16_t), n, fp); fclose(fp); }",
+        ]
+    driver_lines.append("    return 0;\n}")
+    out = []
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            drv = tmp_dir / "render_sfx.c"
+            exe = tmp_dir / "render_sfx"
+            drv.write_text("\n".join(driver_lines), encoding="utf-8")
+            subprocess.run(
+                ["clang", "-O2", f"-I{sfx_c.parent}", str(drv), str(sfx_c), "-lm", "-o", str(exe)],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            )
+            subprocess.run([str(exe), str(tmp_dir)], check=True)
+            for it in SFX_ITEMS:
+                pcm = (tmp_dir / f"{it['key']}.pcm").read_bytes()
+                dur_ms = round(len(pcm) / 2 * 1000.0 / 22050.0)
+                wav = pcm16_to_wav(pcm, 22050)
+                out.append({
+                    "key": it["key"],
+                    "enum": it["enum"],
+                    "name": it["name"],
+                    "trigger": it["trigger"],
+                    "note": it["note"],
+                    "durationMs": dur_ms,
+                    "src": "data:audio/wav;base64," + base64.b64encode(wav).decode("ascii"),
+                })
+    except Exception as e:
+        print(f"WARN: skipped chick_sfx.c audio export: {e}")
+        return []
     return out
 
 
@@ -431,7 +524,269 @@ def compute_clip_health(pack_bytes: bytes, clips: list) -> dict:
     return out
 
 
-def build_html(pack_bytes: bytes, ab_data: dict, assets: list, skills: list, weather_art: dict, health: dict, updated_at: str) -> str:
+def compute_wardrobe_anchors(pack_bytes: bytes) -> dict:
+    """Offline optical-mocap extractor on CHIK v3 front-facing clips (0..7).
+    Tracks left/right dark eyes + orange beak per frame to yield exact
+    [eye_cx, eye_cy, head_rot_deg, head_sx, beak_cx, beak_cy] with 3-tap smoothing."""
+    import math
+    clip_names = ["idle_life", "happy", "angry", "sleep", "shy", "sad", "surprise", "proud"]
+
+    def delta_rle(blob, dst):
+        i = 0; pos = 0; n = len(blob)
+        while i < n:
+            ctrl = blob[i]; i += 1
+            if ctrl < 0x7f:
+                pos += ctrl + 1
+            elif ctrl == 0x7f:
+                sl = blob[i] | (blob[i + 1] << 8); i += 2; pos += sl
+            elif ctrl < 0xc0:
+                rl = (ctrl & 0x3f) + 2; v = blob[i]; i += 1
+                dst[pos:pos + rl] = bytes([v]) * rl; pos += rl
+            else:
+                ll = (ctrl & 0x3f) + 1
+                dst[pos:pos + ll] = blob[i:i + ll]; i += ll; pos += ll
+
+    anchors = {}
+    for cid, name in enumerate(clip_names):
+        meta = struct.unpack_from("<HHHHHHHHHHHHIIII", pack_bytes, 24 + cid * 40)
+        _, _, _, _, cx, cy, cw, ch, fcnt, _, pcnt, _, poff, foff, _, _ = meta
+        pal = []
+        for i in range(pcnt):
+            rgb565, a = struct.unpack_from("<HB", pack_bytes, poff + i * 3)
+            r = ((rgb565 >> 11) & 31) * 255 // 31
+            g = ((rgb565 >> 5) & 63) * 255 // 63
+            b = (rgb565 & 31) * 255 // 31
+            pal.append((r, g, b, a))
+        is_eye = [a > 180 and r < 55 and g < 45 and b < 45 for (r, g, b, a) in pal]
+        is_beak = [a > 180 and r > 215 and 85 < g < 168 and b < 62 for (r, g, b, a) in pal]
+        is_body = [a > 128 for (r, g, b, a) in pal]
+
+        idx = bytearray(cw * ch)
+        raw_frames = []
+        last_good = [123.5, 136.0, 0.0, 1.0, 123.5, 144.5]
+        for f in range(fcnt):
+            doff, dsize, _, fflags = struct.unpack_from("<IIHH", pack_bytes, foff + f * 12)
+            sl = pack_bytes[doff:doff + dsize]
+            rle = zlib.decompress(sl, -15) if (fflags & 2) else sl
+            delta_rle(rle, idx)
+
+            bx_s = by_s = b_c = body_x_s = body_c = 0
+            top_y = 279
+            eye_pts = []
+            for y in range(ch):
+                sy = cy + y
+                row = y * cw
+                for x in range(cw):
+                    pi = idx[row + x]
+                    if not pi:
+                        continue
+                    sx = cx + x
+                    if is_body[pi]:
+                        if sy < top_y:
+                            top_y = sy
+                        if sy < 225:
+                            body_x_s += sx; body_c += 1
+                    if is_beak[pi] and sy < 200:
+                        bx_s += sx; by_s += sy; b_c += 1
+                    if is_eye[pi] and sy < 205:
+                        eye_pts.append((sx, sy))
+            bcx = body_x_s / body_c if body_c else last_good[4]
+            bx = bx_s / b_c if b_c >= 10 else bcx
+            by = by_s / b_c if b_c >= 10 else (top_y + 80.5)
+            l_pts = [(x, y) for (x, y) in eye_pts if x < bx - 6 and abs(y - by) < 35]
+            r_pts = [(x, y) for (x, y) in eye_pts if x > bx + 6 and abs(y - by) < 35]
+            if len(l_pts) >= 12 and len(r_pts) >= 12:
+                lx = sum(x for x, _ in l_pts) / len(l_pts)
+                ly = sum(y for _, y in l_pts) / len(l_pts)
+                rx = sum(x for x, _ in r_pts) / len(r_pts)
+                ry = sum(y for _, y in r_pts) / len(r_pts)
+                ex = (lx + rx) * 0.5
+                ey = (ly + ry) * 0.5
+                rot = max(-18.0, min(18.0, math.degrees(math.atan2(ry - ly, rx - lx))))
+                sx_s = max(0.92, min(1.08, math.hypot(rx - lx, ry - ly) / 58.6))
+                cur = [ex, ey, rot, sx_s, bx, by]
+                last_good = cur
+            else:
+                cur = [bx, by - 8.5, last_good[2], last_good[3], bx, by]
+            raw_frames.append(cur)
+
+        # Gentle 3-tap circular smoothing on rot & sx to remove 1px quantization jitter
+        smooth = []
+        n = len(raw_frames)
+        for i in range(n):
+            p = raw_frames[(i - 1) % n]
+            c = raw_frames[i]
+            nx = raw_frames[(i + 1) % n]
+            rot_s = 0.2 * p[2] + 0.6 * c[2] + 0.2 * nx[2]
+            sx_s = 0.2 * p[3] + 0.6 * c[3] + 0.2 * nx[3]
+            smooth.append([round(c[0], 1), round(c[1], 1), round(rot_s, 2), round(sx_s, 3), round(c[4], 1), round(c[5], 1)])
+        anchors[name] = smooth
+
+    # Side-facing clips (walk_right=8, peck_right=11) + mirrored aliases (walk_left, peck_left):
+    # Track single dark eye (ex, ey) and right-side beak tip (bx, by) for real head pitch!
+    ref_pitch = None
+    for cid, name, mirror_name in [(8, "walk_right", "walk_left"), (11, "peck_right", "peck_left")]:
+        meta = struct.unpack_from("<HHHHHHHHHHHHIIII", pack_bytes, 24 + cid * 40)
+        _, _, _, _, cx, cy, cw, ch, fcnt, _, pcnt, _, poff, foff, _, _ = meta
+        pal = []
+        for i in range(pcnt):
+            rgb565, a = struct.unpack_from("<HB", pack_bytes, poff + i * 3)
+            r = ((rgb565 >> 11) & 31) * 255 // 31
+            g = ((rgb565 >> 5) & 63) * 255 // 63
+            b = (rgb565 & 31) * 255 // 31
+            pal.append((r, g, b, a))
+        is_eye = [a > 180 and r < 55 and g < 45 and b < 45 for (r, g, b, a) in pal]
+        is_beak = [a > 180 and r > 215 and 85 < g < 168 and b < 62 for (r, g, b, a) in pal]
+
+        idx = bytearray(cw * ch)
+        raw_s = []
+        last_s = [173.0, 136.5, 0.0, 1.0, 190.5, 145.5]
+        for f in range(fcnt):
+            doff, dsize, _, fflags = struct.unpack_from("<IIHH", pack_bytes, foff + f * 12)
+            sl = pack_bytes[doff:doff + dsize]
+            rle = zlib.decompress(sl, -15) if (fflags & 2) else sl
+            delta_rle(rle, idx)
+            ex_s = ey_s = ec = 0
+            beak_pts = []
+            for y in range(ch):
+                sy = cy + y
+                if sy > 238:
+                    continue
+                row = y * cw
+                for x in range(cw):
+                    pi = idx[row + x]
+                    if not pi:
+                        continue
+                    sx = cx + x
+                    if is_eye[pi]:
+                        ex_s += sx; ey_s += sy; ec += 1
+                    elif is_beak[pi]:
+                        beak_pts.append((sx, sy))
+            if ec >= 15:
+                ex = ex_s / ec; ey = ey_s / ec
+                near_b = [(x, y) for (x, y) in beak_pts if x > ex + 4 and abs(x - ex) < 36 and abs(y - ey) < 36]
+                if len(near_b) >= 12:
+                    bx = sum(x for x, _ in near_b) / len(near_b)
+                    by = sum(y for _, y in near_b) / len(near_b)
+                    ang = math.degrees(math.atan2(by - ey, bx - ex))
+                    if ref_pitch is None:
+                        ref_pitch = ang
+                    pitch = max(-25.0, min(55.0, ang - ref_pitch))
+                else:
+                    bx = ex + 17.5; by = ey + 9.0; pitch = last_s[2]
+                cur = [ex, ey, pitch, 1.0, bx, by]
+                last_s = cur
+            else:
+                cur = list(last_s)
+            raw_s.append(cur)
+        smooth_r = []
+        smooth_l = []
+        n = len(raw_s)
+        for i in range(n):
+            p = raw_s[(i - 1) % n]; c = raw_s[i]; nx = raw_s[(i + 1) % n]
+            rot_s = 0.2 * p[2] + 0.6 * c[2] + 0.2 * nx[2]
+            smooth_r.append([round(c[0], 1), round(c[1], 1), round(rot_s, 2), 1.0, round(c[4], 1), round(c[5], 1)])
+            smooth_l.append([round(248.0 - c[0], 1), round(c[1], 1), round(-rot_s, 2), 1.0, round(248.0 - c[4], 1), round(c[5], 1)])
+        anchors[name] = smooth_r
+        anchors[mirror_name] = smooth_l
+    return anchors
+
+
+def load_wardrobe_side_sprites() -> dict:
+    d = ROOT / "docs" / "design" / "wardrobe" / "wear_side"
+    out = {}
+    if not d.exists():
+        return out
+    for p in sorted(d.glob("*.png")):
+        out[p.stem] = "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode("ascii")
+    return out
+
+
+def compute_fg_wings(pack_bytes: bytes) -> dict:
+    """Extract per-frame foreground raised-wing occlusion ellipse [cx, cy, rx, ry, ang_deg]
+    for clips where a wing passes in front of the chest (currently `shy`, clip 4).
+    Allows neckwear (bandana/collar/scarf) to tuck cleanly BEHIND the raised wing
+    while preserving any real-time fur recolor with 0 extra texture memory."""
+    import math
+
+    def delta_rle(blob, dst):
+        i = 0; pos = 0; n = len(blob)
+        while i < n:
+            ctrl = blob[i]; i += 1
+            if ctrl < 0x7f:
+                pos += ctrl + 1
+            elif ctrl == 0x7f:
+                sl = blob[i] | (blob[i + 1] << 8); i += 2; pos += sl
+            elif ctrl < 0xc0:
+                rl = (ctrl & 0x3f) + 2; v = blob[i]; i += 1
+                dst[pos:pos + rl] = bytes([v]) * rl; pos += rl
+            else:
+                ll = (ctrl & 0x3f) + 1
+                dst[pos:pos + ll] = blob[i:i + ll]; i += ll; pos += ll
+
+    out = {}
+    meta = struct.unpack_from("<HHHHHHHHHHHHIIII", pack_bytes, 24 + 4 * 40)
+    _, _, _, _, cx, cy, cw, ch, fcnt, _, pcnt, _, poff, foff, _, _ = meta
+    pal = []
+    for i in range(pcnt):
+        rgb565, a = struct.unpack_from("<HB", pack_bytes, poff + i * 3)
+        pal.append((((rgb565 >> 11) & 31) * 255 // 31, ((rgb565 >> 5) & 63) * 255 // 63, (rgb565 & 31) * 255 // 31, a))
+    is_crease = [a > 180 and r >= 220 and g <= 198 and b <= 62 for (r, g, b, a) in pal]
+
+    idx = bytearray(cw * ch)
+    frames = []
+    for f in range(fcnt):
+        doff, dsize, _, fflags = struct.unpack_from("<IIHH", pack_bytes, foff + f * 12)
+        sl = pack_bytes[doff:doff + dsize]
+        rle = zlib.decompress(sl, -15) if (fflags & 2) else sl
+        delta_rle(rle, idx)
+        pts = []
+        for y in range(ch):
+            sy = cy + y
+            if not (155 <= sy <= 212):
+                continue
+            row = y * cw
+            for x in range(cw):
+                sx = cx + x
+                if not (45 <= sx <= 102):
+                    continue
+                if is_crease[idx[row + x]]:
+                    pts.append((sx, sy))
+        if len(pts) > 30:
+            xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+            if max(xs) > 72 and (max(xs) - min(xs)) > 24:
+                mx = (min(xs) + max(xs)) * 0.5
+                my = (min(ys) + max(ys)) * 0.5
+                cxx = sum((x - mx) ** 2 for x in xs) / len(xs)
+                cyy = sum((y - my) ** 2 for y in ys) / len(ys)
+                cxy = sum((x - mx) * (y - my) for x, y in pts) / len(pts)
+                ang = 0.5 * math.atan2(2 * cxy, cxx - cyy)
+                ca, sa = math.cos(ang), math.sin(ang)
+                us = [(x - mx) * ca + (y - my) * sa for x, y in pts]
+                vs = [-(x - mx) * sa + (y - my) * ca for x, y in pts]
+                rx = (max(us) - min(us)) * 0.5 + 1.2
+                ry = (max(vs) - min(vs)) * 0.5 + 1.2
+                frames.append([round(mx, 1), round(my, 1), round(rx, 1), round(ry, 1), round(math.degrees(ang), 1)])
+                continue
+        frames.append(None)
+    out["shy"] = frames
+    return out
+
+
+def load_wardrobe_sprites() -> dict:
+    # Separate display icons (sprites/) from 1:1 fitted worn overlays (wear/);
+    # the live dressing stage prefers wear/ whenever available.
+    out = {}
+    for sub in ("sprites", "wear"):
+        d = ROOT / "docs" / "design" / "wardrobe" / sub
+        if not d.exists():
+            continue
+        for p in sorted(d.glob("*.png")):
+            out[p.stem] = "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode("ascii")
+    return out
+
+
+def build_html(pack_bytes: bytes, ab_data: dict, assets: list, skills: list, weather_art: dict, health: dict, sfx_list: list, wardrobe_sprites: dict, wardrobe_side_sprites: dict, wardrobe_anchors: dict, wardrobe_fg_wings: dict, updated_at: str) -> str:
     magic, ver, count, *_ = struct.unpack_from("<4sHH4I", pack_bytes)
     assert magic == b"CHIK" and ver == 3, f"Unsupported pack: {magic} v{ver}"
     pack_b64 = base64.b64encode(pack_bytes).decode("ascii")
@@ -551,6 +906,33 @@ def build_html(pack_bytes: bytes, ab_data: dict, assets: list, skills: list, wea
   .doc-card th, .doc-card td {{ border:1px solid #e6dac5; padding:7px 9px; text-align:left; vertical-align:top; }}
   .doc-card th {{ background:#faf3e6; font-weight:700; }}
   .doc-src {{ font-size:11.5px; color:#8b7256; margin-bottom:10px; font-family:ui-monospace, Menlo, monospace; }}
+
+  /* SFX Audition Panel */
+  .sfx-grid {{ width:100%; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }}
+  .sfx-card {{ background:#fffdf8; border:1px solid #e5d8c2; border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; box-shadow:0 4px 12px rgba(80,55,30,0.04); transition:border-color 0.15s; }}
+  .sfx-card.playing {{ border-color:#ff992e; background:#fff7ea; }}
+  .sfx-head {{ display:flex; justify-content:space-between; align-items:center; gap:8px; }}
+  .sfx-name {{ font-size:13.5px; font-weight:700; }}
+  .sfx-dur {{ font-size:11px; color:#8c7358; font-family:ui-monospace, Menlo, monospace; }}
+  .sfx-trig {{ font-size:11.5px; color:#b45309; font-weight:600; }}
+  .sfx-note {{ font-size:12px; color:#6b5239; line-height:1.45; flex:1; }}
+  /* Wardrobe Studio Panel (5. 换装·联动) */
+  .wd-wrap {{ width:100%; display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; }}
+  .wd-stage {{ flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:10px; }}
+  .wd-ctrl {{ flex:1; min-width:300px; display:flex; flex-direction:column; gap:12px; }}
+  .wd-box {{ background:#fffdf8; border:1px solid #e5d8c2; border-radius:14px; padding:12px 14px; box-shadow:0 4px 12px rgba(80,55,30,0.04); }}
+  .wd-box h3 {{ font-size:12.5px; color:#8c7358; margin:0 0 8px; display:flex; justify-content:space-between; align-items:center; }}
+  .wd-presets {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(136px, 1fr)); gap:7px; }}
+  .wd-pbtn {{ padding:8px 9px; border-radius:10px; border:1px solid #e2d5be; background:#fffaf0; color:#3d2e1e; cursor:pointer; text-align:left; transition:all 0.12s; }}
+  .wd-pbtn:hover {{ background:#fff2dc; border-color:#f0b26e; }}
+  .wd-pbtn.active {{ background:#ff992e; color:#fff; border-color:#ea721b; }}
+  .wd-pbtn .pt {{ font-size:12.5px; font-weight:700; display:block; }}
+  .wd-pbtn .ps {{ font-size:10.5px; opacity:0.82; display:block; margin-top:2px; }}
+  .wd-chips {{ display:flex; flex-wrap:wrap; gap:6px; }}
+  .wd-chip {{ padding:5px 10px; border-radius:999px; border:1px solid #dfd0b8; background:#fff; color:#4b3927; font-size:12px; cursor:pointer; }}
+  .wd-chip:hover {{ background:#fff5e6; }}
+  .wd-chip.active {{ background:#ff992e; color:#fff; border-color:#ea721b; font-weight:600; }}
+  .wd-meta {{ font-size:12px; color:#6b5239; line-height:1.55; }}
 </style>
 </head>
 <body>
@@ -563,6 +945,7 @@ def build_html(pack_bytes: bytes, ab_data: dict, assets: list, skills: list, wea
       <button class="mtab active" data-mode="anim">2. 动画·自发</button>
       <button class="mtab" data-mode="interact">3. 互动</button>
       <button class="mtab" data-mode="skills">4. 规范技能</button>
+      <button class="mtab" data-mode="wardrobe" style="grid-column:1 / -1">5. 换装·联动（v1.3 试衣间）</button>
     </div>
     <input class="search" id="search" placeholder="搜索设定、动作、情节或规则...">
     <div class="filters" id="filters"></div>
@@ -579,6 +962,7 @@ def build_html(pack_bytes: bytes, ab_data: dict, assets: list, skills: list, wea
         <div class="sub" id="subtitle"></div>
       </div>
       <div class="toggles">
+        <button class="tbtn" id="btnPlaySfx" style="display:none">🔊 试听拟声</button>
         <button class="tbtn" id="btnMirror">镜像翻转</button>
         <button class="tbtn" id="btnZoom">2x 放大查边缘</button>
         <button class="tbtn active" id="btnGround">脚底线</button>
@@ -658,6 +1042,12 @@ def build_html(pack_bytes: bytes, ab_data: dict, assets: list, skills: list, wea
         <div class="sub" id="skySub">1:1 复刻 chick_sky.h · 410×502 实时渲染</div>
       </div>
       <div class="toggles">
+        <select class="tbtn" id="skySeason" title="选择草地季节">
+          <option value="meadow">夏 · 晨光草地</option>
+          <option value="spring">春 · 樱花草地</option>
+          <option value="autumn">秋 · 枫叶草地</option>
+          <option value="winter">冬 · 雪景草地</option>
+        </select>
         <button class="tbtn active" id="btnSkyClock">模拟表盘时钟</button>
         <button class="tbtn active" id="btnSkyMask">手表圆角</button>
         <button class="tbtn active" id="btnSkyChick">叠加小鸡</button>
@@ -692,6 +1082,7 @@ def build_html(pack_bytes: bytes, ab_data: dict, assets: list, skills: list, wea
         <div class="sub" id="intSub">点击画面直接试玩 · 410×502 实屏比例</div>
       </div>
       <div class="toggles">
+        <button class="tbtn active" id="btnIntSfx">🔊 互动音效</button>
         <button class="tbtn active" id="btnIntClock">模拟表盘时钟</button>
         <button class="tbtn active" id="btnIntMask">手表圆角</button>
         <button class="tbtn active" id="btnIntGuide">交互热区提示</button>
@@ -711,6 +1102,20 @@ def build_html(pack_bytes: bytes, ab_data: dict, assets: list, skills: list, wea
     </div>
   </div>
 
+  <!-- SFX Audition Panel (3. 互动 -> 互动拟声试听台) -->
+  <div class="panel" id="sfxPanel" style="display:none">
+    <div class="top-bar">
+      <div>
+        <h2>互动拟声试听台（11 类 · 纯 C 合成）</h2>
+        <div class="sub">直出 firmware/main/chick_vec/chick_sfx.c（22050 Hz 16-bit PCM）· 真机 ES8311 静默 1.5s 自动休眠</div>
+      </div>
+    </div>
+    <div class="summary" style="display:block; margin-top:0; margin-bottom:12px;">
+      <strong>静音与触发红线（PU-117）</strong>：仅用户主动互动发声；自主散步、啄米、日常活动与天气一律静音；夜间鸡舍时段（23:00–07:00）自动静音防打扰；设置页「音效」支持开关与 10%–100% 音量调节（默认 60%）。
+    </div>
+    <div class="sfx-grid" id="sfxGrid"></div>
+  </div>
+
   <!-- Info / Doc Panel (4.规范与技能) -->
   <div class="panel" id="docPanel" style="display:none">
     <div class="top-bar">
@@ -722,6 +1127,75 @@ def build_html(pack_bytes: bytes, ab_data: dict, assets: list, skills: list, wea
     <div class="doc-card">
       <div class="doc-src" id="docSrc"></div>
       <div id="docBody"></div>
+    </div>
+  </div>
+
+  <!-- Wardrobe & Collab Studio Panel (5. 换装·联动) -->
+  <div class="panel" id="wardrobePanel" style="display:none">
+    <div class="top-bar">
+      <div>
+        <h2>小鸡换装试衣间 · 实时预览（v1.3 概念）</h2>
+        <div class="sub">直连 CHIK v3 真机动画 + 128 色调色板实时换毛色 + 头颈锚点挂件（板载 32MB Flash 分区 + OTA 扩展）</div>
+      </div>
+      <div class="toggles">
+        <button class="tbtn active" id="btnWdMask">111px 圆角遮罩</button>
+        <button class="tbtn active" id="btnWdClock">显示时钟/点数</button>
+        <select class="tbtn" id="wdClipSelect" title="预览动作">
+          <option value="idle_life">动作：正面待机</option>
+          <option value="happy">动作：开心跳跃</option>
+          <option value="shy">动作：害羞歪头</option>
+          <option value="proud">动作：得意撒花</option>
+          <option value="angry">动作：生气抖动</option>
+          <option value="sad">动作：难过低头</option>
+          <option value="surprise">动作：吃惊拉长</option>
+          <option value="sleep">动作：打盹点头</option>
+          <option value="walk_right">动作：向右散步（侧身）</option>
+          <option value="walk_left">动作：向左散步（镜像）</option>
+          <option value="peck_right">动作：向右啄地（侧身）</option>
+        </select>
+        <select class="tbtn" id="wdDepthSelect" title="草地景深透视">
+          <option value="near">景深：近景 1.00×</option>
+          <option value="mid">景深：中景 0.82×</option>
+          <option value="far">景深：远景 0.65×</option>
+          <option value="auto">景深：远近漫步演示</option>
+        </select>
+        <select class="tbtn" id="wdBgSelect" title="预览背景">
+          <option value="meadow">背景：夏·晨光草地</option>
+          <option value="spring">背景：春·樱花草地</option>
+          <option value="autumn">背景：秋·枫叶草地</option>
+          <option value="winter">背景：冬·雪景草地</option>
+          <option value="coop_day">背景：日间鸡舍</option>
+        </select>
+      </div>
+    </div>
+    <div class="wd-wrap">
+      <div class="wd-stage">
+        <canvas id="cvWardrobe" width="410" height="502" style="width:328px;height:402px;border-radius:16px;box-shadow:0 12px 30px rgba(60,40,20,0.16);background:#1b2232;"></canvas>
+        <div class="phase-tag" id="wdTag">点击右侧套装或自由混搭毛色、头饰与颈饰</div>
+      </div>
+      <div class="wd-ctrl">
+        <div class="wd-box">
+          <h3><span>日常精品套装（4 套）</span><span>满意度点数解锁</span></h3>
+          <div class="wd-presets" id="wdDailyPresets"></div>
+        </div>
+        <div class="wd-box">
+          <h3><span>热门动画 / 游戏联动原型（4 套）</span><span>OTA 主题包格式</span></h3>
+          <div class="wd-presets" id="wdCollabPresets"></div>
+        </div>
+        <div class="wd-box">
+          <h3><span>自由混搭 · 毛色调色板（0 KB 帧增量）</span><span id="wdFurName">原色鹅黄</span></h3>
+          <div class="wd-chips" id="wdFurChips"></div>
+        </div>
+        <div class="wd-box">
+          <h3><span>自由混搭 · 头饰挂件（head_anchor）</span><span id="wdHatName">无</span></h3>
+          <div class="wd-chips" id="wdHatChips"></div>
+        </div>
+        <div class="wd-box">
+          <h3><span>自由混搭 · 颈饰挂件（neck_anchor）</span><span id="wdNeckName">无</span></h3>
+          <div class="wd-chips" id="wdNeckChips"></div>
+        </div>
+        <div class="wd-box wd-meta" id="wdCostMeta"></div>
+      </div>
     </div>
   </div>
 </main>
@@ -736,9 +1210,27 @@ const AB_DATA      = {json.dumps(ab_data, ensure_ascii=False)};
 const SKILL_DOCS   = {json.dumps(skills, ensure_ascii=False)};
 const WEATHER_ART  = {json.dumps(weather_art, ensure_ascii=False)};
 const HEALTH       = {json.dumps(health, ensure_ascii=False)};
+const SFX_LIST     = {json.dumps(sfx_list, ensure_ascii=False)};
 const PACK_B64     = "{pack_b64}";
 
 const CLIP_MAP = Object.fromEntries(CLIPS.map(c => [c.id, c]));
+const SFX_MAP  = Object.fromEntries(SFX_LIST.map(s => [s.key, s]));
+let sfxAudio = null;
+function playSfx(key, cardEl) {{
+  const item = SFX_MAP[key];
+  if (!item) return;
+  try {{
+    if (sfxAudio) {{ sfxAudio.pause(); sfxAudio.currentTime = 0; }}
+    sfxAudio = new Audio(item.src);
+    sfxAudio.volume = 0.85;
+    if (cardEl) {{
+      document.querySelectorAll(".sfx-card.playing").forEach(el => el.classList.remove("playing"));
+      cardEl.classList.add("playing");
+      sfxAudio.onended = () => cardEl.classList.remove("playing");
+    }}
+    sfxAudio.play().catch(() => {{}});
+  }} catch (e) {{}}
+}}
 
 // --- Pure Synchronous RFC 1951 Raw Deflate ---
 const INF_LBASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
@@ -942,7 +1434,7 @@ const BGS = [
   {{ id: "day",   cls: "bg-day",   label: "底色 · 柔和草地", img: null }},
   {{ id: "night", cls: "bg-night", label: "底色 · 夜间深蓝", img: null }},
   {{ id: "white", cls: "bg-white", label: "底色 · 纯白查边缘", img: null }},
-  ...ASSETS.filter(s => s.group === "scene").map(s => ({{
+  ...ASSETS.filter(s => s.group === "scene" && !s.isSheet).map(s => ({{
     id: s.id, cls: "", label: "场景 · " + s.name.replace(/原画.*/, ""), img: s.src,
     groundY: s.id.includes("night") ? 412 : 446,
     petX: s.id.includes("night") ? 245 : 205,
@@ -960,7 +1452,12 @@ const playerPanel = document.getElementById("playerPanel");
 const designPanel = document.getElementById("designPanel");
 const skyPanel = document.getElementById("skyPanel");
 const interactPanel = document.getElementById("interactPanel");
+const sfxPanel = document.getElementById("sfxPanel");
 const docPanel = document.getElementById("docPanel");
+const wardrobePanel = document.getElementById("wardrobePanel");
+const btnPlaySfx = document.getElementById("btnPlaySfx");
+let curClipSfx = null;
+btnPlaySfx.onclick = () => {{ if (curClipSfx) playSfx(curClipSfx); }};
 const healthRow = document.getElementById("healthRow");
 const reviewBar = document.getElementById("reviewBar");
 const revNote = document.getElementById("revNote");
@@ -1046,7 +1543,7 @@ const phaseTag = document.getElementById("phaseTag");
 const summaryEl = document.getElementById("summary");
 
 function showOnly(panel) {{
-  [playerPanel, designPanel, skyPanel, interactPanel, docPanel].forEach(p => p.style.display = p === panel ? "flex" : "none");
+  [playerPanel, designPanel, skyPanel, interactPanel, sfxPanel, docPanel, wardrobePanel].forEach(p => p.style.display = p === panel ? "flex" : "none");
 }}
 
 function setBgById(id) {{
@@ -1124,6 +1621,8 @@ function drawFrame() {{
 async function openSingleClip(entry, extraSummary, preferredBg) {{
   showOnly(playerPanel);
   activeId = entry._itemId || entry.id;
+  curClipSfx = (entry._sfx && SFX_MAP[entry._sfx]) ? entry._sfx : null;
+  btnPlaySfx.style.display = curClipSfx ? "inline-block" : "none";
   frame = 0; curStorySpans = null; chainBar.style.display = "none";
   document.getElementById("title").textContent = (entry._title || entry.name) + " (" + entry.id + ")";
   renderList();
@@ -1156,6 +1655,7 @@ async function openSingleClip(entry, extraSummary, preferredBg) {{
 
 function openStory(st) {{
   showOnly(playerPanel);
+  curClipSfx = null; btnPlaySfx.style.display = "none";
   activeId = st.id; frame = 0; curOptImgs = null; curAbId = null;
   stageEl.classList.remove("dual"); cardOpt.style.display = "none";
   document.getElementById("badgeBase").textContent = "情节串联预览 (CHIK v3)";
@@ -1192,7 +1692,7 @@ function openDesignAsset(a) {{
   document.getElementById("scDim").textContent = a.origSize;
   document.getElementById("scAlpha").textContent = a.alpha ? "是（透明素材）" : "否（不透明）";
   document.getElementById("scPath").textContent = a.path;
-  const isScene = a.group === "scene";
+  const isScene = a.group === "scene" && !a.isSheet;
   document.getElementById("btnWatchMask").style.display = isScene ? "inline-block" : "none";
   document.getElementById("btnSafeGuide").style.display = isScene ? "inline-block" : "none";
   const wf = document.getElementById("watchFrame");
@@ -1212,12 +1712,32 @@ function openDoc(title, sub, src, htmlBody, id) {{
   renderList();
 }}
 
+function openSfxBoard(it) {{
+  showOnly(sfxPanel);
+  activeId = it.id;
+  const grid = document.getElementById("sfxGrid");
+  if (!grid.children.length) {{
+    SFX_LIST.forEach(s => {{
+      const card = document.createElement("div");
+      card.className = "sfx-card";
+      card.innerHTML = `<div class="sfx-head"><span class="sfx-name">${{s.name}}</span><span class="sfx-dur">${{s.durationMs}} ms</span></div>` +
+        `<div class="sfx-trig">触发：${{s.trigger}}</div>` +
+        `<div class="sfx-note">${{s.note}}</div>` +
+        `<div><button class="ctrl" style="width:100%">🔊 试听（${{s.key}}）</button></div>`;
+      card.querySelector("button").onclick = () => playSfx(s.key, card);
+      grid.appendChild(card);
+    }});
+  }}
+  renderList();
+}}
+
 function renderFilters() {{
   const map = {{
     design:   [["all","全部"], ["char","角色设定"], ["scene","场景原画"], ["prop","道具/图层"]],
     anim:     [["all","全部"], ["ab","有 A/B 对照"], ["auto_base","基础动作"], ["auto_trans","衔接件"], ["story","情节组合"], ["scene_anim","场景天气"]],
-    interact: [["all","全部"], ["gesture","手势反馈"], ["minigame","互动微游戏"]],
+    interact: [["all","全部"], ["gesture","手势反馈"], ["minigame","互动微游戏"], ["sfx","互动拟声"]],
     skills:   [],
+    wardrobe: [],
   }};
   filtersEl.innerHTML = "";
   (map[mode] || []).forEach(([k, label]) => {{
@@ -1268,16 +1788,23 @@ function renderList() {{
     INTERACTIONS.forEach(it => {{
       if (curFilter !== "all" && it.kind !== curFilter) return;
       const c = CLIP_MAP[it.clip];
-      const pill = it.studio ? "可玩演播" : (it.kind === "minigame" ? "微游戏" : "手势");
+      const pill = it.studio === "sfx_board" ? `${{SFX_LIST.length}} 音效` : (it.studio ? "可玩演播" : (it.kind === "minigame" ? "微游戏" : (it.sfx ? "手势·有声" : "手势")));
       const cls = it.studio ? "ab" : (it.kind === "minigame" ? "mg" : "fr");
       addRow(it.id, it.name, it.trigger, pill, cls, () => {{
-        if (it.studio) openInteractStudio(it);
-        else openSingleClip({{ ...c, _itemId: it.id, _title: it.name, _sub: it.trigger }}, it.desc, it.bg);
+        if (it.studio === "sfx_board") openSfxBoard(it);
+        else if (it.studio) openInteractStudio(it);
+        else openSingleClip({{ ...c, _itemId: it.id, _title: it.name, _sub: it.trigger, _sfx: it.sfx }}, it.desc, it.bg);
       }});
     }});
   }} else if (mode === "skills") {{
     SKILL_DOCS.forEach(d => addRow(d.id, d.name, d.badge, "真源同步", "ab",
       () => openDoc(d.name, "构建时自动同步自本地 Skill 磁盘文件（零双写漂移）", d.sourcePath, d.html, d.id)));
+  }} else if (mode === "wardrobe") {{
+    addRow("wd_studio", "实时换装试衣间（8 套 + 自由混搭）", "CHIK v3 真机动画 + 调色板 + 锚点挂件", "可交互", "ab", () => openWardrobeStudio());
+    const a4 = ASSETS.find(a => a.id === "wd_outfits_4sets");
+    if (a4) addRow("wd_art_4sets", "高清概念图 · 4 套日常换装上身对比", "夏日田园 / 樱花甜心 / 酷盖探险 / 冬日暖绒", "概念图", "sc", () => {{ activeId = "wd_art_4sets"; openDesignAsset(a4); renderList(); }}, a4.src);
+    const aui = ASSETS.find(a => a.id === "wd_ui_mockup");
+    if (aui) addRow("wd_art_ui", "高清概念图 · 手表端极简衣橱 UI", "410×502 圆角安全区 · 点数/分类/实时预览", "UI 稿", "sc", () => {{ activeId = "wd_art_ui"; openDesignAsset(aui); renderList(); }}, aui.src);
   }}
 }}
 
@@ -1298,6 +1825,8 @@ function setMode(m) {{
   }} else if (m === "skills" && SKILL_DOCS.length) {{
     const d = SKILL_DOCS[0];
     openDoc(d.name, "构建时自动同步自本地 Skill 磁盘文件（零双写漂移）", d.sourcePath, d.html, d.id);
+  }} else if (m === "wardrobe") {{
+    openWardrobeStudio();
   }}
 }}
 
@@ -1330,7 +1859,7 @@ document.getElementById("btnSafeGuide").onclick = e => {{
 // --- Live 410x502 Scene & Weather Studio (1:1 port of chick_sky.h + chick_weather.h) ---
 const cvSky = document.getElementById("cvSky"), ctxSky = cvSky.getContext("2d");
 const skyState = {{
-  active: false, minute: 420, weather: "clear", autoTime: false, splash: false,
+  active: false, minute: 420, weather: "clear", season: "meadow", autoTime: false, splash: false,
   cloud: 0, shower: 0, wet: 0, phase: 0, showClock: true, mask: true, showChick: true,
   clipId: "idle_life", chickFrame: 0, lastPhaseTs: 0, lastChickTs: 0
 }};
@@ -1340,6 +1869,9 @@ function loadSkyImg(key, src) {{
   const im = new Image(); im.src = src; skyImgs[key] = im;
 }}
 loadSkyImg("meadow", (ASSETS.find(a => a.id === "src_meadow_v2") || {{}}).src);
+loadSkyImg("spring", (ASSETS.find(a => a.id === "src_spring_sakura") || {{}}).src);
+loadSkyImg("autumn", (ASSETS.find(a => a.id === "src_autumn_maple") || {{}}).src);
+loadSkyImg("winter", (ASSETS.find(a => a.id === "src_winter_snow") || {{}}).src);
 loadSkyImg("coop",   (ASSETS.find(a => a.id === "src_coop_night") || {{}}).src);
 loadSkyImg("coop_day", (ASSETS.find(a => a.id === "src_coop_day_clock") || ASSETS.find(a => a.id === "src_coop_day") || {{}}).src);
 Object.keys(WEATHER_ART).forEach(k => loadSkyImg(k, WEATHER_ART[k].src));
@@ -1416,7 +1948,7 @@ function drawSkyFrame() {{
   s.wet = toward(s.wet, targetWet);
 
   ctxSky.clearRect(0, 0, 410, 502);
-  const bg = night ? skyImgs.coop : skyImgs.meadow;
+  const bg = night ? skyImgs.coop : (skyImgs[s.season] || skyImgs.meadow);
   if (bg && bg.complete) ctxSky.drawImage(bg, 0, 0, 410, 502);
 
   if (!night) {{
@@ -1603,6 +2135,7 @@ document.getElementById("skyTimeRange").oninput = e => {{
   skyState.minute = parseInt(e.target.value, 10);
   drawSkyFrame();
 }};
+document.getElementById("skySeason").onchange = e => {{ skyState.season = e.target.value; drawSkyFrame(); }};
 document.getElementById("btnSkyClock").onclick = e => {{ skyState.showClock = !skyState.showClock; e.target.classList.toggle("active", skyState.showClock); }};
 document.getElementById("btnSkyMask").onclick = e => {{
   skyState.mask = !skyState.mask; e.target.classList.toggle("active", skyState.mask);
@@ -1613,7 +2146,7 @@ document.getElementById("btnSkyChick").onclick = e => {{ skyState.showChick = !s
 // --- Live 410x502 Interactive Studios (Day Coop Feed + Catch Butterfly/Firefly) ---
 const cvInt = document.getElementById("cvInteract"), ctxInt = cvInt.getContext("2d");
 const intState = {{
-  studio: null, showClock: true, mask: true, showGuide: true,
+  studio: null, showClock: true, mask: true, showGuide: true, sfxOn: true,
   feed: {{
     scene: "coop_day", phase: "idle", food: 0, hungry: false,
     petX: 165, petY: 418, clip: "idle_life", frame: 0, mirror: false,
@@ -1658,6 +2191,7 @@ function feedTapBowl() {{
   if (fd.scene !== "coop_day" || fd.veilDir !== 0) return;
   if (fd.food < 3) {{
     fd.food++;
+    if (intState.sfxOn) playSfx("call");
     feedSpawnGrains();
     if (fd.hungry && (fd.phase === "idle" || fd.phase === "check_empty")) {{
       fd.phase = "walk_bowl"; fd.clip = "walk_right"; fd.frame = 0; fd.phaseMs = 0;
@@ -1665,6 +2199,7 @@ function feedTapBowl() {{
       fd.phase = "happy"; fd.clip = "happy"; fd.frame = 0; fd.phaseMs = 0;
     }}
   }} else if (fd.phase === "idle") {{
+    if (intState.sfxOn) playSfx("chirp");
     if (fd.hungry) {{ fd.phase = "walk_bowl"; fd.clip = "walk_right"; fd.frame = 0; fd.phaseMs = 0; }}
     else {{ fd.phase = "happy"; fd.clip = "happy"; fd.frame = 0; fd.phaseMs = 0; }}
   }}
@@ -1719,6 +2254,7 @@ function catchTap(x, y) {{
   g.facingLeft = g.bugX < g.petX;
   g.phase = "pounce"; g.phaseMs = 0;
   g.clip = "flutter"; g.frame = 0;
+  if (intState.sfxOn) playSfx("pounce");
 }}
 
 function openInteractStudio(it) {{
@@ -1786,6 +2322,7 @@ function drawInteractFrame(dtMs) {{
       }} else if (fd.phase === "eating" && fd.phaseMs >= 1650) {{
         if (fd.food > 0) fd.food--;
         fd.hungry = false;
+        if (intState.sfxOn) playSfx("chirp");
         fd.phase = "happy"; fd.clip = "happy"; fd.frame = 0; fd.phaseMs = 0;
       }} else if (fd.phase === "happy" && fd.phaseMs >= 1200) {{
         fd.phase = "idle"; fd.clip = "idle_life"; fd.frame = 0; fd.phaseMs = 0;
@@ -1910,12 +2447,14 @@ function drawInteractFrame(dtMs) {{
           g.combo = Math.min(5, g.combo + 1);
           g.badgeMs = 2600;
           const celeb = g.combo >= 5;
+          if (intState.sfxOn) playSfx(celeb ? "catch_celebrate" : ("catch_hit_" + g.combo));
           catchBurst(g, g.bugX, g.bugY, celeb);
           g.phase = celeb ? "celebrate" : "hit";
           g.clip = g.firefly ? "proud" : "happy";
           g.frame = 0; g.phaseMs = 0;
         }} else {{
           g.misses++;
+          if (intState.sfxOn) playSfx("catch_miss");
           g.bugVx = (g.bugX < g.petX ? -1 : 1) * 140; g.bugVy = -110;
           g.phase = "miss"; g.clip = "look"; g.frame = 0; g.phaseMs = 0;
         }}
@@ -2020,6 +2559,7 @@ cvInt.onclick = e => {{
     catchTap(x, y);
   }}
 }};
+document.getElementById("btnIntSfx").onclick = e => {{ intState.sfxOn = !intState.sfxOn; e.target.classList.toggle("active", intState.sfxOn); }};
 document.getElementById("btnIntClock").onclick = e => {{ intState.showClock = !intState.showClock; e.target.classList.toggle("active", intState.showClock); }};
 document.getElementById("btnIntMask").onclick = e => {{
   intState.mask = !intState.mask; e.target.classList.toggle("active", intState.mask);
@@ -2056,7 +2596,552 @@ function loop(ts) {{
     }}
     drawInteractFrame(dt);
   }}
+  if (wardrobePanel.style.display !== "none") {{
+    if (ts - wdState.lastTs >= 42) {{
+      wdState.lastTs = ts;
+      wdState.frame++;
+    }}
+    drawWardrobeFrame(ts);
+  }}
   requestAnimationFrame(loop);
+}}
+
+// --- Wardrobe & Collab Live Studio (5. 换装·联动) ---
+const cvWd = document.getElementById("cvWardrobe"), ctxWd = cvWd.getContext("2d");
+const WD_SPRITE_DATA = {json.dumps(wardrobe_sprites, ensure_ascii=False)};
+const WD_SIDE_SPRITE_DATA = {json.dumps(wardrobe_side_sprites, ensure_ascii=False)};
+const WD_ANCHORS = {json.dumps(wardrobe_anchors, separators=(",", ":"))};
+const WD_FG_WINGS = {json.dumps(wardrobe_fg_wings, separators=(",", ":"))};
+const WD_SPRITE_IMGS = {{}};
+const WD_SIDE_SPRITE_IMGS = {{}};
+Object.entries(WD_SPRITE_DATA).forEach(([k, src]) => {{
+  const im = new Image(); im.src = src; WD_SPRITE_IMGS[k] = im;
+}});
+Object.entries(WD_SIDE_SPRITE_DATA).forEach(([k, src]) => {{
+  const im = new Image(); im.src = src; WD_SIDE_SPRITE_IMGS[k] = im;
+}});
+const WD_SIDE_ANCHORS = {{
+  straw:       {{ slot: "head", dx: -47.5, dy: -41.5, rotMul: 1.00, lag: 0.7, sdy: 2.0, sa: 0.14 }},
+  bow_clip:    {{ slot: "head", dx: -44.5, dy: -39.5, rotMul: 1.00, lag: 0.5, sdy: 2.0, sa: 0.12 }},
+  sunglasses:  {{ slot: "head", dx: -17.5, dy: -17.5, rotMul: 1.00, lag: 0.0, sdy: 2.0, sa: 0.14 }},
+  beanie:      {{ slot: "head", dx: -46.0, dy: -57.0, rotMul: 1.00, lag: 0.6, sdy: 2.0, sa: 0.14 }},
+  mint_bow:    {{ slot: "neck", dx: -14.0, dy:  46.0, rotMul: 0.45, lag: 0.2, sdy: 2.0, sa: 0.12 }},
+  pink_collar: {{ slot: "neck", dx: -64.0, dy:  35.5, rotMul: 0.45, lag: 0.2, sdy: 2.0, sa: 0.12 }},
+  red_bandana: {{ slot: "neck", dx: -63.0, dy:  23.5, rotMul: 0.45, lag: 0.2, sdy: 2.0, sa: 0.14 }},
+  plaid_scarf: {{ slot: "neck", dx: -63.5, dy:  37.0, rotMul: 0.45, lag: 0.2, sdy: 2.0, sa: 0.14 }},
+}};
+// Offsets are strictly relative to optical-mocap landmarks:
+// slot "head" -> relative to eye-pair center (ex, ey) + headRot (+ subtle spring lag for hats)
+// slot "neck" -> relative to beak center (bx, by) + headRot * 0.40
+const WD_SPRITE_ANCHORS = {{
+  straw:       {{ slot: "head", dx: 4.0, dy: -39.5, sx: 1.00, sy: 1.00, rotMul: 1.00, lag: 1.0, sdy: 2.5, sa: 0.16 }},
+  bow_clip:    {{ slot: "head", dx: 33, dy: -44, sx: 1.00, sy: 1.00, rotMul: 1.00, lag: 0.6, sdy: 2.5, sa: 0.15 }},
+  sunglasses:  {{ slot: "head", dx: 0,  dy: -2,  sx: 1.00, sy: 1.00, rotMul: 1.00, lag: 0.0, sdy: 2.5, sa: 0.18 }},
+  beanie:      {{ slot: "head", dx: 0.5, dy: -64.5, sx: 1.00, sy: 1.00, rotMul: 1.00, lag: 0.7, sdy: 2.5, sa: 0.16 }},
+  mint_bow:    {{ slot: "neck", dx: 0,  dy: 24,   sx: 0.96, sy: 0.96, rotMul: 0.40, lag: 0.2, sdy: 2.5, sa: 0.16 }},
+  pink_collar: {{ slot: "neck", dx: 0,  dy: 31.0, sx: 1.00, sy: 1.00, rotMul: 0.35, lag: 0.2, sdy: 2.5, sa: 0.14 }},
+  red_bandana: {{ slot: "neck", dx: 0,  dy: 41.5, sx: 1.00, sy: 1.00, rotMul: 0.35, lag: 0.2, sdy: 2.0, sa: 0.14 }},
+  plaid_scarf: {{ slot: "neck", dx: 0.5, dy: 44.0, sx: 1.00, sy: 1.00, rotMul: 0.35, lag: 0.3, sdy: 2.5, sa: 0.16 }},
+}};
+const WD_FURS = [
+  {{ id: "yellow",  name: "原色鹅黄", pts: 0,   map: null }},
+  {{ id: "sakura",  name: "樱花粉",   pts: 80,  map: [255, 198, 214], shade: [228, 152, 174] }},
+  {{ id: "cream",   name: "奶白棉花", pts: 100, map: [253, 248, 236], shade: [222, 206, 184] }},
+  {{ id: "lemon",   name: "闪电柠檬", pts: 120, map: [255, 238, 76],  shade: [228, 194, 34]  }},
+  {{ id: "matcha",  name: "抹茶青团", pts: 120, map: [194, 236, 168], shade: [148, 196, 124] }},
+  {{ id: "vanilla", name: "奶油香草", pts: 90,  map: [255, 242, 196], shade: [226, 200, 146] }},
+];
+const WD_HATS = [
+  {{ id: "none",       name: "无",         pts: 0,   kb: 0 }},
+  {{ id: "straw",      name: "田园草帽",   pts: 100, kb: 3 }},
+  {{ id: "bow_clip",   name: "白蝴蝶结",   pts: 90,  kb: 2 }},
+  {{ id: "sunglasses", name: "酷盖墨镜",   pts: 150, kb: 2 }},
+  {{ id: "beanie",     name: "冬日针织帽", pts: 120, kb: 3 }},
+  {{ id: "pirate_hat", name: "航海草帽",   pts: 180, kb: 3 }},
+  {{ id: "bolt_ears",  name: "闪电尖耳套", pts: 220, kb: 3 }},
+  {{ id: "hero_cap",   name: "勇者红帽",   pts: 200, kb: 3 }},
+  {{ id: "wizard_hat", name: "星空巫师帽", pts: 240, kb: 4 }},
+];
+const WD_NECKS = [
+  {{ id: "none",        name: "无",         pts: 0,   kb: 0 }},
+  {{ id: "mint_bow",    name: "浅绿领结",   pts: 60,  kb: 2 }},
+  {{ id: "pink_collar", name: "粉花边领",   pts: 80,  kb: 2 }},
+  {{ id: "red_bandana", name: "红探险巾",   pts: 90,  kb: 2 }},
+  {{ id: "plaid_scarf", name: "红格围巾",   pts: 120, kb: 3 }},
+  {{ id: "red_cape",    name: "航海红披风", pts: 180, kb: 3 }},
+  {{ id: "bolt_bow",    name: "闪电领结",   pts: 150, kb: 2 }},
+  {{ id: "blue_kerch",  name: "勇者蓝领巾", pts: 160, kb: 2 }},
+  {{ id: "acad_scarf",  name: "学院条纹巾", pts: 180, kb: 3 }},
+];
+const WD_DAILY_PRESETS = [
+  {{ id: "summer", name: "夏日田园", sub: "草帽 + 浅绿领结",      fur: "yellow", hat: "straw",      neck: "mint_bow",    bg: "meadow" }},
+  {{ id: "sakura", name: "樱花甜心", sub: "樱花粉 + 发夹 + 花边", fur: "sakura", hat: "bow_clip",   neck: "pink_collar", bg: "spring" }},
+  {{ id: "cool",   name: "酷盖探险", sub: "奶白 + 墨镜 + 红领巾", fur: "cream",  hat: "sunglasses", neck: "red_bandana", bg: "meadow" }},
+  {{ id: "winter", name: "冬日暖绒", sub: "针织帽 + 红格围巾",    fur: "yellow", hat: "beanie",     neck: "plaid_scarf", bg: "winter" }},
+];
+const WD_COLLAB_PRESETS = [
+  {{ id: "voyage", name: "航海冒险", sub: "红带草帽 + 红短披风",  fur: "yellow",  hat: "pirate_hat", neck: "red_cape",   bg: "meadow" }},
+  {{ id: "bolt",   name: "闪电萌宠", sub: "柠檬黄 + 尖耳 + 闪电", fur: "lemon",   hat: "bolt_ears",  neck: "bolt_bow",   bg: "meadow" }},
+  {{ id: "hero",   name: "像素勇者", sub: "星徽红帽 + 宝蓝领巾",  fur: "yellow",  hat: "hero_cap",   neck: "blue_kerch", bg: "meadow" }},
+  {{ id: "magic",  name: "魔法学院", sub: "星空巫师帽 + 条纹巾",  fur: "vanilla", hat: "wizard_hat", neck: "acad_scarf", bg: "autumn" }},
+];
+const wdState = {{
+  preset: "summer", fur: "yellow", hat: "straw", neck: "mint_bow",
+  bg: "meadow", clipId: "idle_life", depth: "near", mask: true, showClock: true, frame: 0, lastTs: 0,
+  lagY: 0, lagRot: 0, prevEy: 136.0, prevRot: 0,
+}};
+const wdRecolorCanvas = document.createElement("canvas");
+wdRecolorCanvas.width = 248; wdRecolorCanvas.height = 279;
+const wdRecolorCtx = wdRecolorCanvas.getContext("2d", {{ willReadFrequently: true }});
+// Padded chick-local compositor (320x340, chick placed at PAD_X=36, PAD_Y=40)
+// so wide/tall hats never clip during happy jumps or head tilts, AND the entire
+// dressed chick scales as one locked unit under meadow depth perspective!
+const WD_PAD_X = 36, WD_PAD_Y = 40, WD_COMP_W = 320, WD_COMP_H = 340;
+const wdCompCanvas = document.createElement("canvas");
+wdCompCanvas.width = WD_COMP_W; wdCompCanvas.height = WD_COMP_H;
+const wdCompCtx = wdCompCanvas.getContext("2d");
+const wdShadCanvas = document.createElement("canvas");
+wdShadCanvas.width = WD_COMP_W; wdShadCanvas.height = WD_COMP_H;
+const wdShadCtx = wdShadCanvas.getContext("2d");
+
+function getFrameAnchor(clipId, fIdx) {{
+  const arr = WD_ANCHORS[clipId];
+  if (!arr || !arr.length) return [123.5, 136.0, 0, 1.0, 123.5, 144.5];
+  return arr[fIdx % arr.length];
+}}
+
+function recolorChickBitmap(srcCanvas, furObj) {{
+  if (!furObj || !furObj.map) return srcCanvas;
+  wdRecolorCtx.clearRect(0, 0, 248, 279);
+  wdRecolorCtx.drawImage(srcCanvas, 0, 0);
+  const img = wdRecolorCtx.getImageData(0, 0, 248, 279);
+  const d = img.data;
+  const [tr, tg, tb] = furObj.map;
+  const [sr, sg, sb] = furObj.shade || [tr * 0.86, tg * 0.82, tb * 0.82];
+  for (let i = 0; i < d.length; i += 4) {{
+    const a = d[i+3];
+    if (a < 8) continue;
+    const r = d[i], g = d[i+1], b = d[i+2];
+    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    const diff = mx - mn;
+    const sat = mx > 1 ? diff / mx : 0;
+    let h = 0;
+    if (diff > 0.5) {{
+      if (mx === r) h = 60 * (((g - b) / diff + 6) % 6);
+      else if (mx === g) h = 60 * ((b - r) / diff + 2);
+      else h = 60 * ((r - g) / diff + 4);
+    }}
+    let hw = 0;
+    if (h >= 34 && h <= 68) {{
+      const wLo = Math.min(1, Math.max(0, (h - 34) / 9));
+      const wHi = Math.min(1, Math.max(0, (68 - h) / 8));
+      hw = wLo * wHi;
+    }}
+    const vw = Math.min(1, Math.max(0, (mx - 110) / 50));
+    const sw = Math.min(1, Math.max(0, (sat - 0.20) / 0.22));
+    const w = hw * vw * sw;
+    if (w > 0.001) {{
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 212;
+      const shade = Math.max(0, Math.min(1, (lum - 0.72) / 0.30));
+      const gain = Math.min(1.08, lum / 0.96);
+      const nr = (sr * (1 - shade) + tr * shade) * gain;
+      const ng = (sg * (1 - shade) + tg * shade) * gain;
+      const nb = (sb * (1 - shade) + tb * shade) * gain;
+      d[i]   = Math.min(255, Math.round(r * (1 - w) + nr * w));
+      d[i+1] = Math.min(255, Math.round(g * (1 - w) + ng * w));
+      d[i+2] = Math.min(255, Math.round(b * (1 - w) + nb * w));
+    }}
+  }}
+  wdRecolorCtx.putImageData(img, 0, 0);
+  return wdRecolorCanvas;
+}}
+
+function drawWdSpriteOnChick(id, anc, lagY, lagRot, sideMode) {{
+  const isSide = sideMode !== 0;
+  const im = isSide ? WD_SIDE_SPRITE_IMGS[id] : WD_SPRITE_IMGS[id];
+  const meta = isSide ? WD_SIDE_ANCHORS[id] : WD_SPRITE_ANCHORS[id];
+  if (!im || !im.complete || !im.naturalWidth || !meta) return false;
+  const [ex, ey, rotDeg, sx, bx, by] = anc;
+  const ax = (meta.slot === "head" ? ex : bx) + WD_PAD_X;
+  const ay = (meta.slot === "head" ? ey : by) + WD_PAD_Y;
+  const rad = (rotDeg * Math.PI / 180) * meta.rotMul + lagRot * meta.lag;
+  const ly = lagY * meta.lag;
+  const scX = (meta.sx || 1.0) * sx * (sideMode < 0 ? -1 : 1);
+  const scY = (meta.sy || 1.0) * sx;
+  const iw = im.naturalWidth, ih = im.naturalHeight;
+
+  // Warm contact shadow clipped strictly to chick silhouette (source-atop)
+  if (meta.sa > 0) {{
+    wdShadCtx.clearRect(0, 0, WD_COMP_W, WD_COMP_H);
+    wdShadCtx.save();
+    wdShadCtx.globalCompositeOperation = "source-over";
+    wdShadCtx.translate(ax, ay + ly + meta.sdy);
+    wdShadCtx.rotate(rad);
+    wdShadCtx.scale(scX, scY);
+    wdShadCtx.drawImage(im, meta.dx - iw / 2, meta.dy - ih / 2);
+    wdShadCtx.restore();
+    wdShadCtx.save();
+    wdShadCtx.globalCompositeOperation = "source-in";
+    wdShadCtx.fillStyle = "rgba(125, 72, 48, 1)";
+    wdShadCtx.fillRect(0, 0, WD_COMP_W, WD_COMP_H);
+    wdShadCtx.restore();
+
+    wdCompCtx.save();
+    wdCompCtx.globalCompositeOperation = "source-atop";
+    wdCompCtx.globalAlpha = meta.sa;
+    wdCompCtx.drawImage(wdShadCanvas, 0, 0);
+    wdCompCtx.restore();
+  }}
+
+  wdCompCtx.save();
+  wdCompCtx.globalCompositeOperation = "source-over";
+  wdCompCtx.translate(ax, ay + ly);
+  wdCompCtx.rotate(rad);
+  wdCompCtx.scale(scX, scY);
+  wdCompCtx.drawImage(im, meta.dx - iw / 2, meta.dy - ih / 2);
+  wdCompCtx.restore();
+  return true;
+}}
+
+// Layer 3 (Route 1 foreground wing occlusion): re-composite the raised wing from
+// the already-recolored chick frame OVER neckwear so shy/wave animations never clip!
+function restoreFgWingOverNeck(chickBmp, clipId, fIdx) {{
+  const arr = WD_FG_WINGS[clipId];
+  if (!arr || !arr.length) return;
+  const w = arr[fIdx % arr.length];
+  if (!w) return;
+  const [wx, wy, rx, ry, angDeg] = w;
+  wdShadCtx.clearRect(0, 0, WD_COMP_W, WD_COMP_H);
+  wdShadCtx.save();
+  wdShadCtx.globalCompositeOperation = "source-over";
+  wdShadCtx.drawImage(chickBmp, WD_PAD_X, WD_PAD_Y);
+  wdShadCtx.globalCompositeOperation = "destination-in";
+  wdShadCtx.translate(wx + WD_PAD_X, wy + WD_PAD_Y);
+  wdShadCtx.rotate(angDeg * Math.PI / 180);
+  wdShadCtx.scale(rx, ry);
+  const g = wdShadCtx.createRadialGradient(0, 0, 0.90, 0, 0, 1.04);
+  g.addColorStop(0, "rgba(0,0,0,1)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  wdShadCtx.fillStyle = g;
+  wdShadCtx.beginPath();
+  wdShadCtx.arc(0, 0, 1.06, 0, Math.PI * 2);
+  wdShadCtx.fill();
+  wdShadCtx.restore();
+
+  wdCompCtx.save();
+  wdCompCtx.globalCompositeOperation = "source-over";
+  wdCompCtx.drawImage(wdShadCanvas, 0, 0);
+  wdCompCtx.restore();
+}}
+
+function drawWdNeck(ctx, id, cx, cy, bob) {{
+  ctx.save();
+  ctx.translate(cx, cy + bob);
+  if (id === "mint_bow") {{
+    ctx.fillStyle = "#5ed2a8"; ctx.strokeStyle = "#2b8a6b"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-22, -11); ctx.lineTo(-20, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(22, -11); ctx.lineTo(20, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#8bf0ca"; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }} else if (id === "pink_collar") {{
+    ctx.fillStyle = "#fff5f8"; ctx.strokeStyle = "#f29ab4"; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-42, -10);
+    ctx.quadraticCurveTo(-24, 16, 0, 12);
+    ctx.quadraticCurveTo(24, 16, 42, -10);
+    ctx.quadraticCurveTo(18, 2, 0, 0);
+    ctx.quadraticCurveTo(-18, 2, -42, -10);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ff85aa"; ctx.beginPath(); ctx.arc(0, 6, 4.5, 0, Math.PI * 2); ctx.fill();
+  }} else if (id === "red_bandana" || id === "blue_kerch") {{
+    const isBlue = id === "blue_kerch";
+    ctx.fillStyle = isBlue ? "#2d6cdf" : "#e64a45";
+    ctx.strokeStyle = isBlue ? "#1b4494" : "#9c2824"; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-40, -10); ctx.quadraticCurveTo(0, 4, 40, -10);
+    ctx.lineTo(0, 26); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (isBlue) {{
+      ctx.fillStyle = "#ffd54f"; ctx.strokeStyle = "#b88200"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 4, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }} else {{
+      ctx.fillStyle = "#ff8a80"; ctx.beginPath(); ctx.arc(0, 2, 4.5, 0, Math.PI * 2); ctx.fill();
+    }}
+  }} else if (id === "plaid_scarf" || id === "acad_scarf") {{
+    const isAcad = id === "acad_scarf";
+    ctx.fillStyle = isAcad ? "#8e1b2d" : "#d93b3b";
+    ctx.strokeStyle = isAcad ? "#570d18" : "#8c1d1d"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.roundRect(-48, -10, 96, 22, 10); ctx.fill(); ctx.stroke();
+    // Hanging tail
+    ctx.beginPath(); ctx.roundRect(14, 6, 22, 34, 6); ctx.fill(); ctx.stroke();
+    // Stripes
+    ctx.fillStyle = isAcad ? "#f6c945" : "#ffd166";
+    ctx.fillRect(-30, -8, 8, 18); ctx.fillRect(2, -8, 8, 18); ctx.fillRect(16, 18, 18, 6); ctx.fillRect(16, 29, 18, 5);
+  }} else if (id === "red_cape") {{
+    ctx.fillStyle = "#dc3535"; ctx.strokeStyle = "#8a1919"; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-46, -8); ctx.quadraticCurveTo(-68, 22, -52, 42);
+    ctx.quadraticCurveTo(-22, 26, -34, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(46, -8); ctx.quadraticCurveTo(68, 22, 52, 42);
+    ctx.quadraticCurveTo(22, 26, 34, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-44, -10, 88, 16, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffd54f"; ctx.beginPath(); ctx.arc(0, -2, 6, 0, Math.PI * 2); ctx.fill();
+  }} else if (id === "bolt_bow") {{
+    ctx.fillStyle = "#ffe033"; ctx.strokeStyle = "#b87400"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-4, -12); ctx.lineTo(10, -12); ctx.lineTo(2, -1); ctx.lineTo(12, -1);
+    ctx.lineTo(-6, 18); ctx.lineTo(-1, 3); ctx.lineTo(-11, 3); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }}
+  ctx.restore();
+}}
+
+function drawWdHat(ctx, id, cx, cy, bob) {{
+  ctx.save();
+  ctx.translate(cx, cy + bob);
+  if (id === "straw" || id === "pirate_hat") {{
+    const isPirate = id === "pirate_hat";
+    const brimW = isPirate ? 78 : 66;
+    ctx.rotate(isPirate ? -0.05 : -0.08);
+    // Brim
+    ctx.fillStyle = isPirate ? "#f7cb52" : "#f2c97d";
+    ctx.strokeStyle = "#a8732a"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(0, 6, brimW, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Crown
+    ctx.beginPath(); ctx.ellipse(0, -10, 42, 26, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Red ribbon
+    ctx.fillStyle = isPirate ? "#e03131" : "#e85d56";
+    ctx.fillRect(-41, -12, 82, 11);
+    if (!isPirate) {{
+      ctx.beginPath(); ctx.moveTo(32, -6); ctx.lineTo(48, -14); ctx.lineTo(46, 2); ctx.closePath(); ctx.fill();
+    }}
+  }} else if (id === "bow_clip") {{
+    ctx.translate(30, 4); ctx.rotate(0.28);
+    ctx.fillStyle = "#fff9fb"; ctx.strokeStyle = "#e892ae"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(-15, 0, 15, 10, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(15, 0, 15, 10, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffacc7"; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }} else if (id === "sunglasses") {{
+    ctx.translate(0, 48);
+    ctx.strokeStyle = "#2b2b33"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(-46, -2); ctx.lineTo(46, -2); ctx.stroke();
+    [-25, 25].forEach(ox => {{
+      ctx.fillStyle = "#262833"; ctx.strokeStyle = "#16171f"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(ox, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(ox - 5, -5, 7, Math.PI * 1.05, Math.PI * 1.45); ctx.stroke();
+    }});
+  }} else if (id === "beanie") {{
+    // Pom-pom
+    ctx.fillStyle = "#fff8ee"; ctx.strokeStyle = "#d9c2a6"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, -44, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Knit dome
+    ctx.fillStyle = "#d94343"; ctx.strokeStyle = "#8a1e1e"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(0, 2, 48, 40, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Nordic white band
+    ctx.fillStyle = "#fff5e6"; ctx.fillRect(-45, -16, 90, 9);
+    // Cuff
+    ctx.fillStyle = "#c93434"; ctx.beginPath(); ctx.roundRect(-52, -4, 104, 17, 8); ctx.fill(); ctx.stroke();
+  }} else if (id === "bolt_ears") {{
+    // Left & right pointed black-tipped ears
+    [[-34, -0.42], [34, 0.42]].forEach(([ex, rot]) => {{
+      ctx.save(); ctx.translate(ex, 0); ctx.rotate(rot);
+      ctx.fillStyle = "#ffe838"; ctx.strokeStyle = "#b87a00"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(0, -34, 13, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.ellipse(0, -34, 12.5, 39, 0, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = "#2b2520"; ctx.fillRect(-16, -78, 32, 24);
+      ctx.restore();
+      ctx.restore();
+    }});
+    // Extra rosy round cheeks for lightning vibe
+    ctx.fillStyle = "rgba(255, 72, 72, 0.72)";
+    ctx.beginPath(); ctx.arc(-43, 66, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(43, 66, 11, 0, Math.PI * 2); ctx.fill();
+  }} else if (id === "hero_cap") {{
+    ctx.fillStyle = "#e03131"; ctx.strokeStyle = "#8c1717"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(0, 4, 48, 34, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Visor
+    ctx.fillStyle = "#c92a2a";
+    ctx.beginPath(); ctx.ellipse(8, 6, 52, 12, 0.04, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // White badge + golden star
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, -12, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffb703"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center"; ctx.fillText("★", 0, -6);
+  }} else if (id === "wizard_hat") {{
+    ctx.rotate(-0.08);
+    // Wide brim
+    ctx.fillStyle = "#243463"; ctx.strokeStyle = "#131c38"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(0, 8, 72, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Tall pointed cone
+    ctx.beginPath();
+    ctx.moveTo(-40, 4); ctx.quadraticCurveTo(-10, -56, 16, -76);
+    ctx.quadraticCurveTo(22, -34, 40, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Gold band & stars
+    ctx.fillStyle = "#f6c945"; ctx.fillRect(-38, -5, 76, 8);
+    ctx.font = "13px sans-serif"; ctx.fillText("✦", -12, -26); ctx.fillText("★", 8, -44);
+  }}
+  ctx.restore();
+}}
+
+function drawWardrobeFrame(ts) {{
+  ctxWd.clearRect(0, 0, 410, 502);
+  ctxWd.save();
+  if (wdState.mask) {{
+    ctxWd.beginPath(); ctxWd.roundRect(0, 0, 410, 502, 111); ctxWd.clip();
+  }}
+  const bgImg = skyImgs[wdState.bg] || skyImgs.meadow;
+  if (bgImg && bgImg.complete) ctxWd.drawImage(bgImg, 0, 0, 410, 502);
+  else {{ ctxWd.fillStyle = "#7cc6f5"; ctxWd.fillRect(0, 0, 410, 502); }}
+
+  // Subtle top vignette for crisp clock legibility
+  const topGrad = ctxWd.createLinearGradient(0, 0, 0, 195);
+  topGrad.addColorStop(0, "rgba(22, 42, 74, 0.28)");
+  topGrad.addColorStop(1, "rgba(22, 42, 74, 0)");
+  ctxWd.fillStyle = topGrad; ctxWd.fillRect(0, 0, 410, 195);
+
+  // Decode & render live CHIK v3 chick in local space (optical-mocap anchors + damped follow-through),
+  // then blit the unified dressed chick with exact meadow depth-perspective scaling!
+  const entry = CLIP_MAP[wdState.clipId] || CLIP_MAP["idle_life"];
+  const dec = decodeClip(entry);
+  const fIdx = wdState.frame % dec.bitmaps.length;
+  const srcBmp = dec.bitmaps[fIdx];
+  const anc = getFrameAnchor(wdState.clipId, fIdx);
+  const curEy = anc[1], curRot = anc[2] * Math.PI / 180;
+  // Subtle damped follow-through lag (capped so hats never detach from the head)
+  const velY = Math.max(-8, Math.min(8, curEy - wdState.prevEy));
+  const velR = Math.max(-0.08, Math.min(0.08, curRot - wdState.prevRot));
+  wdState.lagY   = wdState.lagY   * 0.55 - velY * 0.35;
+  wdState.lagRot = wdState.lagRot * 0.55 - velR * 0.35;
+  wdState.prevEy = curEy; wdState.prevRot = curRot;
+
+  const furObj = WD_FURS.find(f => f.id === wdState.fur) || WD_FURS[0];
+  const bmp = recolorChickBitmap(srcBmp, furObj);
+
+  wdCompCtx.clearRect(0, 0, WD_COMP_W, WD_COMP_H);
+  wdCompCtx.globalCompositeOperation = "source-over";
+  wdCompCtx.drawImage(bmp, WD_PAD_X, WD_PAD_Y);
+
+  const sideMode = (wdState.clipId === "walk_right" || wdState.clipId === "peck_right") ? 1
+                 : (wdState.clipId === "walk_left"  || wdState.clipId === "peck_left")  ? -1 : 0;
+  let neckFallback = false, hatFallback = false;
+  if (wdState.neck !== "none") {{
+    neckFallback = !drawWdSpriteOnChick(wdState.neck, anc, wdState.lagY, wdState.lagRot, sideMode);
+    if (!neckFallback) restoreFgWingOverNeck(bmp, wdState.clipId, fIdx);
+  }}
+  if (wdState.hat !== "none")  hatFallback  = !drawWdSpriteOnChick(wdState.hat, anc, wdState.lagY, wdState.lagRot, sideMode);
+
+  // Depth-perspective mapping matching chick_scene.c (ground_y <-> scale)
+  let depthScale = 1.0, groundY = wdState.bg === "coop_day" ? 430 : 446, cx = 205;
+  if (wdState.bg !== "coop_day") {{
+    if (wdState.depth === "mid")       {{ depthScale = 0.82; groundY = 392; }}
+    else if (wdState.depth === "far")  {{ depthScale = 0.65; groundY = 342; }}
+    else if (wdState.depth === "auto") {{
+      const t = 0.5 - 0.5 * Math.cos(ts * 0.0009);
+      depthScale = 1.00 - t * 0.35;
+      groundY = Math.round(446 - t * 104);
+      cx = Math.round(205 + Math.sin(ts * 0.0009) * 34);
+    }}
+  }}
+  // Ground foot pivot in local compositor is (WD_PAD_X + 124, WD_PAD_Y + 255)
+  const footX = WD_PAD_X + 124, footY = WD_PAD_Y + 255;
+  ctxWd.save();
+  ctxWd.translate(cx, groundY);
+  ctxWd.scale(depthScale, depthScale);
+  ctxWd.drawImage(wdCompCanvas, -footX, -footY);
+  // Procedural fallback only for collab preview items without PNG sprites yet
+  const headDy = curEy - 136.0;
+  if (neckFallback) drawWdNeck(ctxWd, wdState.neck, 0, -72, headDy);
+  if (hatFallback)  drawWdHat(ctxWd, wdState.hat, 0, -178, headDy);
+  ctxWd.restore();
+
+  // Simulated watch clock + satisfaction points pill
+  if (wdState.showClock) {{
+    ctxWd.save();
+    ctxWd.fillStyle = "rgba(255,255,255,0.95)";
+    ctxWd.shadowColor = "rgba(10,18,38,0.32)"; ctxWd.shadowBlur = 8;
+    ctxWd.textAlign = "center";
+    ctxWd.font = "700 64px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctxWd.fillText("09:30", 205, 126);
+    ctxWd.font = "600 17px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctxWd.fillStyle = "rgba(255,255,255,0.90)";
+    ctxWd.fillText("12月27日 周日  ·  8240 步", 205, 158);
+    // Points pill at safe top-center
+    ctxWd.shadowBlur = 0;
+    ctxWd.fillStyle = "rgba(255, 243, 212, 0.92)";
+    ctxWd.beginPath(); ctxWd.roundRect(156, 36, 98, 28, 14); ctxWd.fill();
+    ctxWd.fillStyle = "#b45309";
+    ctxWd.font = "700 15px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctxWd.fillText("★ 260 点", 205, 55);
+    ctxWd.restore();
+  }}
+  ctxWd.restore();
+}}
+
+function syncWardrobeUI() {{
+  const furObj  = WD_FURS.find(x => x.id === wdState.fur)  || WD_FURS[0];
+  const hatObj  = WD_HATS.find(x => x.id === wdState.hat)  || WD_HATS[0];
+  const neckObj = WD_NECKS.find(x => x.id === wdState.neck) || WD_NECKS[0];
+  document.getElementById("wdFurName").textContent  = `${{furObj.name}} (${{furObj.pts ? "★" + furObj.pts : "默认"}})`;
+  document.getElementById("wdHatName").textContent  = `${{hatObj.name}} (${{hatObj.pts ? "★" + hatObj.pts : "免费"}})`;
+  document.getElementById("wdNeckName").textContent = `${{neckObj.name}} (${{neckObj.pts ? "★" + neckObj.pts : "免费"}})`;
+  const totalPts = furObj.pts + hatObj.pts + neckObj.pts;
+  const totalKb  = hatObj.kb + neckObj.kb;
+  document.getElementById("wdCostMeta").innerHTML =
+    `<strong>当前搭配架构账单</strong>：调色板换毛色 <code>0 KB</code> + 头饰挂件 <code>${{hatObj.kb}} KB</code> + 颈饰挂件 <code>${{neckObj.kb}} KB</code> = <strong>约 ${{totalKb}} KB Flash</strong>（板载 32MB Flash 独立数据分区 + OTA 下发，零 TF 卡依赖）· 参考解锁点数 <strong>★ ${{totalPts}}</strong>。`;
+  document.getElementById("wdTag").textContent = `当前穿戴：${{furObj.name}} / ${{hatObj.name}} / ${{neckObj.name}}`;
+  document.querySelectorAll("#wdDailyPresets .wd-pbtn, #wdCollabPresets .wd-pbtn").forEach(b => b.classList.toggle("active", b.dataset.id === wdState.preset));
+  document.querySelectorAll("#wdFurChips .wd-chip").forEach(b => b.classList.toggle("active", b.dataset.id === wdState.fur));
+  document.querySelectorAll("#wdHatChips .wd-chip").forEach(b => b.classList.toggle("active", b.dataset.id === wdState.hat));
+  document.querySelectorAll("#wdNeckChips .wd-chip").forEach(b => b.classList.toggle("active", b.dataset.id === wdState.neck));
+  document.getElementById("wdBgSelect").value = wdState.bg;
+  document.getElementById("wdClipSelect").value = wdState.clipId;
+}}
+
+let wdInited = false;
+function initWardrobeControls() {{
+  if (wdInited) return;
+  wdInited = true;
+  const renderPresetList = (elId, list) => {{
+    const el = document.getElementById(elId);
+    list.forEach(p => {{
+      const b = document.createElement("button");
+      b.className = "wd-pbtn"; b.dataset.id = p.id;
+      b.innerHTML = `<span class="pt">${{p.name}}</span><span class="ps">${{p.sub}}</span>`;
+      b.onclick = () => {{
+        wdState.preset = p.id; wdState.fur = p.fur; wdState.hat = p.hat; wdState.neck = p.neck; wdState.bg = p.bg;
+        syncWardrobeUI();
+      }};
+      el.appendChild(b);
+    }});
+  }};
+  renderPresetList("wdDailyPresets", WD_DAILY_PRESETS);
+  renderPresetList("wdCollabPresets", WD_COLLAB_PRESETS);
+
+  const renderChips = (elId, list, key) => {{
+    const el = document.getElementById(elId);
+    list.forEach(it => {{
+      const b = document.createElement("button");
+      b.className = "wd-chip"; b.dataset.id = it.id; b.textContent = it.name;
+      b.onclick = () => {{ wdState.preset = ""; wdState[key] = it.id; syncWardrobeUI(); }};
+      el.appendChild(b);
+    }});
+  }};
+  renderChips("wdFurChips", WD_FURS, "fur");
+  renderChips("wdHatChips", WD_HATS, "hat");
+  renderChips("wdNeckChips", WD_NECKS, "neck");
+
+  document.getElementById("btnWdMask").onclick = e => {{ wdState.mask = !wdState.mask; e.target.classList.toggle("active", wdState.mask); }};
+  document.getElementById("btnWdClock").onclick = e => {{ wdState.showClock = !wdState.showClock; e.target.classList.toggle("active", wdState.showClock); }};
+  document.getElementById("wdBgSelect").onchange = e => {{ wdState.bg = e.target.value; }};
+  document.getElementById("wdClipSelect").onchange = e => {{ wdState.clipId = e.target.value; wdState.frame = 0; wdState.lagY = 0; wdState.lagRot = 0; }};
+  document.getElementById("wdDepthSelect").onchange = e => {{ wdState.depth = e.target.value; }};
+}}
+
+function openWardrobeStudio() {{
+  activeId = "wd_studio";
+  initWardrobeControls();
+  showOnly(wardrobePanel);
+  syncWardrobeUI();
+  renderList();
 }}
 
 // Boot
@@ -2081,13 +3166,18 @@ def main():
     skills = load_skills()
     weather_art = load_weather_art()
     health = compute_clip_health(pack_bytes, CLIPS)
+    sfx_list = load_sfx_catalog()
+    wardrobe_sprites = load_wardrobe_sprites()
+    wardrobe_side_sprites = load_wardrobe_side_sprites()
+    wardrobe_anchors = compute_wardrobe_anchors(pack_bytes)
+    wardrobe_fg_wings = compute_fg_wings(pack_bytes)
     bj = timezone(timedelta(hours=8))
     updated_at = datetime.now(bj).strftime("%Y-%m-%d %H:%M")
-    html = build_html(pack_bytes, ab_data, assets, skills, weather_art, health, updated_at)
+    html = build_html(pack_bytes, ab_data, assets, skills, weather_art, health, sfx_list, wardrobe_sprites, wardrobe_side_sprites, wardrobe_anchors, wardrobe_fg_wings, updated_at)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(html, encoding="utf-8")
     print(f"Exported Animation Handbook ({updated_at}): {len(assets)} assets, {len(CLIPS)} clips ({len(ab_data)} pending A/B), "
-          f"{len(STORIES)} stories, {len(SCENE_ANIMS)} live weather scenes -> {args.out} ({len(html)//1024} KB)")
+          f"{len(STORIES)} stories, {len(SCENE_ANIMS)} live weather scenes, {len(sfx_list)} SFX -> {args.out} ({len(html)//1024} KB)")
 
 
 if __name__ == "__main__":

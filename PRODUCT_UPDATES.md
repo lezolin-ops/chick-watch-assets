@@ -7,6 +7,82 @@
 ## 更新记录
 
 
+### PU-127 · 2026-12-27 · 功能 · 固件与模拟器接入设置页「小鸡衣橱」与 4 套日常装正面/侧身实时换装
+
+- **用户可见新能力**：
+  - **设置页新增「小鸡衣橱」（`watch_settings.c` + `watch_font_24.c`）**：在设置首页列表新增「小鸡衣橱」入口（独立 400 段动作码 `400/410–412/420–424/430`，避免与 Wi-Fi 扫描及天气搜索结果码冲突），点击进入暖米白（`#FFF8EC`）极简衣橱页（暂不含点数与解锁机制，即点即穿）：上部暖阳草地圆角预览卡、中部 `毛色 / 头饰 / 颈饰` 三枚胶囊 Tab、下方单行横向滑动圆角卡片（内置 64×64 手绘单品图标 + 橙色选中框与对勾）、底部「穿戴中」返回宠物页，全部控件严格落在 111px/103px 圆角安全区内；同步补齐 269 字中文设置字体子集。
+  - **4 套日常装正面/侧身实时换装、防穿帮动作约束与 NVS 持久化（`chick_wardrobe.h/.c` + `chick_pack.c` + `chick_fsm.h/.c` + `chick_store.h` + `chick_scene.c`）**：
+    - 新增 `firmware/tools/pack_wardrobe.py` 将 8 件正面 1:1 穿戴贴片、8 件侧身 1:1 穿戴贴片（朝左自动镜像）、8 张 64×64 展示图标以及 13 段动画全部 1,580 帧逐帧锚点打包为单个 `WDRB v2` 二进制资源 `firmware/assets_vec/chick_wardrobe.bin`（仅 **97.2 KiB Flash**，运行时按需解压至 PSRAM、**0 内部 SRAM 增量**）；其中 `PECK_RIGHT`/`PECK_LEFT`（含低头啄地、闭眼打盹、慢转身等 10 个子段）直接依据 `render_peck.c` 精确数学公式导出逐帧锚点与正/侧/镜像/隐藏标志位，消除闭眼或转头时的光学漂移；
+    - 毛色（原色鹅黄 / 樱花粉 / 奶白棉花）采用 `CHIK v3` 128 色调色板 O(128) 实时重映射（0 KB 额外 Flash）；
+    - **穿戴防穿帮约束（`chick_fsm.c` + `chick_scene_coop.c` + `chick_scene.c`）**：佩戴头饰或颈饰（`dressed_acc`）时，自动跳过易穿模的 45° 侧身/低头/扭身动作——**挠羽毛**（`CHICK_PREEN`）、**东张西望/空盆张望**（`CHICK_LOOK`）、**45° 侧停**（`CHICK_SEG_PROFILE_REST`）、**慢转身**（`CHICK_SEG_TURN`）、**打盹**（`CHICK_NOD` / `CHICK_STATE_DOZE`）与**草地刨地/啄地**（`CHICK_SCRATCH` / `CHICK_PECK` / `forage`），散步停下后回正面待机或做直立扑棱翅膀（`CHICK_FLUTTER`）；佩戴颈饰（`dressed_neck`）时，将易被抬翅遮挡穿帮的害羞动作（`CHICK_CLIP_SHY`）平滑替换为开心/得意；趴窝睡觉（`sit_sleep`）自动收起挂件；仅换毛色或不穿配件时保留全部原动作；退出设置页（`watch_settings_exit`）即时清理 `s_content` 控件树释放内部 SRAM；
+    - `chick_store_t` 向后兼容升级至 v2（自动迁移旧版 NVS 存档），换装结果即时持久化至 NVS；macOS 模拟器新增快捷键 `O` 一键循环试穿 4 套日常装。
+- **验证与真机刷写证据**：
+  - **主机全量回归**：macOS 模拟器构建通过；`sh firmware/tests/run_all.sh` 全量 5 阶段通过（核心 ASan/UBSan 全绿、7 个子系统含 `settings_ui` 衣橱点击交互与 3 页签 111px 圆角安全区校验全绿、17 场景视觉回归 `17 PASS, max_mae=0.0000`、7 项 HIL 单测全绿）。
+  - **真机编译与烧录（v4，设备 MAC `b8:1f:3f:d8:96:74`，`/dev/cu.usbmodem1101`）**：ESP-IDF 5.4.2，`PET_PACK_RESOURCES=ON` / `PET_USE_PACKED_ASSETS=1`、`CHICK_USE_VEC_PET=ON`、`WATCH_ENABLE_POWER_MANAGEMENT=ON`、`WATCH_OPT_DEEP_IDLE=ON`；三项 BSP 补丁核验在位；`pet_watch.bin` **6,418,128 B（6.12 MiB）**，10 MiB 分区余量 **4,067,632 B（38.8%）**，SHA256 `a2a81a977b5a412e5aa77a3d8e8cc13d1f86c7912a3b26c3852c97f40000c701`（归档于 `firmware/backup/pet_watch_app_v1.2.0_20261227_vec-pu127-wardrobe-v4.bin`）；仅刷写应用分区 `0x10000`（压缩传输 5,414,685 B，49.6s，写入哈希校验通过，未动 bootloader/分区表/NVS）。
+  - **冷启动 HIL 门禁**：**13 PASS, 0 WARN, 0 SKIP, 0 FAIL**——0 崩溃/重启、I2C 外设（ES7210/ES8311/QMI8658）在位、IMU 实时在线、内部 SRAM 空闲 **39 KB（最低 35 KB）**、PSRAM 余 **5,314 KB（最低 5,281 KB）**、空闲电源锁全 0（日志 `firmware/backup/v1.2.0_vec_pu127_wardrobe_v4_20261227.log`）。
+- **验收状态**：**已编译、已刷入 v4、13/13 冷启动 HIL 门禁通过；真机穿戴状态下待机、互动、散步、扑棱与回窝睡觉的贴合度待人工上手实测**。
+- **相关文件**：`firmware/tools/pack_wardrobe.py`、`firmware/assets_vec/chick_wardrobe.bin`、`firmware/main/chick_vec/chick_wardrobe.h/.c`、`chick_pack.h/.c`、`chick_fsm.h/.c`、`chick_store.h`、`chick_scene.h/.c`、`chick_scene_priv.h`、`chick_scene_coop.c`、`firmware/main/watch_settings.c`、`firmware/main/watch_font_24.c`、`firmware/main/CMakeLists.txt`、`lvgl-simulator/CMakeLists.txt`、`lvgl-simulator/tools/status_preview.c`、`firmware/tests/settings_ui/test.c`、`firmware/tests/visual_regression/run.sh`。
+
+### PU-126 · 2026-12-27 · 体验打磨 · 日间鸡舍三餐自动切入与 360ms 暖光遮罩过渡
+
+- **变化**：
+  - **三餐饭点自动切入日间鸡舍（`chick_feed.h` + `chick_scene.c`）**：新增 `chick_feed_meal_slot()` 与 `chick_feed_should_auto_enter()`，覆盖早 `07:00–08:00`、午 `12:00–13:00`、晚 `18:00–19:00` 三餐窗口；白天非雨、非抓蝴蝶且小鸡空闲时，每餐仅自动切入日间鸡舍一次并标记饥饿（盆里有粮自动干饭，空盆张望后自立离家回草地觅食），同餐离开后绝不重复拉回；真机仅在 `watch_clock_time_valid()` 时触发（避免未校时默认 `12:00` 误触发），主机/模拟器静态启动守住既有视觉回归基线。
+  - **草地 ↔ 日间鸡舍 360ms 暖光淡切（`chick_scene_coop.c` + `chick_scene.c`）**：复用既有 `s.sky.veil`（零新增 LVGL 对象与定时器），点击远景草窝、点击右侧小路、空盆走出门及三餐自动切入均经 `360ms` 暖浅色（`0xf6f4e8`）缓入缓出遮罩在全遮盖帧完成换景，且带过渡中防高频重入保护与熄屏/入夜 `snap` 兜底；夜间 520ms 深蓝切换始终优先。
+- **验证与真机刷写证据**：
+  - **主机全量回归**：`test_host.c` 新增三餐窗口与防重入断言，在 `-O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined` 下全绿通过；`chick_scene.c`、`chick_scene_coop.c`、`chick_bg.c` 均通过 `-Werror` 编译检查。
+  - **真机编译与烧录（设备 MAC `b8:1f:3f:d8:96:74`，`/dev/cu.usbmodem1101`）**：ESP-IDF 5.4.2，`PET_PACK_RESOURCES=ON` / `CHICK_USE_VEC_PET=ON` / `WATCH_OPT_DEEP_IDLE=ON`；`pet_watch.bin` **6,301,280 B（6.01 MiB）**，10 MiB 分区剩余 **4,184,480 B（39.9%）**，SHA256 `1a514d95dae6080fa0eb3908ed7064fef19afddc7fc5b673662cf5eab81a9011`（归档于 `firmware/backup/pet_watch_app_v1.2.0_20261227_vec-pu126.bin`）。仅刷写应用分区 `0x10000`（压缩传输 `5,316,049 B`，48.4s，Hash 校验通过）。
+  - **冷启动 HIL 门禁**：**13 PASS, 0 WARN, 0 SKIP, 0 FAIL**——0 崩溃/重启、内部 SRAM 空闲 **40 KB（最低 36 KB）**、PSRAM 余 **5,412 KB（最低 5,380 KB）**、空闲电源锁归零（`cpu=0, awake=0, net=0`）、I2C（ES7210/ES8311/QMI8658）与休眠/计步均正常（日志 `firmware/backup/v1.2.0_vec_pu126_final_20261227.log`）。
+- **验收状态**：**已编译、已刷入、13/13 冷启动 HIL 启动通过；实机点击草窝/小路 360ms 暖光过渡观感与三餐窗口自动切入待人工上手验收**。
+- **相关文件**：`firmware/main/chick_vec/chick_feed.h`、`chick_scene_priv.h`、`chick_scene_coop.c`、`chick_scene.c`、`firmware/tests/chick_vec/test_host.c`。
+
+### PU-125 · 2026-12-27 · 产品决策 · 规划“满意度点数换装”核心玩法与 Flash + OTA 扩展路线
+
+- **决策内容**：
+  - **核心玩法方向**：后续版本新增「满意度 → 点数 → 个性化换装」长期陪伴闭环，通过日常互动（喂食、安抚、抓蝴蝶、步数达标等）积累满意度并产出点数，用于解锁与穿戴个性化装扮。
+  - **资源与渲染技术路线**：不按整套服装重烘序列帧，采用**调色板实时换毛色 + 展示图标与 1:1 本体穿戴贴片分离（`sprites/` 展示、`wear/` 按小鸡本体轮廓量身裁切）+ 双眼/橘嘴逐帧锚点 + 抬翅前景遮挡层（`shy` 40/80 帧椭圆回压，约 400 B Flash，0 额外贴图且兼容全部毛色）+ 场景静态摆件**的轻量化架构，控制 Flash 体积与内存水位，并支持自由混搭。
+  - **扩展存储与分发路线**：**放弃 TF 卡作为装扮扩展载体**，统一走**板载 32 MB Flash 独立数据分区 + 空中升级/下发（OTA）**路线。
+- **原因与依据**：
+  - 避免引入常驻 SD/FATFS 驱动挤占紧俏的内部 SRAM（真机当前空闲 40 KB / 最低 36 KB，红线 30 KB / 20 KB）以及 TF 卡静态待机漏电。
+  - 现有 32 MB 板载 Flash 余量充足（当前 App 仅 6.01 MiB），且未来面向无外置卡槽的防水成品穿戴主控（如思澈 SF32 等）时，Flash 数据分区 + OTA 可直接平滑延续，减少架构分叉。
+- **状态**：**已确认（待实现）**。具体点数数值、首批装扮清单、32 MB 双 OTA + 数据分区表规划待进入下一阶段开发时细化；已在 [动画手册](docs/anim_catalog.html)「`5. 换装·联动（v1.3 试衣间）`」完成 **4 套主打日常装（夏日田园 / 樱花甜心 / 酷盖探险 / 冬日暖绒）的绘本级离线精绘透明 PNG 挂件（8 件）、平滑 HSV 调色板换毛色、小鸡轮廓裁剪接触阴影、全 8 段正面动作（736 帧）双眼/橘嘴离线光学动捕逐帧锚点（平移+歪头旋转+缩放+阻尼跟随）与草地纵深透视统一缩放**打样，并通过 `node --check` 语法校验与 4 套上身合成目视核验。
+- **相关文件**：`PRODUCT_UPDATES.md`、`firmware/tools/export_anim_catalog.py`、`docs/anim_catalog.html`、`docs/design/wardrobe/wardrobe_outfits_4sets.jpg`、`docs/design/wardrobe/wardrobe_ui_mockup.jpg`、`docs/design/wardrobe/sprites/`（8 件展示图标）、`docs/design/wardrobe/wear/`（5 件正面 1:1 穿戴贴片）、`docs/design/wardrobe/wear_side/`（8 件侧身 1:1 穿戴贴片）。
+
+### PU-124 · 2026-12-27 · 功能与质量工程 · 低功耗 IMU 抬腕亮屏、17 场景视觉回归补齐与仓库轻拆
+
+- **用户可见新能力（抬腕亮屏）**：
+  - **复用 QMI8658 计步采样实现零新增任务抬腕亮屏（`watch_wrist_wake.h` + `watch_steps.c` + `watch_clock.c`）**：在黑屏状态下，复用既有加速度计流（静止 1 Hz 巡检→检测到抬手动作自动切 12.5 Hz），通过纯 C 零堆分配两阶段防误触状态机判定「垂腕布防（`az > -6500`）→ `0.12–1.50 s` 内翻腕至看表姿态（`az <= -9800`、`0.70g–1.45g`）→ 稳定保持 ≥ 160 ms」后，经 `watch_power_signal_wake(WATCH_WAKE_WRIST)` 线程安全唤醒 LVGL 主线程，直接点亮进入宠物主屏（15 s 无操作自动回待机表盘、60 s 再黑屏）。
+  - **防误触与功耗防线**：2.5 s 触发冷却 + 桌面平放微震/走路摆臂短时路过/高冲击跑跳过滤；零新增 FreeRTOS 任务、零新增定时器、零额外 I2C 轮询；提供独立编译开关 `WATCH_OPT_WRIST_WAKE`（默认 ON）。
+- **质量与工程收口**：
+  - **视觉回归扩至 17 场景**：在原有 13 场景基础上追加 `14_day_coop_feed`（日间鸡舍喂食，对比度 2.62）、`15_autumn_maple`（秋枫，2.48）、`16_winter_snow`（冬雪，2.33）与 `17_spring_sakura`（春樱，2.27），全部通过 111px/103px 圆角安全区、时钟可读性与逐像素确定性校验（`17 PASS, max_mae=0.0000`）。
+  - **仓库减负与模块化轻拆**：清理根目录 828 MB 未跟踪归档与空临时目录，正式退役旧 192×192 精灵路线（`firmware/main/` 由 73 MB / 165 `.c` 缩至 9.7 MB / 31 `.c`，`pet.c` 由 1,318 行精简至 44 行），并将 `chick_scene.c`（1,086 行 → 718 行）轻拆出 `chick_bg.h/.c` 与 `chick_scene_coop.c`。
+- **验证与真机刷写证据**：
+  - **主机回归**：核心 44 项（ASan/UBSan `-Werror`）、7 个固件子系统（含抬腕 7 项正反例与黑屏 `WATCH_WAKE_WRIST` 联调）、17 场景视觉回归（`17 PASS, max_mae=0.0000, safe_viol=0`）、7 项 HIL 单测与 macOS 模拟器构建全部通过。
+  - **真机编译与烧录（设备 MAC `b8:1f:3f:d8:96:74`，`/dev/cu.usbmodem101`）**：ESP-IDF 5.4.2，`PET_PACK_RESOURCES=ON` / `PET_USE_PACKED_ASSETS=1`、`CHICK_USE_VEC_PET=ON`、`WATCH_OPT_DEEP_IDLE=ON`、`WATCH_OPT_WRIST_WAKE=ON`；`pet_watch.bin` **6,300,448 B（6.01 MiB）**，10 MiB 分区剩余 **4,185,312 B（39.9%）**，SHA256 `9543a2d0bec28c14febbfd29a6a05ad8b118beffdef3478c15a6ecd5251369e6`（归档于 `firmware/backup/pet_watch_app_v1.2.0_20261227_vec-pu124.bin`）。三项 BSP 补丁核验在位；仅刷写应用分区 `0x10000`（压缩传输 5,315,370 B，48.5s，写入哈希校验通过）。
+  - **冷启动 HIL 门禁**：**13 PASS, 0 WARN, 0 SKIP, 0 FAIL**——0 崩溃/重启、I2C 外设（ES7210/ES8311/QMI8658）在位、IMU 实时在线（`samples=47, errors=0, wrist_wakes=0`）、内部 SRAM 空闲 **40 KB（最低 36 KB）**、PSRAM 余 **5,412 KB（最低 5,379 KB）**、空闲电源锁全部归零（日志 `firmware/backup/v1.2.0_vec_pu124_final_20261227.log`）。
+- **验收状态**：**已编译、已刷入、13/13 冷启动 HIL 门禁通过；真机抬腕角度阈值手感、防误触体验与电池态功耗待人工上手实测**。
+- **相关文件**：`firmware/main/watch_wrist_wake.h`、`firmware/main/watch_steps.c`、`firmware/main/watch_clock.c`、`firmware/main/watch_power.h`、`firmware/main/CMakeLists.txt`、`firmware/main/pet.c`、`firmware/main/chick_vec/chick_bg.h/.c`、`chick_scene_priv.h`、`chick_scene_coop.c`、`chick_scene.c`、`firmware/tools/hil_check.py`、`firmware/tests/visual_regression/capture.c`、`firmware/tests/steps/test.c`、`firmware/tests/power/deep_idle.c`。
+
+### PU-123 · 2026-12-27 · 功能与真机发布 · 接通日间鸡舍喂食、四季自动背景、步数反哺与 NVS 轻量持久化
+
+- **用户可见新能力**：
+  - **日间鸡舍喂食闭环（`chick_feed.h` + `chick_feed_view.h` + `chick_scene.c`）**：白天在草地点击右上角远景草窝（`x∈[324,398], y∈[202,268]`）进入日间鸡舍；点击黄色食盆每次加 `1/3` 粮（带金色掉粮粒子与 3 档粮堆可视化，满盆管 3 顿），饿了自动走去干饭，空盆张望后自立走出门回到草地自主刨地觅食；点击右侧草地小路可随时返回草地。模拟器支持 `F` 切换鸡舍、`H` 模拟饿了、`G` 切换四季。
+  - **四季草地自动切换（0 额外 PSRAM）**：新增 `firmware/tools/pack_backgrounds.py`，将日间鸡舍与春樱/秋枫/冬雪 4 张 `410×502` 原画压为统一 `CBG1` 格式（合计 265.1 KiB），在 `chick_scene.c` 中复用现有单块 411 KB PSRAM 背景缓冲按需切换；真机按本地月份自动展示对应季节（3–5 月春樱、6–8 月夏草、9–11 月秋枫、12–2 月冬雪），非夏季自动隐藏夏草前景花草；主机默认夏季以保持既有 13 场景视觉回归基线完全一致。
+  - **步数反哺与 NVS 轻量持久化（`chick_store.h`）**：NVS 原子持久化食盆余粮、抓蝴蝶历史最高连击与互动次数（`pet_chick/state_v1`）；每跨越 1,000 步新里程碑自动奖励 `+1` 份食盆余粮（上限 3 份）并提振小鸡精力，零新增 FreeRTOS 任务与定时器。
+- **验证与真机刷写证据**：
+  - **主机全量回归**：核心 44 项（ASan/UBSan `-Werror`，新增 `test_store_and_seasons`）、7 个固件子系统、13 场景无头视觉回归（`13 PASS, max_mae=0.0000, safe_viol=0`）与 macOS 模拟器构建全部通过。
+  - **真机编译与烧录（设备 MAC `b8:1f:3f:d8:96:74`，`/dev/cu.usbmodem101`）**：ESP-IDF 5.4.2，`PET_PACK_RESOURCES=ON` / `PET_USE_PACKED_ASSETS=1`、`CHICK_USE_VEC_PET=ON`、`WATCH_OPT_DEEP_IDLE=ON`；`pet_watch.bin` **6,298,560 B（6.01 MiB）**，10 MiB 分区剩余 **4,187,200 B（39.9%）**，SHA256 `5f0472318ba622cdef4bed6fbec5ba79e539b6552e4ba85846b04c7f3ddb136d`（归档于 `firmware/backup/pet_watch_app_v1.2.0_20261227_vec-pu122.bin`）。仅刷写应用分区 `0x10000`（压缩传输 5,313,449 B，48.5s，哈希通过）。
+  - **冷启动 HIL 门禁**：**13 PASS, 0 WARN, 0 SKIP, 0 FAIL**——0 崩溃/重启、内部 SRAM 空闲 **40 KB（最低 36 KB）**、PSRAM 余 **5,412 KB（最低 5,379 KB）**、空闲电源锁全部归零（日志 `firmware/backup/v1.2.0_vec_pu122_final_20261227.log`）。
+- **验收状态**：**已编译、已刷入、13/13 冷启动 HIL 门禁通过；日间鸡舍喂食、冬雪背景观感与步数奖励待人工上手验收**。
+- **相关文件**：`firmware/tools/pack_backgrounds.py`、`firmware/assets_vec/bg_coop_day.bin`、`bg_spring_sakura.bin`、`bg_autumn_maple.bin`、`bg_winter_snow.bin`、`firmware/main/chick_vec/chick_store.h`、`chick_feed_view.h`、`chick_scene.h/.c`、`firmware/main/CMakeLists.txt`、`lvgl-simulator/tools/status_preview.c`、`firmware/tests/chick_vec/test_host.c`。
+
+### PU-122 · 2026-12-27 · 工具与文档 · 更新动画手册（接入四季草地设定与 11 类互动拟声试听）
+
+- **具体变化**：
+  - **1. 设定图 & 场景天气演播室**：收齐春（樱花）、秋（枫叶）、冬（雪景）410×502 四季草地与四季总览对照表（总计 21 项设定图）；背景下拉框与「2. 动画·自发 → 场景与天气演播室」新增四季草地切换，并补充 PU-116 Open-Meteo 真实天气联动说明。
+  - **3. 互动（接入 PU-117 真机同源拟声）**：`export_anim_catalog.py` 导出时直接编译运行 `firmware/main/chick_vec/chick_sfx.c` 生成 14 段 22050 Hz PCM WAV（覆盖全部 11 类拟声 + 抓蝴蝶/萤火虫 1–4 连击递增）；新增「互动拟声试听台（11 类）」，手势互动条目新增「🔊 试听拟声」按钮，食盆喂食 / 抓蝴蝶 / 拍萤火虫 3 个实时演播室新增「🔊 互动音效」开关并实时发声。
+- **验证状态**：已实现并通过导出脚本执行（21 项设定图、22 段动画、4 情节、4 实时天气演播、14 段拟声，`docs/anim_catalog.html` 7,054 KB）及 `node --check` 完整内联 JS 语法校验；页面视觉与音频播放待用户在浏览器打开复核。
+- **相关文件**：[动画手册](docs/anim_catalog.html)、`firmware/tools/export_anim_catalog.py`。
+
 ### PU-121 · 2026-12-27 · 真机发布与排雷 · v1.2.0 向量主线首次真机编译刷写、3 项实机崩溃/内存根因修复与 13/13 HIL 全绿
 
 - **真机首启实测暴露并根治的 3 项真机问题**：

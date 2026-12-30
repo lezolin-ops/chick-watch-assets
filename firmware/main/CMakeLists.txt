@@ -3,11 +3,20 @@ set(WATCH_STEPS_SOURCE watch_steps.c watch_step_algorithm.c third_party/bangle_s
 if(WATCH_OFFICIAL_PEDOMETER)
     set(WATCH_STEPS_SOURCE "${CMAKE_CURRENT_LIST_DIR}/../../experiments/qmi-official/watch_steps_official.cpp")
 endif()
-option(CHICK_USE_VEC_PET "Use the 0.69x true-alpha vector chick (chick_vec/) instead of the legacy 192x192 sprite pet" ON)
-set(CHICK_VEC_SRCS "")
-if(CHICK_USE_VEC_PET)
-    set(CHICK_VEC_SRCS chick_vec/chick_pack.c chick_vec/chick_touch.c chick_vec/chick_fsm.c chick_vec/chick_player.c chick_vec/chick_scene.c chick_vec/chick_sfx.c)
+option(CHICK_USE_VEC_PET "Use the 0.69x true-alpha vector chick (chick_vec/)" ON)
+if(NOT CHICK_USE_VEC_PET)
+    message(FATAL_ERROR "Legacy 192x192 sprite pet has been retired; keep CHICK_USE_VEC_PET=ON")
 endif()
+set(CHICK_VEC_SRCS
+    chick_vec/chick_pack.c
+    chick_vec/chick_touch.c
+    chick_vec/chick_fsm.c
+    chick_vec/chick_player.c
+    chick_vec/chick_bg.c
+    chick_vec/chick_scene_coop.c
+    chick_vec/chick_scene.c
+    chick_vec/chick_wardrobe.c
+    chick_vec/chick_sfx.c)
 idf_component_register(
     SRCS main.c ${CHICK_VEC_SRCS} ${WATCH_STEPS_SOURCE} watch_steps_font_24.c watch_step_numbers_30.c watch_pill_numbers_24.c watch_date_26.c pet.c watch_clock.c watch_home_clock.c watch_cartoon_68.c watch_wifi.c watch_weather_core.c watch_weather.c watch_settings.c watch_font_24.c watch_time_sync.c watch_power.c watch_battery_log.c watch_panel.c watch_idle_diag.c watch_audio.c
     INCLUDE_DIRS . chick_vec)
@@ -20,7 +29,8 @@ option(WATCH_OPT_TICK "Replace periodic LVGL tick with monotonic clock" ON)
 option(WATCH_OPT_SCENE "Pause hidden cloud and wind work" ON)
 option(WATCH_OPT_SLEEP "Allow automatic light sleep while screen is black" ON)
 option(WATCH_OPT_DEEP_IDLE "Reduce black-screen wakeup rate (event-driven keys, slow tick, adaptive steps, max-modem Wi-Fi)" ON)
-foreach(WATCH_OPT DFS TICK SCENE SLEEP DEEP_IDLE)
+option(WATCH_OPT_WRIST_WAKE "Allow IMU wrist-raise wake from black screen" ON)
+foreach(WATCH_OPT DFS TICK SCENE SLEEP DEEP_IDLE WRIST_WAKE)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE WATCH_OPT_${WATCH_OPT}=$<BOOL:${WATCH_OPT_${WATCH_OPT}}>)
 endforeach()
 set(WATCH_CPU_MIN_MHZ 80 CACHE STRING "Idle CPU frequency: 40 or 80 MHz")
@@ -42,13 +52,8 @@ option(PET_PACK_RESOURCES "Losslessly compress firmware image resources" ON)
 if(PET_PACK_RESOURCES)
     set(PET_PACK_DIR "${CMAKE_BINARY_DIR}/generated")
     file(MAKE_DIRECTORY "${PET_PACK_DIR}")
-    if(CHICK_USE_VEC_PET)
-        file(GLOB PET_RAW_ASSETS CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/pet_scene_*.c")
-        set(PET_PACK_EXTRA_ARGS --vec-only)
-    else()
-        file(GLOB PET_RAW_ASSETS CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/*.c")
-        set(PET_PACK_EXTRA_ARGS "")
-    endif()
+    file(GLOB PET_RAW_ASSETS CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/pet_scene_*.c")
+    set(PET_PACK_EXTRA_ARGS --vec-only)
     set(PET_PACK_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/../tools/pack_resources.py")
     add_custom_command(
         OUTPUT "${PET_PACK_DIR}/pet_resources.stamp"
@@ -82,7 +87,12 @@ endif()
 
 target_compile_definitions(${COMPONENT_LIB} PRIVATE CHICK_USE_VEC_PET=$<BOOL:${CHICK_USE_VEC_PET}>)
 if(CHICK_USE_VEC_PET)
-    # Embed CHIK v3 alpha pack + night coop background (flash-mapped rodata).
+    # Embed CHIK v3 alpha pack + CBG1 scene backgrounds (flash-mapped rodata; single shared PSRAM buffer).
     target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/chick_alpha_assets.bin" BINARY)
     target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/bg_coop_sleep.bin" BINARY)
+    target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/bg_coop_day.bin" BINARY)
+    target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/bg_spring_sakura.bin" BINARY)
+    target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/bg_autumn_maple.bin" BINARY)
+    target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/bg_winter_snow.bin" BINARY)
+    target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/chick_wardrobe.bin" BINARY)
 endif()

@@ -154,7 +154,9 @@ if(NOT USE_FREERTOS AND EXISTS "${WATCH_FIRMWARE_DIR}/main/pet.c")
     find_package(ZLIB REQUIRED)
     add_executable(main tools/status_preview.c tools/watch_audio_sdl.c
         "${WATCH_SRC}/chick_vec/chick_pack.c" "${WATCH_SRC}/chick_vec/chick_touch.c"
-        "${WATCH_SRC}/chick_vec/chick_fsm.c" "${WATCH_SRC}/chick_vec/chick_player.c" "${WATCH_SRC}/chick_vec/chick_scene.c"
+        "${WATCH_SRC}/chick_vec/chick_fsm.c" "${WATCH_SRC}/chick_vec/chick_player.c"
+        "${WATCH_SRC}/chick_vec/chick_bg.c" "${WATCH_SRC}/chick_vec/chick_scene_coop.c"
+        "${WATCH_SRC}/chick_vec/chick_scene.c" "${WATCH_SRC}/chick_vec/chick_wardrobe.c"
         "${WATCH_SRC}/chick_vec/chick_sfx.c"
         "${WATCH_SRC}/pet.c" "${WATCH_SRC}/watch_home_clock.c"
         "${WATCH_SRC}/watch_step_numbers_30.c" "${WATCH_SRC}/watch_pill_numbers_24.c"

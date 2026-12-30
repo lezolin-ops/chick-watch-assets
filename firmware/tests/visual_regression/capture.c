@@ -473,6 +473,37 @@ int main(int argc, char **argv)
     lv_screen_load(standby);
     capture_scene(out_dir, "13_standby_face", "待机纯黑表盘 (08:30)", standby, false, 70, 150, 340, 240);
 
+    /* Switch back to home screen for PU-123 Day Coop & seasonal backgrounds. */
+    lv_screen_load(home);
+    pet_set_paused(false);
+    s_minute = 10 * 60 + 30; s_weather = SKY_CLEAR; sync_home_clock(s_minute);
+    advance_ms(1200);
+
+    /* 14. Day Coop feeding scene (10:30 clear) */
+    chick_scene_preview_toggle_coop();
+    advance_ms(400);
+    capture_scene(out_dir, "14_day_coop_feed", "日间鸡舍食盆喂食 (10:30)", home, true, 75, 58, 335, 134);
+    chick_scene_preview_toggle_coop();
+    advance_ms(300);
+
+    /* 15. Spring sakura meadow (09:30 clear; cycle Summer -> Autumn -> Winter -> Spring) */
+    chick_scene_preview_cycle_season(); /* Autumn */
+    s_minute = 16 * 60 + 0; s_weather = SKY_CLEAR; sync_home_clock(s_minute);
+    advance_ms(400);
+    capture_scene(out_dir, "15_autumn_maple", "秋季枫叶草地 (16:00)", home, true, 75, 58, 335, 134);
+
+    /* 16. Winter snow meadow (11:30 clear - white sky/snow clock contrast check) */
+    chick_scene_preview_cycle_season(); /* Winter */
+    s_minute = 11 * 60 + 30; s_weather = SKY_CLEAR; sync_home_clock(s_minute);
+    advance_ms(400);
+    capture_scene(out_dir, "16_winter_snow", "冬季雪景草地 (11:30)", home, true, 75, 58, 335, 134);
+
+    /* 17. Spring sakura meadow (09:30 clear) */
+    chick_scene_preview_cycle_season(); /* Spring */
+    s_minute = 9 * 60 + 30; s_weather = SKY_CLEAR; sync_home_clock(s_minute);
+    advance_ms(400);
+    capture_scene(out_dir, "17_spring_sakura", "春季樱花草地 (09:30)", home, true, 75, 58, 335, 134);
+
     fprintf(s_json, "\n  ]\n}\n");
     fclose(s_json);
     printf("Captured %d deterministic visual regression scenes into %s\n", s_captured, out_dir);

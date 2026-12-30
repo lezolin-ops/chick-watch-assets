@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 12:15:01",
+  "updated_at": "2026-12-27 13:55:17",
   "pack_bytes": 3352422,
   "scenes": [
     {
@@ -117,6 +117,42 @@
       "clock_contrast_ratio": 15.022,
       "mean_luma": 12.49,
       "chick_yellow_px": 0,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "14_day_coop_feed",
+      "title": "日间鸡舍食盆喂食 (10:30)",
+      "raw_rgb_sha256": "54815fa778729522609daabe43a97257786f01a553ae43f4150bbbf5dc6a765c",
+      "clock_contrast_ratio": 2.616,
+      "mean_luma": 170.98,
+      "chick_yellow_px": 52685,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "15_autumn_maple",
+      "title": "秋季枫叶草地 (16:00)",
+      "raw_rgb_sha256": "0b5c11998bb56491e4513b71806503909f06280cb7d7d5a5c4c82572123b3120",
+      "clock_contrast_ratio": 2.478,
+      "mean_luma": 182.58,
+      "chick_yellow_px": 52516,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "16_winter_snow",
+      "title": "冬季雪景草地 (11:30)",
+      "raw_rgb_sha256": "95b8559350dec30630debe23828c5abaf1aa47a70e5dcd32254a6b42c7d5ed95",
+      "clock_contrast_ratio": 2.33,
+      "mean_luma": 206.67,
+      "chick_yellow_px": 19130,
+      "label_safe_violations": 0
+    },
+    {
+      "id": "17_spring_sakura",
+      "title": "春季樱花草地 (09:30)",
+      "raw_rgb_sha256": "394ca21510f24252b897fbdb7c03493b7414fb4cef596b2100d7951f39efae6b",
+      "clock_contrast_ratio": 2.266,
+      "mean_luma": 193.21,
+      "chick_yellow_px": 47528,
       "label_safe_violations": 0
     }
   ]

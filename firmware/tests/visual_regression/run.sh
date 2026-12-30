@@ -24,6 +24,7 @@ clang -O2 -Wall -Wextra -Werror \
 
 clang -O2 -Wno-deprecated-declarations \
     -DLV_CONF_INCLUDE_SIMPLE -DPET_USE_PACKED_ASSETS=0 -DCHICK_USE_VEC_PET=1 \
+    -DCHICK_DISABLE_AUTO_MEAL=1 \
     -DCHICK_PREVIEW_ASSET_DIR="\"$ROOT/firmware/assets_vec\"" \
     -Ifirmware/tests/settings_ui/stubs -Ilvgl-simulator -Ilvgl-simulator/lvgl -Ifirmware/main \
     "$OUT_DIR/capture.o" \
@@ -31,7 +32,10 @@ clang -O2 -Wno-deprecated-declarations \
     firmware/main/chick_vec/chick_touch.c \
     firmware/main/chick_vec/chick_fsm.c \
     firmware/main/chick_vec/chick_player.c \
+    firmware/main/chick_vec/chick_bg.c \
+    firmware/main/chick_vec/chick_scene_coop.c \
     firmware/main/chick_vec/chick_scene.c \
+    firmware/main/chick_vec/chick_wardrobe.c \
     firmware/main/pet.c \
     firmware/main/watch_home_clock.c \
     firmware/main/watch_step_numbers_30.c \

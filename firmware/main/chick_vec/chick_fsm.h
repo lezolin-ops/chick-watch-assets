@@ -120,6 +120,10 @@ typedef struct {
     uint8_t         tap_hist_len;
     uint32_t        rng_state;
 
+    /* Wardrobe clip-prevention flags (false when bare/fur-only) */
+    bool            dressed_acc;       /* wearing hat or neckwear: skip 45-deg preen/look/profile_rest & slow turn */
+    bool            dressed_neck;      /* wearing neckwear: substitute raised-wing shy with happy/proud */
+
     chick_anim_cmd_t pending_cmd;
 } chick_fsm_t;
 

@@ -237,7 +237,7 @@ bool chick_player_decode_frame(chick_player_t *pl, uint16_t target_frame)
 
     /* Expand Indexed-8 -> LVGL RGB565A8 (colour plane w*h*2 bytes, then A8 plane w*h),
      * written into the back buffer, with optional horizontal mirror (walk_left). */
-    const uint8_t *pal = pl->pack->base + clip->palette_offset;
+    const uint8_t *pal = pl->pal_override ? pl->pal_override : (pl->pack->base + clip->palette_offset);
     const uint16_t w = clip->crop_w;
     const uint16_t h = clip->crop_h;
     const bool mirror = (clip->flags & CHICK_CLIP_FLAG_MIRROR_X) != 0;

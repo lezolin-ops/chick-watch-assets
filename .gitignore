@@ -18,6 +18,7 @@
 /firmware/managed_components/
 /firmware/backup/
 /firmware/release/
+/firmware/share/
 /firmware/candidates/**/*.bin
 /firmware/sdkconfig
 /firmware/sdkconfig.old

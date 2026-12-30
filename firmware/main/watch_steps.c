@@ -2,6 +2,7 @@
  * SensorLib register conventions retained; only this worker owns the IMU. */
 #include "watch_step_algorithm.h"
 #include "watch_steps.h"
+#include "watch_wrist_wake.h"
 #include "watch_power.h"
 #include "bsp/esp-bsp.h"
 #include "driver/i2c_master.h"
@@ -29,6 +30,7 @@ static TaskHandle_t s_task;
 static atomic_bool s_blanked;
 static bool s_slow_mode;
 static uint32_t s_slow_polls;
+static uint32_t s_wrist_wakes;
 static uint32_t s_total, s_day, s_requested_day;
 static bool s_available, s_saved, s_save_failed;
 static bool s_config_started;
@@ -173,6 +175,8 @@ static void worker(void *arg)
     int16_t ref_ax=0, ref_ay=0, ref_az=0;
     int16_t prev_ax=0, prev_ay=0, prev_az=0;
     int64_t still_since=0;
+    watch_wrist_wake_t wrist;
+    watch_wrist_wake_init(&wrist);
     for(;;) {
         err=watch_power_client_acquire(s_power);
         uint8_t bytes[11];
@@ -209,7 +213,14 @@ static void worker(void *arg)
                 int16_t ay=(int16_t)(bytes[7]|(bytes[8]<<8));
                 int16_t az=(int16_t)(bytes[9]|(bytes[10]<<8));
                 int64_t now=esp_timer_get_time();
-                bool allow_slow=atomic_load(&s_blanked)&&watch_power_deep_idle_enabled()&&now>=capture_until;
+                bool blanked_now=atomic_load(&s_blanked);
+                bool allow_slow=blanked_now&&watch_power_deep_idle_enabled()&&now>=capture_until;
+#if WATCH_OPT_WRIST_WAKE
+                if(watch_wrist_wake_sample(&wrist,ax,ay,az,now,blanked_now)) {
+                    s_wrist_wakes++;
+                    watch_power_signal_wake(WATCH_WAKE_WRIST);
+                }
+#endif
                 int32_t step_motion=have_ref?accel_l1_delta(ax,ay,az,prev_ax,prev_ay,prev_az):STEP_MOTION_THRESHOLD;
                 int32_t ref_motion=have_ref?accel_l1_delta(ax,ay,az,ref_ax,ref_ay,ref_az):STEP_MOTION_THRESHOLD;
                 prev_ax=ax;prev_ay=ay;prev_az=az;have_ref=true;
@@ -239,10 +250,10 @@ static void worker(void *arg)
                         slow_mode=true;s_slow_mode=true;
                     }
                 }
-                if(diagnostic)ESP_LOGI(TAG,"STEP_STATUS software=1 total=%lu samples=%lu gaps=%lu errors=%lu slow=%u slow_polls=%lu ax=%d ay=%d az=%d ts=%lu",
+                if(diagnostic)ESP_LOGI(TAG,"STEP_STATUS software=1 total=%lu samples=%lu gaps=%lu errors=%lu slow=%u slow_polls=%lu wrist_wakes=%lu ax=%d ay=%d az=%d ts=%lu",
                     (unsigned long)s_total,(unsigned long)s_samples,(unsigned long)s_gaps,
                     (unsigned long)s_read_errors,slow_mode?1U:0U,(unsigned long)s_slow_polls,
-                    ax,ay,az,(unsigned long)timestamp);
+                    (unsigned long)s_wrist_wakes,ax,ay,az,(unsigned long)timestamp);
                 if(now<capture_until)ESP_LOGI(TAG,"STEP_SAMPLE,%lld,%lu,%d,%d,%d,%lu,%u",
                     (long long)now,(unsigned long)timestamp,ax,ay,az,(unsigned long)delta,discontinuity);
                 xSemaphoreTake(s_mutex,portMAX_DELAY);
