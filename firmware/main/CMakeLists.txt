@@ -16,7 +16,8 @@ set(CHICK_VEC_SRCS
     chick_vec/chick_scene_coop.c
     chick_vec/chick_scene.c
     chick_vec/chick_wardrobe.c
-    chick_vec/chick_sfx.c)
+    chick_vec/chick_sfx.c
+    chick_vec/chick_frame_prof.c)
 idf_component_register(
     SRCS main.c ${CHICK_VEC_SRCS} ${WATCH_STEPS_SOURCE} watch_steps_font_24.c watch_step_numbers_30.c watch_pill_numbers_24.c watch_date_26.c pet.c watch_clock.c watch_home_clock.c watch_cartoon_68.c watch_wifi.c watch_weather_core.c watch_weather.c watch_settings.c watch_font_24.c watch_time_sync.c watch_power.c watch_battery_log.c watch_panel.c watch_idle_diag.c watch_audio.c
     INCLUDE_DIRS . chick_vec)

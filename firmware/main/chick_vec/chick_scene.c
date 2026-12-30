@@ -2,6 +2,8 @@
  * plus RTC day/night, weather, catch mini-game, and Day Coop orchestration. */
 #include "chick_scene_priv.h"
 #include "chick_peck_dust.h"
+#include "chick_frame_prof.h"
+#include "chick_tick_policy.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -32,7 +34,7 @@ extern int chick_preview_weather(void);
 #include "watch_clock.h"
 #include "watch_audio.h"
 
-#define CHICK_TICK_PERIOD_MS 33u
+#define CHICK_TICK_PERIOD_MS CHICK_TICK_ACTIVE_MS
 
 chick_scene_rt_t g_chick_scene;
 #define s g_chick_scene
@@ -43,6 +45,37 @@ static uint32_t now_ms(void)
     return (uint32_t)(esp_timer_get_time() / 1000LL);
 #else
     return lv_tick_get();
+#endif
+}
+
+static uint32_t now_us(void)
+{
+#ifdef ESP_PLATFORM
+    return (uint32_t)esp_timer_get_time();
+#else
+    return lv_tick_get() * 1000u;
+#endif
+}
+
+static void chick_scene_sync_tick_period(void)
+{
+#ifdef ESP_PLATFORM
+    if (!s.timer) return;
+    chick_tick_hint_t hint = {
+        .pressed = s.pressed,
+        .fading = (s.fade_ms > 0) || (s.coop_fade_dir != 0),
+        .catch_visible = chick_catch_is_visible(&s.catch_rt),
+        .weather_animating = (s.last_weather == SKY_RAIN) || (s.sky.shower > 0) ||
+                             (s.night == 1) || (s.sky.splashing),
+        .sit_sleep_loop = (s.fsm.state == CHICK_STATE_SIT_LOOP),
+        .doze_loop = (s.fsm.state == CHICK_STATE_DOZE),
+        .idle_rest_hold = (s.fsm.state == CHICK_STATE_IDLE && s.fsm.idle_rest_duration_ms != 0 &&
+                           s.player.finished && !s.turn.active),
+        .player_busy = !s.player.finished || s.turn.active,
+    };
+    lv_timer_set_period(s.timer, chick_tick_period_ms(&hint));
+#else
+    /* Keep 33 ms on host so visual regression stays deterministic. */
 #endif
 }
 
@@ -491,6 +524,7 @@ static void touch_cb(lv_event_t *e)
         s.pressed = true;
         s.px = (int16_t)pt.x;
         s.py = (int16_t)pt.y;
+        chick_scene_sync_tick_period();
     } else if (code == LV_EVENT_RELEASED) {
         s.pressed = false;
     }
@@ -501,6 +535,7 @@ static void tick_cb(lv_timer_t *t)
 {
     (void)t;
     if (s.paused || !s.ready) return;
+    uint32_t tick_t0 = chick_frame_prof_enabled() ? now_us() : 0;
     uint32_t now = now_ms();
     uint32_t dt = now - s.last_tick_ms;
     s.last_tick_ms = now;
@@ -534,11 +569,15 @@ static void tick_cb(lv_timer_t *t)
     }
 
     if (s.fade_ms == 0 && chick_coop_update_fade(dt, now, false)) {
+        chick_scene_sync_tick_period();
+        if (chick_frame_prof_enabled()) chick_frame_prof_note_tick(now, now_us() - tick_t0);
         return;
     }
 
     if (s.feed.scene == CHICK_WORLD_COOP_DAY) {
         chick_coop_tick(dt, now);
+        chick_scene_sync_tick_period();
+        if (chick_frame_prof_enabled()) chick_frame_prof_note_tick(now, now_us() - tick_t0);
         return;
     }
 
@@ -614,6 +653,8 @@ static void tick_cb(lv_timer_t *t)
         chick_scene_sync_view((int16_t)(s.fsm.pet_x + pounce_dx), (int16_t)(s.fsm.ground_y - jump_y),
                         chick_pose_scale(&s.fsm));
     }
+    chick_scene_sync_tick_period();
+    if (chick_frame_prof_enabled()) chick_frame_prof_note_tick(now, now_us() - tick_t0);
 }
 
 void chick_scene_create(lv_obj_t *parent)
@@ -718,7 +759,8 @@ void chick_scene_create(lv_obj_t *parent)
     s.last_tick_ms = now_ms();
     s.timer = lv_timer_create(tick_cb, CHICK_TICK_PERIOD_MS, NULL);
     ESP_LOGI(TAG, "vector chick ready: pack %u bytes, PSRAM buffers %u KB",
-             (unsigned)blob_len, (unsigned)((max_px * 7u + max_rle + 411640u) / 1024u));
+             (unsigned)blob_len,
+             (unsigned)((max_px * 7u + max_rle + chick_bg_resident_bytes(&s.bg)) / 1024u));
 }
 
 void chick_scene_bind_foreground(lv_obj_t *const *clouds, unsigned cloud_count,

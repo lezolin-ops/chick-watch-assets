@@ -40,9 +40,30 @@ clang -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-re
     firmware/main/chick_vec/chick_pack.c \
     firmware/main/chick_vec/chick_fsm.c \
     firmware/main/chick_vec/chick_touch.c \
+    firmware/main/chick_vec/chick_frame_prof.c \
     $SFX_SRC \
     -lz -lm -o /tmp/chick_vec_host_asan
 /tmp/chick_vec_host_asan | tail -n 12
+
+if [ ! -f "$ROOT/lvgl-simulator/build/lvgl/liblvgl.a" ]; then
+    echo "Missing lvgl-simulator/build/lvgl/liblvgl.a; building LVGL library first..."
+    PREVIEW_BUILD_ONLY=1 sh "$ROOT/lvgl-simulator/tools/run_status_preview.sh"
+fi
+. "$ROOT/firmware/tests/host_env.sh"
+clang -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all \
+    -DLV_CONF_INCLUDE_SIMPLE -DCHICK_PREVIEW_ASSET_DIR="\"$ROOT/firmware/assets_vec\"" \
+    -Ifirmware/main/chick_vec -Ifirmware/tests/settings_ui/stubs -Ilvgl-simulator -Ilvgl-simulator/lvgl \
+    firmware/tests/chick_vec/test_perf.c \
+    firmware/main/chick_vec/chick_bg.c \
+    firmware/main/chick_vec/chick_pack.c \
+    firmware/main/chick_vec/chick_frame_prof.c \
+    lvgl-simulator/build/lvgl/liblvgl.a \
+    lvgl-simulator/build/lvgl/liblvgl_thorvg.a \
+    $(host_sdl_lib_flags "$ROOT") -lSDL2 -lz -lpthread -lm \
+    $(if [ "$(uname -s)" = Darwin ]; then echo "-lc++"; else echo "-lstdc++"; fi) \
+    -o /tmp/chick_vec_perf_asan
+host_run "$ROOT" /tmp/chick_vec_perf_asan
+sh firmware/tests/bsp_patches/run.sh
 
 echo ""
 echo "=== [2/5] Firmware subsystem host tests (settings_ui / panel / steps / power / weather / idle_diag / battery_log) ==="

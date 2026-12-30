@@ -85,6 +85,13 @@ PU-112 同步优化场景光影与细节：`chick_sky.h` 在夜间小屋与亮�
   5. `chick_catch.h`/`chick_feed.h`：定时器比较改为带符号差值防 49.7 天 `uint32_t` 回绕。
 - **验证**：`test_host.c`（含 `test_day_coop_feed` 与 `test_redteam_regressions`）在 `-O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined` 下全绿通过；`chick_scene.c` 经模拟器同等宏 `-Werror` 语法编译通过；`docs/anim_catalog.html` 经真实浏览器截图核验与 `node --check` 通过。未接入 `chick_scene.c` 食盆渲染与未烧录真机固件。
 
+## 性能与构建卫生（Category 2 / 3）
+
+- USB 命令 `FRAME_PROF_ON` / `FRAME_PROF_OFF`：默认关闭；开启后每 1 秒打印一行 `FRAME_PROF,fps=...,decode_us=...,render_us=...,heap_free=...,psram_free=...`。
+- `CBG1` 背景仍共用单块 410×502 RGB565 缓冲，但启动不再预解码夜间鸡舍；夏季分层草地会释放该缓冲，切回季节/鸡舍时按需解压，失败回退夏季草地。
+- 真机活跃屏在 `sit_sleep` / 打盹循环把场景定时器降到 80 ms，静态 idle hold 与天气步进降到 100 ms；触摸、转场、抓捕和未完成动作仍保持 33 ms。主机视觉回归固定 33 ms。
+- 旧 192×192 精灵路线已在 PU-124 从 `firmware/main/` 退役。`firmware/main/pet.c` 仍是向量运行时入口；`lvgl-simulator/src/pet.c` 仅留给可选 `animation-preview` 实验室目标。
+
 ## PU-119：消除 LVGL 全屏重绘与局部脏区优化（2026-12-27）
 
 - **雨天与背景天空（`chick_sky.h`）**：稳态雨天由 10 Hz 整屏 `lv_obj_invalidate(s->back)` 改为空间贪心合并脏区（最多 10 块防溢出 `LV_INV_BUF_SIZE=32` 回退全屏）+ 水洼涟漪/伞沿水滴紧致框；5 只背景萤火虫与绘制共用状态函数，暗息时跳过失效、亮起时仅失效 ~15×15 紧致框；夜间隐藏 `s->back` 且分钟变更不触发无变化重绘；`sky_draw` 全路径按 `l->_clip_area` 裁剪剔除。

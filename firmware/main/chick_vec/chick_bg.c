@@ -9,6 +9,7 @@
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #define bg_alloc(n) heap_caps_malloc((n), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+#define bg_free(p) heap_caps_free(p)
 static const char *TAG = "chick_bg";
 extern const uint8_t bg_coop_sleep_bin_start[]    asm("_binary_bg_coop_sleep_bin_start");
 extern const uint8_t bg_coop_sleep_bin_end[]      asm("_binary_bg_coop_sleep_bin_end");
@@ -23,6 +24,7 @@ extern const uint8_t bg_winter_snow_bin_end[]     asm("_binary_bg_winter_snow_bi
 #else
 #include <stdio.h>
 #define bg_alloc(n) malloc(n)
+#define bg_free(p) free(p)
 #define ESP_LOGI(tag, ...) do { printf(__VA_ARGS__); puts(""); } while (0)
 #define ESP_LOGE(tag, ...) do { fprintf(stderr, __VA_ARGS__); fputc('\n', stderr); } while (0)
 #endif
@@ -66,7 +68,10 @@ static bool decode_cbg1_into(chick_bg_t *bg, const uint8_t *src, size_t len)
     bool held = bg->cpu_acquire ? bg->cpu_acquire() : false;
     bool ok = chick_inflate_raw(src + 16, def_len, bg->pixels, raw_len);
     if (bg->cpu_release) bg->cpu_release(held);
-    if (!ok) return false;
+    if (!ok) {
+        ESP_LOGE(TAG, "CBG1 inflate failed");
+        return false;
+    }
     memset(&bg->dsc, 0, sizeof(bg->dsc));
     bg->dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
     bg->dsc.header.cf = LV_COLOR_FORMAT_RGB565;
@@ -117,6 +122,26 @@ static bool load_cbg1_slot(chick_bg_t *bg, chick_bg_id_t id)
     return ok;
 }
 
+void chick_bg_release_pixels(chick_bg_t *bg)
+{
+    if (!bg) return;
+    if (bg->img) {
+        lv_image_set_src(bg->img, NULL);
+        lv_obj_set_hidden(bg->img, true);
+    }
+    if (bg->pixels) {
+        bg_free(bg->pixels);
+        bg->pixels = NULL;
+    }
+    memset(&bg->dsc, 0, sizeof(bg->dsc));
+    bg->loaded = CHICK_BG_NONE;
+}
+
+size_t chick_bg_resident_bytes(const chick_bg_t *bg)
+{
+    return (bg && bg->pixels) ? (size_t)410u * 502u * 2u : 0u;
+}
+
 void chick_bg_init(chick_bg_t *bg, lv_obj_t *parent,
                    bool (*cpu_acquire)(void), void (*cpu_release)(bool))
 {
@@ -126,15 +151,12 @@ void chick_bg_init(chick_bg_t *bg, lv_obj_t *parent,
     bg->cpu_acquire = cpu_acquire;
     bg->cpu_release = cpu_release;
 
-    if (load_cbg1_slot(bg, CHICK_BG_COOP_NIGHT)) {
-        bg->img = lv_image_create(parent);
-        lv_image_set_src(bg->img, &bg->dsc);
-        lv_obj_set_pos(bg->img, 0, 0);
-        lv_obj_set_clickable(bg->img, false);
-        lv_obj_set_hidden(bg->img, true);
-    } else {
-        ESP_LOGE(TAG, "coop_sleep background decode failed");
-    }
+    /* Create the image slot only. Decode the active CBG1 later in apply()
+     * so summer meadow boot does not keep a 412 KB night buffer resident. */
+    bg->img = lv_image_create(parent);
+    lv_obj_set_pos(bg->img, 0, 0);
+    lv_obj_set_clickable(bg->img, false);
+    lv_obj_set_hidden(bg->img, true);
 }
 
 void chick_bg_bind_foreground(chick_bg_t *bg,
@@ -166,10 +188,12 @@ void chick_bg_apply(chick_bg_t *bg, chick_bg_id_t want, bool scene_paused, int g
     bool use_cbg = (want != CHICK_BG_SUMMER_LAYERED);
     if (use_cbg && bg->loaded != want) {
         if (!load_cbg1_slot(bg, want)) {
+            ESP_LOGE(TAG, "background decode failed, falling back to summer meadow");
             want = CHICK_BG_SUMMER_LAYERED;
             use_cbg = false;
         }
     }
+    if (!use_cbg) chick_bg_release_pixels(bg);
     bg->active = want;
     bool is_coop = (want == CHICK_BG_COOP_NIGHT || want == CHICK_BG_COOP_DAY);
     bool show_plants = (want == CHICK_BG_SUMMER_LAYERED);
