@@ -364,7 +364,9 @@ static void handle_catch_event(chick_catch_event_t cev, uint32_t now)
         chick_scene_apply_pending_anim();
         break;
     case CHICK_CATCH_EV_HIT:
-        watch_audio_play(CHICK_SFX_CATCH_HIT, s.catch_rt.combo, seed);
+        watch_audio_play(s.catch_rt.last_grade == CHICK_CATCH_GRADE_PERFECT ?
+                         CHICK_SFX_CATCH_PERFECT : CHICK_SFX_CATCH_HIT,
+                         s.catch_rt.combo, seed);
         chick_fsm_catch_react(&s.fsm, now, CHICK_CATCH_ACT_HIT, s.catch_rt.facing_left);
         if (chick_store_record_catch(&s.store, s.catch_rt.combo)) chick_store_save_nvs(&s.store);
         chick_scene_apply_pending_anim();
@@ -372,6 +374,11 @@ static void handle_catch_event(chick_catch_event_t cev, uint32_t now)
     case CHICK_CATCH_EV_MISS:
         watch_audio_play(CHICK_SFX_CATCH_MISS, 0, seed);
         chick_fsm_catch_react(&s.fsm, now, CHICK_CATCH_ACT_MISS, s.catch_rt.facing_left);
+        chick_scene_apply_pending_anim();
+        break;
+    case CHICK_CATCH_EV_STUNG:
+        watch_audio_play(CHICK_SFX_CATCH_STUNG, 0, seed);
+        chick_fsm_catch_react(&s.fsm, now, CHICK_CATCH_ACT_STUNG, s.catch_rt.facing_left);
         chick_scene_apply_pending_anim();
         break;
     case CHICK_CATCH_EV_CELEBRATE:

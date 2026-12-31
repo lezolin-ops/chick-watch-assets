@@ -86,19 +86,19 @@
     {
       "id": "10_catch_butterfly",
       "title": "白天抓蝴蝶微游戏 (11:00)",
-      "raw_rgb_sha256": "3195e4bd9ffb6611e76062758e9096fcceba6771b8dc70c1b5d2bfc5dc69dcdf",
+      "raw_rgb_sha256": "8d3bbe083583969ebd847af5462dd445fa886ca75e749692be98245ac675d5c1",
       "clock_contrast_ratio": 2.178,
       "mean_luma": 186.36,
-      "chick_yellow_px": 37276,
+      "chick_yellow_px": 37222,
       "label_safe_violations": 0
     },
     {
       "id": "11_night_catch_firefly",
       "title": "月夜拍萤火虫微游戏 (20:45)",
-      "raw_rgb_sha256": "63b7c0c99aa37d9297c70f266e578fd6960cedba5e92ae53ed4f344cb513abc8",
+      "raw_rgb_sha256": "bbb076346c6ae7d1f79b0889f3975800495e5063dea46def89ca3be5415f79ce",
       "clock_contrast_ratio": 13.869,
-      "mean_luma": 67.82,
-      "chick_yellow_px": 12654,
+      "mean_luma": 67.78,
+      "chick_yellow_px": 12609,
       "label_safe_violations": 0
     },
     {

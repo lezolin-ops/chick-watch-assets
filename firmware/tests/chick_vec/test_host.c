@@ -1130,6 +1130,44 @@ static void test_weather(void)
     puts("[PASS] Forecast, daylight, shelter, tap, puddle, clearing and night");
 }
 
+static void catch_hold_bug(chick_catch_t *c, float x, float y)
+{
+    c->bug_x = x;
+    c->bug_y = y;
+    c->orbit_rx = 0.0f;
+    c->orbit_ry = 0.0f;
+    c->hesitate_ms = 2000u;
+    c->bug_vx = 0.0f;
+    c->bug_vy = 0.0f;
+}
+
+static int16_t catch_tap_x_toward(float pet_x, bool facing_left)
+{
+    return (int16_t)(facing_left ? (pet_x - 40.0f) : (pet_x + 40.0f));
+}
+
+static bool catch_predict_apex_hit(const chick_catch_t *src, float pet_x, int16_t ground_y, float scale)
+{
+    chick_catch_t sim = *src;
+    for (int i = 0; i < 7; ++i) {
+        chick_catch_advance_orbit(&sim, 0.025f, pet_x);
+    }
+    bool face_left = sim.bug_x < pet_x;
+    return chick_catch_hit_distance(&sim, pet_x, ground_y, scale, face_left) <= 1.0f;
+}
+
+static chick_catch_event_t catch_tick_until_event(chick_catch_t *c, uint32_t *t, float pet_x,
+                                                 int16_t ground_y, bool night, int max_steps)
+{
+    chick_catch_event_t done = CHICK_CATCH_EV_NONE;
+    for (int step = 0; step < max_steps; ++step) {
+        *t += 10;
+        chick_catch_event_t r = chick_catch_tick(c, 10, *t, pet_x, ground_y, 1.0f, night, night, true, true);
+        if (r != CHICK_CATCH_EV_NONE) { done = r; break; }
+    }
+    return done;
+}
+
 static void test_catch_minigame(void)
 {
     chick_catch_t c;
@@ -1149,52 +1187,63 @@ static void test_catch_minigame(void)
     assert(!chick_catch_check_double_tap(&c, 220, 360, 3000, f.pet_x, f.ground_y, 1.0f, false, true));
     assert(chick_catch_check_double_tap(&c, 224, 364, 3250, f.pet_x, f.ground_y, 1.0f, false, true));
     assert(c.phase == CHICK_CATCH_FLYING && !c.firefly && c.engaged && c.bug_visible);
+    assert(c.bug_kind == BUG_NORMAL);
 
     /* Fly and catch 5 times in a row -> full combo celebration -> clean IDLE. */
     uint32_t t = 3250;
     for (uint8_t k = 1; k <= CHICK_CATCH_MAX_COMBO; ++k) {
-        bool entered_sweet = false;
-        for (int step = 0; step < 300; ++step) {
-            t += 33;
-            chick_catch_tick(&c, 33, t, f.pet_x, f.ground_y, 1.0f, false, false, true, true);
+        bool predicted = false;
+        bool face_left = false;
+        for (int step = 0; step < 800; ++step) {
+            t += 10;
+            chick_catch_tick(&c, 10, t, f.pet_x, f.ground_y, 1.0f, false, false, true, true);
             assert(c.bug_x >= CHICK_CATCH_X_MIN && c.bug_x <= CHICK_CATCH_X_MAX);
             assert(c.bug_y >= CHICK_CATCH_Y_MIN && c.bug_y <= CHICK_CATCH_Y_MAX);
-            if (c.in_sweet_spot) { entered_sweet = true; break; }
+            if (c.bug_kind == BUG_BEE) {
+                /* Restraint path is covered separately; skip bees in the combo chain. */
+                c.force_next_normal = true;
+                chick_catch_setup_bug(&c, f.pet_x, f.ground_y, 1.0f, false);
+                continue;
+            }
+            if (c.phase == CHICK_CATCH_FLYING && catch_predict_apex_hit(&c, f.pet_x, f.ground_y, 1.0f)) {
+                predicted = true;
+                face_left = c.bug_x < f.pet_x;
+                break;
+            }
         }
-        assert(entered_sweet);
+        assert(predicted);
         chick_catch_event_t ev = CHICK_CATCH_EV_NONE;
-        assert(chick_catch_on_tap(&c, 205, 350, f.pet_x, f.ground_y, 1.0f, &ev));
-        assert(ev == CHICK_CATCH_EV_POUNCE && c.phase == CHICK_CATCH_POUNCE && c.pounce_will_hit);
+        assert(chick_catch_on_tap(&c, catch_tap_x_toward(f.pet_x, face_left), 350, f.pet_x, f.ground_y, 1.0f, &ev));
+        assert(ev == CHICK_CATCH_EV_POUNCE && c.phase == CHICK_CATCH_POUNCE);
         chick_fsm_catch_react(&f, t, CHICK_CATCH_ACT_POUNCE, c.facing_left);
         assert(f.state == CHICK_STATE_ACTIVITY && f.activity == CHICK_FLUTTER);
 
         bool saw_jump = false;
+        bool saw_hitstop = false;
         chick_catch_event_t done_ev = CHICK_CATCH_EV_NONE;
-        for (int step = 0; step < 30; ++step) {
-            t += 33;
-            chick_catch_event_t r = chick_catch_tick(&c, 33, t, f.pet_x, f.ground_y, 1.0f, false, false, true, true);
+        for (int step = 0; step < 80; ++step) {
+            t += 10;
+            chick_catch_event_t r = chick_catch_tick(&c, 10, t, f.pet_x, f.ground_y, 1.0f, false, false, true, true);
             if (c.jump_offset_y > 10.0f) saw_jump = true;
+            if (c.hitstop_ms > 0) saw_hitstop = true;
             if (r != CHICK_CATCH_EV_NONE) { done_ev = r; break; }
         }
-        assert(saw_jump && c.combo == k && c.particle_count >= 8u);
+        assert(saw_jump && saw_hitstop && c.combo == k && c.particle_count >= 8u);
         if (k < CHICK_CATCH_MAX_COMBO) {
             assert(done_ev == CHICK_CATCH_EV_HIT && c.phase == CHICK_CATCH_HIT);
             chick_fsm_catch_react(&f, t, CHICK_CATCH_ACT_HIT, c.facing_left);
             assert(f.pending_cmd.clip_id == CHICK_CLIP_HAPPY);
-            /* Advance through HIT delay to next butterfly */
-            for (int step = 0; step < 35 && c.phase != CHICK_CATCH_FLYING; ++step) {
-                t += 33;
-                chick_catch_tick(&c, 33, t, f.pet_x, f.ground_y, 1.0f, false, false, true, true);
+            for (int step = 0; step < 120 && c.phase != CHICK_CATCH_FLYING; ++step) {
+                t += 10;
+                chick_catch_tick(&c, 10, t, f.pet_x, f.ground_y, 1.0f, false, false, true, true);
             }
             assert(c.phase == CHICK_CATCH_FLYING);
         } else {
             assert(done_ev == CHICK_CATCH_EV_CELEBRATE && c.phase == CHICK_CATCH_CELEBRATE);
-            assert(c.particle_count == CHICK_CATCH_MAX_PARTICLES);
-            /* Advance through celebration -> IDLE */
             chick_catch_event_t end_ev = CHICK_CATCH_EV_NONE;
-            for (int step = 0; step < 70 && c.phase != CHICK_CATCH_IDLE; ++step) {
-                t += 33;
-                end_ev = chick_catch_tick(&c, 33, t, f.pet_x, f.ground_y, 1.0f, false, false, true, true);
+            for (int step = 0; step < 200 && c.phase != CHICK_CATCH_IDLE; ++step) {
+                t += 10;
+                end_ev = chick_catch_tick(&c, 10, t, f.pet_x, f.ground_y, 1.0f, false, false, true, true);
             }
             assert(end_ev == CHICK_CATCH_EV_END && c.phase == CHICK_CATCH_IDLE && c.combo == 0);
         }
@@ -1205,26 +1254,23 @@ static void test_catch_minigame(void)
     assert(chick_catch_spawn(&c, f.pet_x, f.ground_y, 1.0f, true, true));
     assert(c.firefly);
     for (int m = 1; m <= 2; ++m) {
-        /* Force bug outside sweet spot and tap */
-        c.bug_x = CHICK_CATCH_X_MIN;
-        c.bug_y = CHICK_CATCH_Y_MIN;
-        c.in_sweet_spot = false;
+        catch_hold_bug(&c, CHICK_CATCH_X_MIN, CHICK_CATCH_Y_MIN);
         chick_catch_event_t ev = CHICK_CATCH_EV_NONE;
         assert(chick_catch_on_tap(&c, 200, 340, f.pet_x, f.ground_y, 1.0f, &ev));
-        assert(ev == CHICK_CATCH_EV_POUNCE && !c.pounce_will_hit);
+        assert(ev == CHICK_CATCH_EV_POUNCE);
         chick_catch_event_t miss_ev = CHICK_CATCH_EV_NONE;
-        for (int step = 0; step < 30; ++step) {
-            t += 33;
-            chick_catch_event_t r = chick_catch_tick(&c, 33, t, f.pet_x, f.ground_y, 1.0f, true, true, true, true);
+        for (int step = 0; step < 80; ++step) {
+            t += 10;
+            chick_catch_event_t r = chick_catch_tick(&c, 10, t, f.pet_x, f.ground_y, 1.0f, true, true, true, true);
             assert(c.jump_offset_y <= 12.1f);
             if (r != CHICK_CATCH_EV_NONE) { miss_ev = r; break; }
         }
         assert(miss_ev == CHICK_CATCH_EV_MISS && c.misses == (uint8_t)m);
         chick_fsm_catch_react(&f, t, CHICK_CATCH_ACT_HIT, false);
         assert(f.pending_cmd.clip_id == CHICK_CLIP_PROUD);
-        for (int step = 0; step < 40; ++step) {
-            t += 33;
-            chick_catch_event_t r = chick_catch_tick(&c, 33, t, f.pet_x, f.ground_y, 1.0f, true, true, true, true);
+        for (int step = 0; step < 120; ++step) {
+            t += 10;
+            chick_catch_event_t r = chick_catch_tick(&c, 10, t, f.pet_x, f.ground_y, 1.0f, true, true, true, true);
             if (m == 2 && r == CHICK_CATCH_EV_END) break;
             if (m == 1 && c.phase == CHICK_CATCH_FLYING) break;
         }
@@ -1241,7 +1287,214 @@ static void test_catch_minigame(void)
                             205, 446, 1.0f, false, false, true, true) == CHICK_CATCH_EV_END);
     assert(c.phase == CHICK_CATCH_IDLE);
 
-    puts("[PASS] Butterfly/firefly catch mini-game: spawn, sweet-spot, 5-combo, 2-miss, night, rain & timeout");
+    puts("[PASS] Butterfly/firefly catch mini-game: spawn, lead-time 5-combo, 2-miss, night, rain & timeout");
+}
+
+static void test_catch_arcade_skill(void)
+{
+    chick_catch_t c;
+    chick_fsm_t f;
+    chick_fsm_init(&f, 1000, 10, 42);
+    uint32_t t = 4000;
+    float pet_x = f.pet_x;
+    int16_t gy = f.ground_y;
+    float lunge_r = chick_catch_lunge_x(pet_x, false, 1.0f);
+    float target_y = chick_catch_target_y(gy, 1.0f);
+
+    /* 1. Lead-time apex: bug keeps moving during 0..175ms; wrong-direction tap misses. */
+    assert(chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true));
+    float start_x = c.bug_x, start_y = c.bug_y;
+    chick_catch_event_t ev = CHICK_CATCH_EV_NONE;
+    bool face_left = c.bug_x < pet_x;
+    assert(chick_catch_on_tap(&c, catch_tap_x_toward(pet_x, face_left), 350, pet_x, gy, 1.0f, &ev));
+    for (int i = 0; i < 10; ++i) {
+        t += 10;
+        chick_catch_tick(&c, 10, t, pet_x, gy, 1.0f, false, false, true, true);
+    }
+    assert(c.phase == CHICK_CATCH_POUNCE && !c.apex_resolved);
+    assert(fabsf(c.bug_x - start_x) > 0.4f || fabsf(c.bug_y - start_y) > 0.4f);
+
+    assert(chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true));
+    /* Place the bug far enough right that only a rightward pounce can reach it. */
+    catch_hold_bug(&c, pet_x + 50.0f, target_y);
+    assert(chick_catch_hit_distance(&c, pet_x, gy, 1.0f, false) <= 1.0f);
+    assert(chick_catch_hit_distance(&c, pet_x, gy, 1.0f, true) > 1.0f);
+    assert(chick_catch_on_tap(&c, (int16_t)(pet_x - 40.0f), 350, pet_x, gy, 1.0f, &ev));
+    assert(c.facing_left);
+    chick_catch_event_t miss_ev = catch_tick_until_event(&c, &t, pet_x, gy, false, 80);
+    assert(c.apex_resolved && !c.pounce_will_hit);
+    assert(miss_ev == CHICK_CATCH_EV_MISS && c.misses == 1);
+
+    /* Center tap defaults to the bug's side. */
+    assert(chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true));
+    c.bug_x = pet_x + 50.0f;
+    assert(chick_catch_on_tap(&c, (int16_t)pet_x, 350, pet_x, gy, 1.0f, &ev));
+    assert(!c.facing_left);
+
+    /* 2. Perfect vs Good grading and shrinking hitboxes with combo. */
+    float rx0, ry0, rx3, ry3;
+    chick_catch_hit_radii(0, 1.0f, &rx0, &ry0);
+    chick_catch_hit_radii(3, 1.0f, &rx3, &ry3);
+    assert(rx0 > rx3 && ry0 > ry3);
+    assert(rx3 >= 32.0f && ry3 >= 22.0f);
+
+    assert(chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true));
+    catch_hold_bug(&c, lunge_r, target_y);
+    assert(chick_catch_on_tap(&c, catch_tap_x_toward(pet_x, false), 350, pet_x, gy, 1.0f, &ev));
+    for (int i = 0; i < 20 && !c.apex_resolved; ++i) {
+        t += 10;
+        chick_catch_tick(&c, 10, t, pet_x, gy, 1.0f, false, false, true, true);
+    }
+    assert(c.apex_resolved && c.last_grade == CHICK_CATCH_GRADE_PERFECT && c.pounce_will_hit);
+
+    assert(chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true));
+    catch_hold_bug(&c, lunge_r + rx0 * 0.70f, target_y);
+    float d_good = chick_catch_hit_distance(&c, pet_x, gy, 1.0f, false);
+    assert(d_good > CHICK_CATCH_PERFECT_D && d_good <= 1.0f);
+    assert(chick_catch_on_tap(&c, catch_tap_x_toward(pet_x, false), 350, pet_x, gy, 1.0f, &ev));
+    for (int i = 0; i < 20 && !c.apex_resolved; ++i) {
+        t += 10;
+        chick_catch_tick(&c, 10, t, pet_x, gy, 1.0f, false, false, true, true);
+    }
+    assert(c.apex_resolved && c.last_grade == CHICK_CATCH_GRADE_GOOD);
+
+    /* Combo shrink: a point that was Good at combo 0 falls outside at combo 3. */
+    chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true);
+    c.combo = 3;
+    catch_hold_bug(&c, lunge_r + rx0 * 0.92f, target_y);
+    assert(chick_catch_hit_distance(&c, pet_x, gy, 1.0f, false) > 1.0f);
+
+    /* 3. BUG_BEE restraint vs sting. */
+    chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true);
+    assert(c.bug_kind == BUG_NORMAL); /* combo 0 never rolls bee/golden */
+    c.combo = 2;
+    c.bug_kind = BUG_BEE;
+    c.last_was_bee = true;
+    uint8_t combo_before = c.combo;
+    t += 10;
+    chick_catch_tick(&c, CHICK_CATCH_BEE_MS + 20, t + CHICK_CATCH_BEE_MS + 20, pet_x, gy, 1.0f, false, false, true, true);
+    assert(c.phase == CHICK_CATCH_FLYING && c.combo == combo_before);
+    assert(c.bug_kind == BUG_NORMAL);
+
+    int bees = 0, golds = 0, normals = 0, bee_streak = 0, max_bee_streak = 0;
+    for (uint32_t seed = 1; seed <= 400; ++seed) {
+        chick_catch_init(&c, 1000, seed);
+        chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true);
+        assert(c.bug_kind == BUG_NORMAL);
+        c.combo = 1;
+        c.last_was_bee = false;
+        chick_catch_setup_bug(&c, pet_x, gy, 1.0f, false);
+        if (c.bug_kind == BUG_BEE) { bees++; bee_streak = 1; }
+        else { bee_streak = 0; if (c.bug_kind == BUG_GOLDEN) golds++; else normals++; }
+        chick_catch_bug_kind_t prev = c.bug_kind;
+        c.combo = 2;
+        chick_catch_setup_bug(&c, pet_x, gy, 1.0f, false);
+        if (c.bug_kind == BUG_BEE) {
+            bees++;
+            bee_streak = (prev == BUG_BEE) ? 2 : 1;
+            if (bee_streak > max_bee_streak) max_bee_streak = bee_streak;
+        }
+    }
+    assert(bees > 20 && golds > 10 && normals > 20);
+    assert(max_bee_streak <= 1);
+
+    chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true);
+    c.combo = 2;
+    c.bug_kind = BUG_BEE;
+    catch_hold_bug(&c, lunge_r, target_y);
+    assert(chick_catch_on_tap(&c, catch_tap_x_toward(pet_x, false), 350, pet_x, gy, 1.0f, &ev));
+    chick_catch_event_t stung = CHICK_CATCH_EV_NONE;
+    for (int i = 0; i < 30; ++i) {
+        t += 10;
+        chick_catch_event_t r = chick_catch_tick(&c, 10, t, pet_x, gy, 1.0f, false, false, true, true);
+        if (r == CHICK_CATCH_EV_STUNG) { stung = r; break; }
+    }
+    assert(stung == CHICK_CATCH_EV_STUNG && c.combo == 0 && c.misses == 1);
+    chick_fsm_catch_react(&f, t, CHICK_CATCH_ACT_STUNG, c.facing_left);
+    assert(f.pending_cmd.clip_id == CHICK_CLIP_SURPRISE);
+
+    /* 4. Golden butterfly: 1.38x speed, +2 score, doubled particle burst. */
+    chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true);
+    float base_spd = chick_catch_orbit_speed(&c);
+    c.bug_kind = BUG_GOLDEN;
+    float gold_spd = chick_catch_orbit_speed(&c);
+    assert(fabsf(gold_spd / base_spd - 1.38f) < 0.001f);
+    c.combo = 0;
+    catch_hold_bug(&c, lunge_r, target_y);
+    uint16_t score_before = c.score;
+    assert(chick_catch_on_tap(&c, catch_tap_x_toward(pet_x, false), 350, pet_x, gy, 1.0f, &ev));
+    bool saw_stop = false;
+    for (int i = 0; i < 40; ++i) {
+        t += 10;
+        chick_catch_tick(&c, 10, t, pet_x, gy, 1.0f, false, false, true, true);
+        if (c.hitstop_ms > 0) {
+            saw_stop = true;
+            assert(c.particle_count == 0);
+        }
+        if (saw_stop && c.hitstop_ms == 0 && c.particle_count > 0) break;
+    }
+    assert(c.score == score_before + 2u);
+    assert(c.particle_count == 24u); /* Perfect 12 doubled for golden */
+
+    /* 5. combo >= 2 feint dash and pause-reverse. */
+    chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true);
+    c.combo = 2;
+    chick_catch_setup_bug(&c, pet_x, gy, 1.0f, false);
+    bool saw_dash = false, saw_reverse = false;
+    float dir_before = c.orbit_dir;
+    for (int i = 0; i < 800 && !(saw_dash && saw_reverse); ++i) {
+        t += 10;
+        chick_catch_tick(&c, 10, t, pet_x, gy, 1.0f, false, false, true, true);
+        if (c.feint_kind == 1u) {
+            float dashed = chick_catch_orbit_speed(&c);
+            c.feint_kind = 0;
+            float undash = chick_catch_orbit_speed(&c);
+            c.feint_kind = 1u;
+            assert(fabsf(dashed / undash - 1.75f) < 0.001f);
+            saw_dash = true;
+        }
+        if (c.feint_kind == 2u && c.hesitate_ms == 0 && c.orbit_dir == -dir_before) {
+            saw_reverse = true;
+        }
+        if (c.feint_kind == 0) dir_before = c.orbit_dir;
+    }
+    assert(saw_dash && saw_reverse);
+
+    /* 6. 70ms hit-stop freeze, then 12 vs 8 particle burst. */
+    chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true);
+    catch_hold_bug(&c, lunge_r, target_y);
+    assert(chick_catch_on_tap(&c, catch_tap_x_toward(pet_x, false), 350, pet_x, gy, 1.0f, &ev));
+    for (int i = 0; i < 20 && c.hitstop_ms == 0; ++i) {
+        t += 10;
+        chick_catch_tick(&c, 10, t, pet_x, gy, 1.0f, false, false, true, true);
+    }
+    assert(c.hitstop_ms > 0 && c.hitstop_ms <= CHICK_CATCH_HITSTOP_MS);
+    float freeze_x = c.bug_x, freeze_y = c.bug_y, freeze_jump = c.jump_offset_y, freeze_dx = c.pounce_dx;
+    uint16_t stop_left = c.hitstop_ms;
+    t += 10;
+    chick_catch_tick(&c, 10, t, pet_x, gy, 1.0f, false, false, true, true);
+    assert(c.bug_x == freeze_x && c.bug_y == freeze_y);
+    assert(c.jump_offset_y == freeze_jump && c.pounce_dx == freeze_dx);
+    assert(c.particle_count == 0);
+    assert(c.hitstop_ms < stop_left);
+    for (int i = 0; i < 12 && c.particle_count == 0; ++i) {
+        t += 10;
+        chick_catch_tick(&c, 10, t, pet_x, gy, 1.0f, false, false, true, true);
+    }
+    assert(c.particle_count == 12u); /* Perfect burst */
+
+    chick_catch_spawn(&c, pet_x, gy, 1.0f, false, true);
+    float rx, ry;
+    chick_catch_hit_radii(0, 1.0f, &rx, &ry);
+    catch_hold_bug(&c, lunge_r + rx * 0.70f, target_y);
+    assert(chick_catch_on_tap(&c, catch_tap_x_toward(pet_x, false), 350, pet_x, gy, 1.0f, &ev));
+    for (int i = 0; i < 40 && c.particle_count == 0; ++i) {
+        t += 10;
+        chick_catch_tick(&c, 10, t, pet_x, gy, 1.0f, false, false, true, true);
+    }
+    assert(c.last_grade == CHICK_CATCH_GRADE_GOOD && c.particle_count == 8u);
+
+    puts("[PASS] Catch arcade skill: lead-time, direction, Perfect/Good, bee, golden, feint, hit-stop");
 }
 
 static void test_day_coop_feed(void)
@@ -1509,7 +1762,46 @@ static void test_sfx_synthesizer(void)
     chick_sfx_start(&syn, CHICK_SFX_NONE, 0, 1u);
     assert(!chick_sfx_is_active(&syn));
 
-    puts("[PASS] Procedural chick SFX synth: all 11 events, click-free, chunk-exact, variation, headroom");
+    /* 6. Combo pitch rises from combo 1 -> 5; Perfect is brighter; Stung is a low buzz-thud. */
+    int16_t hit1[1024], hit5[1024], perfect[1024], stung[1024];
+    chick_sfx_start(&syn, CHICK_SFX_CATCH_HIT, 1, 11u);
+    size_t n1 = chick_sfx_render(&syn, hit1, 1024, 80);
+    chick_sfx_start(&syn, CHICK_SFX_CATCH_HIT, 5, 11u);
+    size_t n5 = chick_sfx_render(&syn, hit5, 1024, 80);
+    chick_sfx_start(&syn, CHICK_SFX_CATCH_PERFECT, 3, 11u);
+    size_t np = chick_sfx_render(&syn, perfect, 1024, 80);
+    chick_sfx_start(&syn, CHICK_SFX_CATCH_STUNG, 0, 11u);
+    size_t ns = chick_sfx_render(&syn, stung, 1024, 80);
+    assert(n1 > 400 && n5 > 400 && np > 400 && ns > 400);
+    int z1 = 0, z5 = 0, zp = 0;
+    int64_t e_hit = 0, e_perfect = 0;
+    for (size_t i = 1; i < 800; ++i) {
+        if ((hit1[i - 1] < 0) != (hit1[i] < 0)) z1++;
+        if ((hit5[i - 1] < 0) != (hit5[i] < 0)) z5++;
+        if ((perfect[i - 1] < 0) != (perfect[i] < 0)) zp++;
+        e_hit += (int64_t)hit1[i] * hit1[i];
+        e_perfect += (int64_t)perfect[i] * perfect[i];
+    }
+    assert(z5 > z1);
+    assert(zp > z1);
+    assert(e_perfect > e_hit);
+
+    /* Stung is a low buzz-thud: more energy near 140 Hz than near 1.2 kHz. */
+    double g_low = 0.0, g_high = 0.0;
+    {
+        double coeff_l = 2.0 * cos(2.0 * 3.141592653589793 * 140.0 / (double)CHICK_SFX_SAMPLE_RATE);
+        double coeff_h = 2.0 * cos(2.0 * 3.141592653589793 * 1200.0 / (double)CHICK_SFX_SAMPLE_RATE);
+        double sl0 = 0, sl1 = 0, sl2 = 0, sh0 = 0, sh1 = 0, sh2 = 0;
+        for (size_t i = 0; i < 800; ++i) {
+            sl0 = (double)stung[i] + coeff_l * sl1 - sl2; sl2 = sl1; sl1 = sl0;
+            sh0 = (double)stung[i] + coeff_h * sh1 - sh2; sh2 = sh1; sh1 = sh0;
+        }
+        g_low = sl1 * sl1 + sl2 * sl2 - coeff_l * sl1 * sl2;
+        g_high = sh1 * sh1 + sh2 * sh2 - coeff_h * sh1 * sh2;
+    }
+    assert(g_low > g_high * 1.4);
+
+    puts("[PASS] Procedural chick SFX synth: all events, click-free, chunk-exact, combo pitch, perfect & stung");
 }
 
 static void test_store_and_seasons(void)
@@ -1574,6 +1866,7 @@ int main(void)
     test_daily_life();
     test_weather();
     test_catch_minigame();
+    test_catch_arcade_skill();
     test_day_coop_feed();
     test_redteam_regressions();
     test_sfx_synthesizer();

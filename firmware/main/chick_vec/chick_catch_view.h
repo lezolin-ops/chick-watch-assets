@@ -50,7 +50,7 @@ static bool catch_bug_bounds(const chick_catch_t *c, lv_area_t *out)
     if (c->bug_visible && c->bug_opa > 0) {
         int cx = (int)(c->bug_x + 0.5f);
         int cy = (int)(c->bug_y + 0.5f);
-        catch_area_union(out, &has, cx - 34, cy - 28, cx + 34, cy + 28);
+        catch_area_union(out, &has, cx - 38, cy - 32, cx + 38, cy + 32);
         if (c->firefly) {
             int tx = cx - (int)(c->bug_vx * 0.11f);
             int ty = cy - (int)(c->bug_vy * 0.11f);
@@ -65,7 +65,7 @@ static bool catch_particles_bounds(const chick_catch_t *c, lv_area_t *out)
     bool has = false;
     for (uint8_t i = 0; i < c->particle_count; ++i) {
         const chick_catch_particle_t *p = &c->particles[i];
-        int r = (int)p->size + 2;
+        int r = (int)p->size + (p->star ? 5 : 2);
         catch_area_union(out, &has, (int)p->x - r, (int)p->y - r, (int)p->x + r, (int)p->y + r);
     }
     return has;
@@ -134,6 +134,31 @@ static void catch_sparkle(lv_layer_t *l, int x, int y, int arm, uint32_t color, 
     catch_box(l, x - 1, y - 1, 3, 3, 1, 0xffffff, opa * 220 / 255);
 }
 
+static void catch_draw_bee(lv_layer_t *l, const chick_catch_t *c)
+{
+    int cx = (int)(c->bug_x + 0.5f);
+    int cy = (int)(c->bug_y + 0.5f);
+    int opa = c->bug_opa;
+    float flap = 0.28f + 0.72f * fabsf(sinf(c->wing_phase));
+    int ww = (int)(11.0f * flap + 0.5f);
+    int wh = (int)(7.0f + 0.5f);
+    if (ww < 3) ww = 3;
+
+    /* High-frequency translucent wings */
+    catch_box(l, cx - ww - 1, cy - wh - 2, ww, wh, LV_RADIUS_CIRCLE, 0xf4f7ff, opa * 170 / 255);
+    catch_box(l, cx + 2,      cy - wh - 2, ww, wh, LV_RADIUS_CIRCLE, 0xf4f7ff, opa * 170 / 255);
+
+    /* Yellow-black striped abdomen: readable at a glance as a risk target */
+    catch_box(l, cx - 7, cy - 5, 14, 11, LV_RADIUS_CIRCLE, 0xffd84a, opa);
+    catch_box(l, cx - 6, cy - 4, 3, 9, 1, 0x2a2114, opa);
+    catch_box(l, cx - 1, cy - 4, 3, 9, 1, 0x2a2114, opa);
+    catch_box(l, cx + 4, cy - 4, 3, 9, 1, 0x2a2114, opa);
+    catch_box(l, cx - 3, cy - 8, 6, 5, LV_RADIUS_CIRCLE, 0x3a2a16, opa);
+    if (c->firefly) {
+        catch_box(l, cx - 12, cy - 12, 24, 24, LV_RADIUS_CIRCLE, 0xffe27a, opa * 36 / 255);
+    }
+}
+
 static void catch_draw_butterfly(lv_layer_t *l, const chick_catch_t *c)
 {
     /* Soft illustrated palettes harmonized with the meadow & chick */
@@ -143,6 +168,11 @@ static void catch_draw_butterfly(lv_layer_t *l, const chick_catch_t *c)
     uint32_t out_c = wing_outer[c->color_idx % 3u];
     uint32_t in_c  = wing_inner[c->color_idx % 3u];
     uint32_t dot_c = wing_dot[c->color_idx % 3u];
+    if (c->bug_kind == BUG_GOLDEN) {
+        out_c = 0xffc43a;
+        in_c = 0xfff1a0;
+        dot_c = 0xffffff;
+    }
 
     int cx = (int)(c->bug_x + 0.5f);
     int cy = (int)(c->bug_y + 0.5f);
@@ -151,6 +181,7 @@ static void catch_draw_butterfly(lv_layer_t *l, const chick_catch_t *c)
     float flap = 0.36f + 0.64f * fabsf(sinf(c->wing_phase));
     float lift = sinf(c->wing_phase * 2.0f) * 1.8f;
     float boost = (c->in_sweet_spot && c->phase == CHICK_CATCH_FLYING) ? 1.12f : 1.0f;
+    if (c->bug_kind == BUG_GOLDEN) boost *= 1.08f;
 
     int uw = (int)(13.0f * flap * boost + 0.5f);
     int uh = (int)(11.0f * boost + 0.5f);
@@ -208,6 +239,7 @@ static void catch_draw_firefly(lv_layer_t *l, const chick_catch_t *c)
     int cy = (int)(c->bug_y + 0.5f);
     float pulse = 0.65f + 0.35f * sinf(c->wing_phase);
     float boost = c->in_sweet_spot ? 1.22f : 1.0f;
+    if (c->bug_kind == BUG_GOLDEN) boost *= 1.12f;
     int opa = (int)((float)c->bug_opa * pulse);
 
     int r_outer = (int)(16.0f * boost);
@@ -268,7 +300,8 @@ static void catch_view_draw_cb(lv_event_t *e)
     if (c->bug_visible && c->bug_opa > 0) {
         lv_area_t bb;
         if (catch_bug_bounds(c, &bb) && catch_hits(clip, bb.x1, bb.y1, bb.x2, bb.y2)) {
-            if (c->firefly) catch_draw_firefly(l, c);
+            if (c->bug_kind == BUG_BEE) catch_draw_bee(l, c);
+            else if (c->firefly) catch_draw_firefly(l, c);
             else catch_draw_butterfly(l, c);
         }
     }
@@ -277,7 +310,8 @@ static void catch_view_draw_cb(lv_event_t *e)
         const chick_catch_particle_t *p = &c->particles[i];
         int opa = 255 - (int)((uint32_t)p->age_ms * 255u / (p->life_ms ? p->life_ms : 1u));
         int sz = p->size;
-        catch_box(l, (int)p->x - sz / 2, (int)p->y - sz / 2, sz, sz, LV_RADIUS_CIRCLE, p->color, opa);
+        if (p->star) catch_sparkle(l, (int)p->x, (int)p->y, sz, p->color, opa);
+        else catch_box(l, (int)p->x - sz / 2, (int)p->y - sz / 2, sz, sz, LV_RADIUS_CIRCLE, p->color, opa);
     }
 
     if (c->badge_ms && c->combo > 0 && v->fsm) {
