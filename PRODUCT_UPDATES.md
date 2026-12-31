@@ -7,6 +7,17 @@
 ## 更新记录
 
 
+### PU-128 · 2026-12-31 · 设计素材 · 衣橱穿戴贴片清理、45° 基准帧入库与 `wear_45` 绘制交接
+
+- **具体变化**：
+  - 用已验收的清理稿覆盖 16 张衣橱 PNG：`docs/design/wardrobe/wear/` 5 张正面穿戴、`wear_side/` 8 张侧身穿戴（含修好的 `wear_side/sunglasses.png` 与 `wear_side/plaid_scarf.png`）、`sprites/` 3 张（含补全对称双镜片的 `sprites/sunglasses.png`）。覆盖后宽高与原文件完全一致，其余衣橱文件未改。
+  - 新增 45° 基准帧目录 `docs/design/wardrobe/base_45/`：`profile_rest` 第 300 帧的 1× / 2× / 品红底，以及 `turn` 第 269 帧，供后续绘制第三视角穿戴贴片对齐。
+  - 新增可复用抠图清理脚本 `firmware/tools/clean_wardrobe_sprites.py`。
+  - 新增中文交接文档 `docs/design/wardrobe/HANDOFF_WEAR_45.md`，说明为何需要 `wear_45/`、必读路径、8 张 496×558 交付规格与抠图验收规则。
+- **原因或依据**：正面与侧面贴片无法对齐 `profile_rest` / `look` / `turn` / `preen` 等 45° 四分之三侧面动作；当前固件因此在穿戴头饰或颈饰时跳过这些动作。先把清理后的正/侧素材、45° 底图和绘制说明放进仓库，再制作缺失的 8 张 `wear_45/*.png`。
+- **状态**：**设计素材已入库（待 `wear_45` 绘制与 2× 对齐验收）**。本次未重打包 `chick_wardrobe.bin`，未改固件运行时，真机换装观感仍以既有打包资源为准。
+- **相关文件**：`docs/design/wardrobe/wear/`、`docs/design/wardrobe/wear_side/`、`docs/design/wardrobe/sprites/`、`docs/design/wardrobe/base_45/`、`docs/design/wardrobe/HANDOFF_WEAR_45.md`、`firmware/tools/clean_wardrobe_sprites.py`。
+
 ### PU-127 · 2026-12-27 · 功能 · 固件与模拟器接入设置页「小鸡衣橱」与 4 套日常装正面/侧身实时换装
 
 - **用户可见新能力**：
