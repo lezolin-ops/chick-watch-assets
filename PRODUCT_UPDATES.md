@@ -7,6 +7,17 @@
 ## 更新记录
 
 
+### PU-132 · 2027-01-01 · 功能 · 对战原型接入螳螂/小鸟正式精灵与净化视觉
+
+- **用户可见变化**：
+  - 第 2、3 关 Boss 改为正式 4 姿势透明精灵 `battle_mantis_sheet.png`、`battle_bird_sheet.png`，右上角头像固定用第 0 帧。
+  - 蓄力和红色「危」时，Boss 眼睛会出现琥珀微光；击败后散出金色净化光屑。
+  - 风刃、羽箭和滚石改为柔和手绘光效；第 3 关夜景去掉月亮圆盘。
+  - 世界观与 4 阶战斗进化定稿图收入 `docs/design/battle/`。日常表盘仍是原版萌鸡，本次只更新对战原型画面。
+- **原因或依据**：Joe 要求把定稿 Boss 美术、进化概念图、世界观文档和最新可玩原型视觉同步进 PR #5。
+- **状态**：**已实现（待验收）**。本地无头浏览器确认三张 Boss 精灵 `naturalWidth = 640`，页面无控制台错误；未做真机验收。
+- **相关文件**：`docs/battle_prototype.html`、`docs/battle_mantis_sheet.png`、`docs/battle_bird_sheet.png`、`docs/design/battle/BATTLE_WORLDVIEW_FRAMEWORK.md`、`docs/design/battle/chick_battle_evolution_4stages_final_v4.png`。
+
 ### PU-131 · 2027-01-01 · 功能 · 对战原型三关 Boss 第一阶段即使用招牌技能
 
 - **用户可见变化**（`docs/battle_prototype.html`）：

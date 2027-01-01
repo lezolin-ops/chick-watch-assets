@@ -2267,6 +2267,124 @@
       beetleSheet.onload = () => { beetleSheetReady = true; };
       beetleSheet.src = "./battle_beetle_sheet.png";
 
+      const BOSS_CELL = 160;
+      const mantisSheet = new Image();
+      let mantisSheetReady = false;
+      mantisSheet.onload = () => { mantisSheetReady = true; };
+      mantisSheet.src = "./battle_mantis_sheet.png";
+      const birdSheet = new Image();
+      let birdSheetReady = false;
+      birdSheet.onload = () => { birdSheetReady = true; };
+      birdSheet.src = "./battle_bird_sheet.png";
+
+      const BOSS_EYES = {
+        0: [[57, 110], [38, 110], [62, 114], [50, 100]],
+        1: [[68, 82], [58, 98], [70, 110], [62, 96]],
+        2: [[66, 68], [44, 122], [32, 104], [40, 92]]
+      };
+      const purifyFx = { stage: -1, born: 0, x: 0, y: 0, motes: [] };
+
+      function bossSheetFor(stageId) {
+        if (stageId === 1 && mantisSheetReady) return mantisSheet;
+        if (stageId === 2 && birdSheetReady) return birdSheet;
+        return null;
+      }
+
+      function bossSpritePose(stageId, isAvatar) {
+        if (isAvatar) return 0;
+        if (state.enemyHp <= 0 || state.mode === "STAGGER" || state.enemy.hurtMs > 0) return 3;
+        if (state.mode === "ENEMY_TELL") return 1;
+        if ((state.mode === "ENEMY_RING" && state.ring.active) || state.enemy.attackMs > 0) return 2;
+        return 0;
+      }
+
+      function drawBossCell(stageId, pose, drawSize, flash) {
+        const sheet = bossSheetFor(stageId);
+        if (!sheet) return false;
+        const dx = -drawSize / 2;
+        const dy = -drawSize * 0.66;
+        ctx.save();
+        if (flash) ctx.filter = "brightness(2.8) contrast(1.15)";
+        else if (state.ring.unblockable && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING")) {
+          ctx.filter = "sepia(0.35) saturate(1.4) brightness(1.05)";
+        }
+        ctx.drawImage(sheet, pose * BOSS_CELL, 0, BOSS_CELL, BOSS_CELL, dx, dy, drawSize, drawSize);
+        ctx.restore();
+        return true;
+      }
+
+      function drawMindGlint(x, y, size) {
+        const pulse = 0.55 + 0.45 * Math.sin(state.clockMs * 0.018);
+        const s = size * (0.85 + pulse * 0.35);
+        ctx.save();
+        ctx.translate(x, y);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 2.4);
+        g.addColorStop(0, "rgba(255,214,110," + (0.55 * pulse) + ")");
+        g.addColorStop(1, "rgba(255,190,70,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, s * 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,236,170," + (0.75 + 0.25 * pulse) + ")";
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 1.7); ctx.quadraticCurveTo(s * 0.28, -s * 0.28, s * 1.7, 0);
+        ctx.quadraticCurveTo(s * 0.28, s * 0.28, 0, s * 1.7);
+        ctx.quadraticCurveTo(-s * 0.28, s * 0.28, -s * 1.7, 0);
+        ctx.quadraticCurveTo(-s * 0.28, -s * 0.28, 0, -s * 1.7);
+        ctx.fill();
+        ctx.fillStyle = "#fffbe8";
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.38, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function bossWindupGlintActive() {
+        if (state.enemyHp <= 0) return false;
+        if (state.mode === "ENEMY_TELL") return true;
+        if (state.mode === "ENEMY_RING" && state.ring.active && state.ring.unblockable && state.ring.visualProgress < 0.8) return true;
+        return false;
+      }
+
+      function drawPurifyMotes() {
+        const cleared = state.enemyHp <= 0 && (state.mode === "STAGE_CLEAR" || state.mode === "VICTORY");
+        if (!cleared) { purifyFx.stage = -1; return; }
+        const now = performance.now();
+        if (purifyFx.stage !== state.stageIndex || purifyFx.born === 0) {
+          purifyFx.stage = state.stageIndex;
+          purifyFx.born = now;
+          purifyFx.x = state.enemy.x;
+          purifyFx.y = state.enemy.y - 18;
+          purifyFx.motes = [];
+          for (let i = 0; i < 10; i++) {
+            purifyFx.motes.push({
+              dx: (Math.random() - 0.5) * 46,
+              dy: (Math.random() - 0.3) * 28,
+              vx: (Math.random() - 0.5) * 16,
+              vy: -22 - Math.random() * 26,
+              r: 1.6 + Math.random() * 1.8,
+              ph: Math.random() * Math.PI * 2
+            });
+          }
+        }
+        const t = (now - purifyFx.born) / 1000;
+        if (t > 2.4) return;
+        ctx.save();
+        for (const m of purifyFx.motes) {
+          const life = Math.max(0, 1 - t / 2.2);
+          const x = purifyFx.x + m.dx + m.vx * t + Math.sin(t * 3 + m.ph) * 5;
+          const y = purifyFx.y + m.dy + m.vy * t;
+          const a = Math.min(1, t / 0.18) * life;
+          ctx.globalAlpha = a * 0.9;
+          const g = ctx.createRadialGradient(x, y, 0, x, y, m.r * 3.2);
+          g.addColorStop(0, "rgba(255,226,140,0.95)");
+          g.addColorStop(0.45, "rgba(245,184,70,0.55)");
+          g.addColorStop(1, "rgba(245,170,50,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, m.r * 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = a;
+          ctx.fillStyle = "#fff4cc";
+          ctx.beginPath(); ctx.arc(x, y, m.r * 0.55, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
       function setupHiDPI() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = W * dpr;
@@ -2326,10 +2444,6 @@
             ctx.save();
             ctx.fillStyle = "rgba(24, 16, 58, 0.56)";
             ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = "rgba(233, 213, 255, 0.22)";
-            ctx.beginPath(); ctx.arc(205, 84, 38, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "rgba(245, 243, 255, 0.80)";
-            ctx.beginPath(); ctx.arc(205, 84, 20, 0, Math.PI * 2); ctx.fill();
             for (let i = 0; i < 7; i++) {
               const wx = ((i * 68 + t * 18) % (W + 30)) - 15;
               const wy = 155 + Math.sin(t * 2.1 + i) * 20 + (i % 3) * 34;
@@ -2350,10 +2464,7 @@
         ctx.fillRect(0, 0, W, H);
 
         if (stg.id === 2) {
-          ctx.fillStyle = "rgba(233, 213, 255, 0.22)";
-          ctx.beginPath(); ctx.arc(320, 118, 42, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "rgba(245, 243, 255, 0.72)";
-          ctx.beginPath(); ctx.arc(320, 118, 25, 0, Math.PI * 2); ctx.fill();
+          // Twilight forest keeps drifting wisps only; the moon disc is removed.
         } else if (stg.id === 1) {
           ctx.strokeStyle = "rgba(255,255,255,0.22)";
           ctx.lineWidth = 2;
@@ -2822,6 +2933,10 @@
             -drawSize / 2, -drawSize * 0.66, drawSize, drawSize
           );
           ctx.restore();
+          if (!isAvatar && !flashWhite && bossWindupGlintActive() && pose !== 3) {
+            const eye = BOSS_EYES[0][pose] || [57, 110];
+            drawMindGlint(-drawSize / 2 + (eye[0] / BOSS_CELL) * drawSize, -drawSize * 0.66 + (eye[1] / BOSS_CELL) * drawSize, 4.2);
+          }
           ctx.restore();
           return;
         }
@@ -2837,10 +2952,19 @@
           ctx.beginPath(); ctx.moveTo(-26, -2); ctx.lineTo(-42, -16); ctx.lineTo(-22, -12); ctx.closePath(); ctx.fill();
           ctx.fillStyle = state.enemy.glowMs > 0 ? "#fbbf24" : "#fef08a";
           ctx.beginPath(); ctx.arc(-16, 0, 4.5, 0, Math.PI * 2); ctx.fill();
-        } else if (stageId === 1) {
-          drawMantisRig(flashWhite, isAvatar);
-        } else {
-          drawDiveBirdRig(flashWhite, isAvatar);
+        } else if (stageId === 1 || stageId === 2) {
+          const pose = bossSpritePose(stageId, isAvatar);
+          const drawSize = isAvatar ? 92 : 122;
+          const drawn = drawBossCell(stageId, pose, drawSize, flashWhite);
+          if (!drawn) {
+            if (stageId === 1) drawMantisRig(flashWhite, isAvatar);
+            else drawDiveBirdRig(flashWhite, isAvatar);
+          } else if (!isAvatar && !flashWhite && bossWindupGlintActive() && pose !== 3) {
+            const eye = (BOSS_EYES[stageId] || BOSS_EYES[1])[pose] || [70, 90];
+            const ex = -drawSize / 2 + (eye[0] / BOSS_CELL) * drawSize;
+            const ey = -drawSize * 0.66 + (eye[1] / BOSS_CELL) * drawSize;
+            drawMindGlint(ex, ey, 4.2);
+          }
         }
         ctx.restore();
       }
@@ -2971,6 +3095,51 @@
         ctx.restore();
       }
 
+      function drawPainterlyShot(kind, reflected) {
+        const wind = kind === "wind";
+        const outer = reflected ? "245,184,65" : wind ? "52,211,153" : "37,99,235";
+        const mid = reflected ? "254,230,150" : wind ? "167,243,208" : "56,189,248";
+        const aura = ctx.createRadialGradient(-6, 0, 2, -6, 0, wind ? 34 : 28);
+        aura.addColorStop(0, "rgba(" + mid + ",0.55)");
+        aura.addColorStop(1, "rgba(" + outer + ",0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath(); ctx.ellipse(-4, 0, wind ? 30 : 28, wind ? 22 : 12, 0, 0, Math.PI * 2); ctx.fill();
+        const body = ctx.createLinearGradient(-26, 0, 18, 0);
+        body.addColorStop(0, "rgba(" + mid + ",0.95)");
+        body.addColorStop(0.55, "rgba(" + outer + ",0.72)");
+        body.addColorStop(1, "rgba(" + outer + ",0)");
+        ctx.fillStyle = body;
+        ctx.shadowColor = "rgba(" + outer + ",0.8)";
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        if (wind) {
+          ctx.moveTo(12, -28);
+          ctx.bezierCurveTo(-36, -28, -38, 26, 14, 28);
+          ctx.bezierCurveTo(-8, 14, -10, -14, 12, -28);
+        } else {
+          ctx.moveTo(-24, 0);
+          ctx.bezierCurveTo(-10, -8, 8, -9, 22, -2);
+          ctx.quadraticCurveTo(14, 0, 18, 3);
+          ctx.bezierCurveTo(4, 9, -12, 6, -24, 0);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.beginPath();
+        if (wind) {
+          ctx.moveTo(4, -18);
+          ctx.bezierCurveTo(-24, -18, -24, 16, 5, 17);
+          ctx.bezierCurveTo(-16, 12, -16, -14, 4, -18);
+        } else {
+          ctx.moveTo(-20, 0);
+          ctx.quadraticCurveTo(-2, -3.5, 14, 0);
+          ctx.quadraticCurveTo(-2, 3, -20, 0);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
       function drawProjectileBody(style, x, y, spin, scale = 1, reflected = false) {
         ctx.save();
         ctx.translate(x, y);
@@ -2978,54 +3147,24 @@
         ctx.scale(scale, scale);
 
         if (style === "rock" || style === "boulder") {
-          // Spinning faceted basalt boulder with glowing dust rim
           ctx.rotate(spin * (style === "boulder" ? 2.4 : 1));
-          ctx.fillStyle = "#57534e";
-          ctx.strokeStyle = "#292524";
-          ctx.lineWidth = 2.5;
+          const dust = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
+          dust.addColorStop(0, "rgba(214,211,196,0.28)");
+          dust.addColorStop(1, "rgba(120,113,108,0)");
+          ctx.fillStyle = dust;
+          ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#6b6560";
           ctx.beginPath();
           ctx.moveTo(-18, -6); ctx.lineTo(-8, -18); ctx.lineTo(12, -14);
           ctx.lineTo(19, 2); ctx.lineTo(8, 17); ctx.lineTo(-12, 14);
           ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#78716c";
+          ctx.fill();
+          ctx.fillStyle = "#8a847c";
           ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(8, -10); ctx.lineTo(2, 2); ctx.lineTo(-12, 0); ctx.closePath(); ctx.fill();
         } else if (style === "blade") {
-          ctx.shadowColor = "#34d399";
-          ctx.shadowBlur = 16;
-          ctx.fillStyle = "#bbf7d0";
-          ctx.beginPath();
-          ctx.moveTo(-28, 0);
-          ctx.quadraticCurveTo(0, -24, 20, -14);
-          ctx.quadraticCurveTo(-2, 0, 20, 14);
-          ctx.quadraticCurveTo(0, 24, -28, 0);
-          ctx.fill();
-          ctx.strokeStyle = "#059669";
-          ctx.lineWidth = 2.6;
-          ctx.stroke();
-        } else if (style === "dart") {
-          ctx.shadowColor = "#fde68a";
-          ctx.shadowBlur = 12;
-          ctx.fillStyle = "#fef3c7";
-          ctx.beginPath();
-          ctx.moveTo(-18, 0); ctx.lineTo(16, -5); ctx.lineTo(22, 0); ctx.lineTo(16, 5);
-          ctx.closePath(); ctx.fill();
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-8, -7); ctx.lineTo(-6, 0); ctx.lineTo(-8, 7); ctx.closePath(); ctx.fill();
-        } else if (style === "feather") {
-          // Glowing cyan-white crescent wind blade
-          ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 14;
-          ctx.fillStyle = "#e0f2fe";
-          ctx.beginPath();
-          ctx.moveTo(-26, 0);
-          ctx.quadraticCurveTo(0, -22, 18, -16);
-          ctx.quadraticCurveTo(-2, 0, 18, 16);
-          ctx.quadraticCurveTo(0, 22, -26, 0);
-          ctx.fill();
-          ctx.strokeStyle = "#38bdf8";
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
+          drawPainterlyShot("wind", reflected);
+        } else if (style === "dart" || style === "feather") {
+          drawPainterlyShot("feather", reflected);
         } else if (style === "beam") {
           // Blazing twilight purple shadow orb + trailing plasma tail
           ctx.shadowColor = "#c084fc";
@@ -3684,6 +3823,7 @@
         else if (state.mode === "PLAYER_RING") drawPlayerRing();
         else if (state.mode === "ULT_LEADIN" || state.mode === "ULT_SWEEP") drawUltimateTrack();
         else if (state.mode === "STAGE_CLEAR" || state.mode === "VICTORY" || state.mode === "DEFEAT") drawEndOverlay();
+        drawPurifyMotes();
 
         if (state.impactFrameMs > 0) {
           ctx.fillStyle = "rgba(10,14,28,0.32)"; ctx.fillRect(0, 0, W, H);
@@ -4377,6 +4517,11 @@
             arenaBgReady,
             chickSheetReady,
             beetleSheetReady,
+            mantisSheetReady,
+            birdSheetReady,
+            mantisSheetWidth: mantisSheet.naturalWidth || 0,
+            birdSheetWidth: birdSheet.naturalWidth || 0,
+            beetleSheetWidth: beetleSheet.naturalWidth || 0,
             healPct: STAGE_HEAL_PCT,
             fightMs: state.fightMs,
             playerMaxHp: PLAYER_MAX_HP,
