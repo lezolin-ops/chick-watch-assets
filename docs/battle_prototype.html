@@ -415,6 +415,7 @@
         <div class="watch-controls">
           <button class="pill-btn" id="btnRestart" type="button">重新闯关</button>
           <button class="pill-btn" id="btnSound" type="button">音效开</button>
+          <button class="pill-btn" id="btnHaptics" type="button" aria-label="震动（开/关）">震动开</button>
           <span class="kbd-hint">↑跳 / ↓潜 / →点按对撞 / ←闪避危招 (划动或 WASD，点按以下手瞬间判定)</span>
         </div>
       </div>
@@ -820,6 +821,7 @@
         ambigCueMs: 0,
         loadoutOpen: false,
         loadoutTab: "chip",
+        haptics: true,
         armorBreakTurns: 0,
         featherShield: 0,
         aerialPeckMs: 0,
@@ -936,6 +938,7 @@
         if (config.chipId !== 1) return;
         state.aerialPeckPending = true;
         state.aerialPeckMs = 120;
+        vibrate([22, 95, 26]);
       }
 
       function applyAerialSecondPeck() {
@@ -958,6 +961,7 @@
         if (state.featherShield <= 0) return false;
         state.featherShield = 0;
         sfx.wingBlock();
+        vibrate([18, 25, 18]);
         spawnPopup(state.chick.x, state.chick.y - 52, "羽盾!", "#7dd3fc", 18);
         return true;
       }
@@ -1025,6 +1029,15 @@
 
       function spawnPopup(x, y, text, color, size = 24) {
         state.popups.push({ x, y, text, color, size, vy: -1.15, life: 1, decay: 0.018 });
+      }
+
+      function vibrate(pattern) {
+        if (!(state.haptics && typeof navigator !== "undefined" && typeof navigator.vibrate === "function")) return;
+        try { navigator.vibrate(pattern); } catch (_) {}
+      }
+
+      function vibratePerfectParry() {
+        vibrate(weaknessPopup() ? [25, 25, 40] : 28);
       }
 
       function triggerJuice(hitstopMs, shakePx, flashColor = null, flashAlpha = 0, zoomPunch = 0, impactFrameMs = 0) {
@@ -1427,6 +1440,7 @@
         state.enemy.hurtMs = STAGGER_DURATION_MS;
         state.enemy.hurtHeavy = true;
         sfx.staggerShatter();
+        vibrate([35, 35, 70]);
         flashBoss(95);
         knockBoss(18, 180);
         triggerJuice(Math.round(config.hitstopMs * 1.2), Math.round(config.shakePx * 1.5), "#fde047", 0.28, 0.05, 28);
@@ -1453,6 +1467,7 @@
         state.enemy.hurtHeavy = true;
         if (finisher) {
           sfx.staggerFinish();
+          vibrate([45, 25, 85]);
           flashBoss(95);
           knockBoss(30, 220);
           state.whiteFlashMs = 70;
@@ -1465,6 +1480,7 @@
           spawnPopup(CLASH_X, CLASH_Y - 50, "破防!", "#ffffff", 20);
         } else {
           sfx.staggerHit(hit);
+          vibrate(16 + (hit - 1) * 4);
           flashBoss(55);
           knockBoss(12 + hit * 1.5, 150);
           triggerJuice(32, Math.round(config.shakePx * 0.55), "#fde047", 0.16, 0.02, 12);
@@ -1492,6 +1508,8 @@
           state.enemy.hurtMs = 420;
           state.enemy.hurtHeavy = true;
           sfx.perfect(state.combo);
+          if (grade === "PERFECT") vibratePerfectParry();
+          else vibrate(14);
           flashBoss(grade === "PERFECT" ? 55 : 40);
           triggerJuice(
             Math.round(config.hitstopMs * (grade === "PERFECT" ? 1.45 : 0.8)),
@@ -1630,6 +1648,8 @@
           state.enemy.hurtMs = isPerf ? 420 : 280;
           state.enemy.hurtHeavy = true;
           sfx.perfect(state.combo);
+          if (isPerf) vibratePerfectParry();
+          else vibrate(14);
           flashBoss(isPerf ? 55 : 40);
           triggerJuice(
             isPerf ? Math.round(config.hitstopMs * 1.25) : Math.round(config.hitstopMs * 0.6),
@@ -1694,6 +1714,8 @@
           state.dodgeGhosts.push({ x: state.chick.x, y: state.chick.y, life: 1 });
           state.dodgeGhosts.push({ x: state.chick.x + 10, y: state.chick.y - 4, life: 0.72 });
           sfx.wingParry();
+          if (grade === "PERFECT") vibratePerfectParry();
+          else vibrate(14);
           queueAerialDoublePeck();
           spawnParticles(state.chick.x, state.chick.y, "#fca5a5", 16, 3.2);
           spawnDust(state.chick.x, state.chick.y + 28, 1, 6);
@@ -1705,6 +1727,7 @@
           state.chick.actionMs = 300;
           state.dodgeGhosts.push({ x: state.chick.x, y: state.chick.y, life: 1 });
           sfx.wingParry();
+          vibratePerfectParry();
           queueAerialDoublePeck();
           spawnParticles(state.chick.x, state.chick.y, "#7dd3fc", 14, 3.0);
           spawnDust(state.chick.x, state.chick.y + 28, 1, 5);
@@ -1715,11 +1738,13 @@
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
           shredPosture(postureShredAmount());
+          vibratePerfectParry();
           queueAerialDoublePeck();
           startAirFollowup(r.pattern, r.stepIdx, nextPerfectCount);
           return;
         } else if (grade === "GOOD" && r.attackStyle === "rock" && dir === "up") {
           state.combo = 0;
+          vibrate(14);
           startAirFollowup(r.pattern, r.stepIdx, nextPerfectCount);
           return;
         } else if (grade === "PERFECT") {
@@ -1738,6 +1763,7 @@
           state.enemy.hurtMs = isPatternFinisher ? 400 : 240;
           state.enemy.hurtHeavy = isPatternFinisher;
           sfx.perfect(state.combo);
+          vibratePerfectParry();
           flashBoss(55);
           knockBoss(isPatternFinisher ? 18 : 12, 150);
           state.clashStarMs = 55;
@@ -1760,6 +1786,7 @@
             state.chick.actionDir = "left";
             state.chick.actionMs = 260;
             sfx.good();
+            vibrate(14);
             spawnPopup(CLASH_X, cy - 44, "格挡", "#7dd3fc", 18);
           } else {
             state.combo = 0;
@@ -1769,6 +1796,7 @@
             state.chick.guardMs = 260;
             state.enemy.attackMs = 200;
             sfx.good();
+            vibrate(14);
             flashBoss(40);
             triggerJuice(Math.round(config.hitstopMs * 0.45), Math.round(config.shakePx * 0.45), "#38bdf8", 0.14, 0.02);
             spawnGuardShield(state.chick.x + 28, state.chick.y - 4);
@@ -1792,6 +1820,7 @@
           state.chick.hurtMs = 320;
           state.hurtVignetteAlpha = 0.72;
           sfx.miss();
+          vibrate(grade === "UNBLOCKABLE_HIT" || r.unblockable ? [60, 30, 90] : 75);
           triggerJuice(Math.round(config.hitstopMs * 0.6), Math.round(config.shakePx * 0.95), null, 0, 0.03);
           spawnParticles(state.chick.x, state.chick.y - 6, "#fca5a5", 14, 3.0);
           spawnDust(state.chick.x, state.chick.y + 28, -1, 5);
@@ -1823,6 +1852,7 @@
           u.dotStates[bestIdx] = "hit";
           u.hits += 1;
           sfx.ultNote(bestIdx);
+          vibrate(bestIdx === 0 ? 24 : bestIdx === 1 ? 30 : [45, 30, 80]);
           const perfectBeat = Math.abs(cursor - u.dots[bestIdx]) <= (config.ultTolPct / 200);
           state.ultBeatFlash[bestIdx] = perfectBeat ? "精准!" : "格挡";
           state.chick.attackMs = 220;
@@ -3658,6 +3688,7 @@
         watchTapArea: document.getElementById("watchTapArea"),
         btnRestart: document.getElementById("btnRestart"),
         btnSound: document.getElementById("btnSound"),
+        btnHaptics: document.getElementById("btnHaptics"),
         btnTheme: document.getElementById("btnTheme"),
         btnTestUlt: document.getElementById("btnTestUlt"),
         btnUltOnly: document.getElementById("btnUltOnly"),
@@ -3944,6 +3975,7 @@
         const tab = e.target.closest("[data-loadout-tab]");
         if (tab) {
           state.loadoutTab = tab.dataset.loadoutTab;
+          vibrate(12);
           renderLoadout();
           return;
         }
@@ -3952,6 +3984,7 @@
           const id = Number(card.dataset.loadoutId);
           if (state.loadoutTab === "chip") config.chipId = id;
           else config.ultId = id;
+          vibrate(12);
           renderLoadout();
           syncUI();
         }
@@ -3973,6 +4006,11 @@
         config.soundEnabled = !config.soundEnabled;
         el.btnSound.textContent = config.soundEnabled ? "音效开" : "音效关";
         if (config.soundEnabled) sfx.click();
+      });
+      el.btnHaptics.addEventListener("click", () => {
+        state.haptics = !state.haptics;
+        el.btnHaptics.textContent = state.haptics ? "震动开" : "震动关";
+        if (state.haptics) vibrate(12);
       });
       el.btnTheme.addEventListener("click", () => {
         const html = document.documentElement;
@@ -4133,6 +4171,7 @@
             posture: state.posture,
             bannerText: state.bannerText,
             expectedDir: state.ring.expectedDir,
+            ringDurationMs: state.ring.durationMs || 0,
             attackStyle: state.ring.attackStyle,
             unblockable: Boolean(state.ring.unblockable),
             tellDurationMs: state.ring.tellDurationMs,
@@ -4152,6 +4191,10 @@
             chipId: config.chipId,
             ultId: config.ultId,
             loadoutOpen: state.loadoutOpen,
+            haptics: state.haptics,
+            ultElapsedMs: state.ult ? state.ult.elapsedMs : 0,
+            ultDurationMs: state.ult ? state.ult.durationMs : 0,
+            ultDots: state.ult ? state.ult.dots.slice() : [],
             armorBreakTurns: state.armorBreakTurns,
             featherShield: state.featherShield,
             staggerMaxHits: staggerMaxHits(),
