@@ -508,6 +508,9 @@
         constructor() {
           this.ctx = null;
           this.master = null;
+          this.highpass = null;
+          this.limiter = null;
+          this.noiseBuf = null;
         }
         ensure() {
           if (!config.soundEnabled) return null;
@@ -515,12 +518,29 @@
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
             this.ctx = new AC();
-            const comp = this.ctx.createDynamicsCompressor();
             const master = this.ctx.createGain();
-            master.gain.value = 1.55;
-            master.connect(comp);
-            comp.connect(this.ctx.destination);
+            master.gain.value = 1.42;
+            const highpass = this.ctx.createBiquadFilter();
+            highpass.type = "highpass";
+            highpass.frequency.value = 180;
+            highpass.Q.value = 0.72;
+            const limiter = this.ctx.createDynamicsCompressor();
+            limiter.threshold.value = -10;
+            limiter.knee.value = 3;
+            limiter.ratio.value = 16;
+            limiter.attack.value = 0.002;
+            limiter.release.value = 0.08;
+            master.connect(highpass);
+            highpass.connect(limiter);
+            limiter.connect(this.ctx.destination);
             this.master = master;
+            this.highpass = highpass;
+            this.limiter = limiter;
+            const noiseLen = Math.max(1, Math.floor(this.ctx.sampleRate * 0.5));
+            const noiseBuf = this.ctx.createBuffer(1, noiseLen, this.ctx.sampleRate);
+            const noiseData = noiseBuf.getChannelData(0);
+            for (let i = 0; i < noiseLen; i++) noiseData[i] = Math.random() * 2 - 1;
+            this.noiseBuf = noiseBuf;
           }
           if (this.ctx.state === "suspended") {
             this.ctx.resume().catch(() => {});
@@ -548,10 +568,10 @@
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = type;
-            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.setValueAtTime(Math.max(40, freq), now);
             if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
             gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(gainPeak, now + 0.01);
+            gain.gain.linearRampToValueAtTime(gainPeak, now + 0.004);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
             osc.connect(gain);
             gain.connect(dst);
@@ -559,96 +579,101 @@
             osc.stop(now + duration + 0.02);
           });
         }
-        noiseBurst(duration = 0.045, freq = 2200, gainPeak = 0.24) {
+        noiseBurst(duration = 0.045, freq = 2200, gainPeak = 0.24, delay = 0, type = "highpass", q = 0.85) {
           this.withReady((ctx, dst) => {
-            const now = ctx.currentTime;
-            const bufLen = Math.max(1, Math.floor(ctx.sampleRate * duration));
-            const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-            const data = buf.getChannelData(0);
-            for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+            if (!this.noiseBuf) return;
+            const now = ctx.currentTime + delay;
             const src = ctx.createBufferSource();
-            src.buffer = buf;
+            src.buffer = this.noiseBuf;
             const filter = ctx.createBiquadFilter();
-            filter.type = "highpass";
+            filter.type = type;
             filter.frequency.setValueAtTime(freq, now);
+            filter.Q.setValueAtTime(q, now);
             const g = ctx.createGain();
             g.gain.setValueAtTime(gainPeak, now);
             g.gain.exponentialRampToValueAtTime(0.001, now + duration);
             src.connect(filter);
             filter.connect(g);
             g.connect(dst);
-            src.start(now);
+            const maxOffset = Math.max(0, this.noiseBuf.duration - duration - 0.01);
+            src.start(now, Math.random() * maxOffset, duration + 0.008);
           });
         }
-        click() { this.tone(620, 0.06, "sine", 0.16, 0, 780); }
-        attackCue(style, tempo = "normal") {
-          if (tempo === "fast") {
-            this.tone(860, 0.065, "triangle", 0.17, 0, 1320);
-            if (style === "rock") this.tone(240, 0.08, "triangle", 0.13, 0, 140);
-          } else if (tempo === "slow") {
-            this.tone(160, 0.22, "sawtooth", 0.15, 0, 82);
-            this.tone(240, 0.18, "triangle", 0.12, 0.04, 180);
-          } else if (style === "rock") {
-            this.tone(180, 0.12, "triangle", 0.16, 0, 95);
-          } else if (style === "feather") {
-            this.tone(920, 0.09, "sine", 0.14, 0, 480);
-          } else if (style === "beam") {
-            this.tone(240, 0.22, "sawtooth", 0.11, 0, 620);
-          }
+        click() {
+          this.noiseBurst(0.012, 2800, 0.16, 0, "highpass");
+          this.tone(980, 0.045, "sine", 0.12, 0, 1320);
         }
-        perfect() {
-          this.tone(135, 0.15, "sine", 0.30, 0, 44);
-          this.tone(784, 0.12, "triangle", 0.26, 0.005);
-          this.tone(1175, 0.20, "sine", 0.24, 0.025);
-          this.noiseBurst(0.042, 2200, 0.22);
+        attackCue() {
+          this.noiseBurst(0.016, 2000, 0.22, 0, "bandpass", 1.4);
+          this.tone(2000, 0.028, "square", 0.08);
+        }
+        perfect(combo = 0) {
+          const climb = 1 + Math.min(3, combo) * 0.035;
+          this.noiseBurst(0.018, 3800, 0.30, 0, "highpass", 0.7);
+          this.tone(1480 * climb, 0.16, "sine", 0.20);
+          this.tone(2340 * climb, 0.18, "triangle", 0.16, 0.004);
+          this.tone(3560 * climb, 0.21, "sine", 0.13, 0.008);
         }
         good() {
-          this.tone(523, 0.11, "triangle", 0.20, 0);
-          this.tone(659, 0.12, "sine", 0.16, 0.05);
+          this.noiseBurst(0.014, 2400, 0.24, 0, "bandpass", 1.6);
+          this.tone(760, 0.045, "triangle", 0.18, 0, 360);
         }
-        miss() { this.tone(210, 0.18, "sawtooth", 0.19, 0, 110); }
+        miss() {
+          this.noiseBurst(0.035, 1600, 0.26, 0, "bandpass", 1.1);
+          this.tone(220, 0.08, "triangle", 0.16, 0, 95);
+        }
         feintFlash() {
-          this.tone(880, 0.07, "square", 0.13, 0, 620);
-          this.tone(620, 0.08, "square", 0.11, 0.065, 940);
+          this.noiseBurst(0.014, 2600, 0.18, 0, "highpass");
+          this.tone(1320, 0.05, "square", 0.10, 0, 1760);
         }
         dangerChime() {
-          this.tone(980, 0.09, "square", 0.20, 0, 1480);
-          this.tone(1480, 0.12, "sawtooth", 0.16, 0.07, 720);
-          this.tone(220, 0.18, "square", 0.14, 0.02, 90);
+          this.tone(1100, 0.07, "square", 0.18, 0);
+          this.tone(1680, 0.07, "triangle", 0.16, 0);
+          this.noiseBurst(0.016, 3200, 0.20, 0, "highpass");
+          this.tone(1100, 0.07, "square", 0.18, 0.085);
+          this.tone(1680, 0.07, "triangle", 0.16, 0.085);
+          this.noiseBurst(0.016, 3600, 0.18, 0.085, "highpass");
         }
         staggerShatter() {
-          this.tone(180, 0.22, "sawtooth", 0.26, 0, 60);
-          this.tone(720, 0.10, "triangle", 0.20, 0.02, 240);
-          this.noiseBurst(0.08, 1400, 0.28);
-          this.tone(420, 0.16, "sine", 0.14, 0.08, 180);
+          this.noiseBurst(0.022, 4200, 0.26, 0, "highpass");
+          this.noiseBurst(0.020, 5400, 0.22, 0.028, "highpass");
+          this.noiseBurst(0.024, 3200, 0.24, 0.056, "highpass");
+          this.tone(220, 0.07, "triangle", 0.16, 0, 75);
+          this.tone(880, 0.18, "sine", 0.16, 0.04);
+          this.tone(1320, 0.20, "triangle", 0.14, 0.05);
         }
         staggerHit(step) {
-          const hz = 540 + step * 78;
-          this.tone(hz, 0.08, "triangle", 0.22, 0, hz + 90);
-          this.tone(hz * 1.5, 0.07, "sine", 0.12, 0.015);
-          this.noiseBurst(0.028, 2100, 0.16);
+          const idx = Math.max(1, Math.min(4, step));
+          const chime = [523, 587, 659, 784][idx - 1];
+          this.noiseBurst(0.022, 3200 + idx * 350, 0.26, 0, "bandpass", 1.8);
+          this.tone(280, 0.038, "triangle", 0.16, 0, 115);
+          this.tone(chime, 0.11, "sine", 0.18);
+          this.tone(chime * 2, 0.09, "sine", 0.08, 0.006);
         }
         staggerFinish() {
-          this.tone(150, 0.20, "sawtooth", 0.28, 0, 48);
-          this.tone(880, 0.14, "triangle", 0.26, 0.02);
-          this.tone(1320, 0.16, "sine", 0.18, 0.05);
-          this.noiseBurst(0.07, 1600, 0.28);
+          this.noiseBurst(0.032, 4000, 0.32, 0, "highpass");
+          this.tone(210, 0.095, "triangle", 0.18, 0, 58);
+          [1046, 1318, 1568, 2093].forEach((hz, i) => this.tone(hz, 0.28, i === 3 ? "sine" : "triangle", 0.14, i * 0.012));
         }
-        leadInTick(step) { this.tone(step === 0 ? 440 : 520, 0.07, "sine", 0.16); }
-        ultNote(hz) {
-          this.tone(hz, 0.15, "triangle", 0.28, 0);
-          this.tone(hz * 2, 0.12, "sine", 0.13, 0.02);
+        leadInTick(step) {
+          this.noiseBurst(0.012, 2400, 0.14, 0, "highpass");
+          this.tone(step === 0 ? 880 : 1175, 0.05, "sine", 0.12);
+        }
+        ultNote(hitIndex = 0) {
+          const triad = [659, 831, 988];
+          const hz = triad[Math.max(0, Math.min(2, hitIndex))];
+          this.noiseBurst(0.012, 3000, 0.16, 0, "highpass");
+          this.tone(hz, 0.12, "triangle", 0.22);
+          this.tone(hz * 2, 0.09, "sine", 0.08, 0.008);
+          if (hitIndex >= 2) this.tone(1318, 0.14, "sine", 0.12, 0.02);
         }
         ultFinish(hits) {
-          const base = hits >= 3 ? 523 : hits === 2 ? 440 : 330;
-          this.tone(130, 0.28, "sawtooth", 0.28, 0, 48);
-          this.tone(base, 0.15, "triangle", 0.24, 0.03);
-          if (hits >= 2) this.tone(base * 1.25, 0.17, "triangle", 0.22, 0.11);
-          if (hits >= 3) this.tone(base * 1.5, 0.26, "sine", 0.26, 0.19);
-          this.noiseBurst(0.065, 1800, 0.26);
+          this.noiseBurst(0.028, 3600, 0.24, 0, "highpass");
+          const chord = hits >= 3 ? [1046, 1318, 1568] : hits === 2 ? [880, 1175, 1397] : [784, 988];
+          chord.forEach((hz, i) => this.tone(hz, 0.22, "triangle", 0.16, i * 0.03));
         }
         stageClear() {
-          [523, 659, 784, 1046].forEach((hz, i) => this.tone(hz, 0.16, "triangle", 0.20, i * 0.085));
+          [784, 988, 1175, 1568].forEach((hz, i) => this.tone(hz, 0.14, "triangle", 0.16, i * 0.07));
         }
       }
       const sfx = new SoundFX();
@@ -719,10 +744,15 @@
           fromX: 256, fromY: 274,
           pendingPattern: null, pendingStepIdx: 0, pendingPerfectCount: 0
         },
-        enemy: { x: 298, y: 306, homeX: 298, closeEngaged: false, retreatMs: 0, retreatTotalMs: 340, retreatFromX: 298, hurtMs: 0, hurtHeavy: false, attackMs: 0, glowMs: 0 },
+        enemy: { x: 298, y: 306, homeX: 298, closeEngaged: false, retreatMs: 0, retreatTotalMs: 340, retreatFromX: 298, hurtMs: 0, hurtHeavy: false, attackMs: 0, glowMs: 0, hitFlashMs: 0, hitFlashDur: 55, knockMs: 0, knockDur: 160, knockPx: 14 },
         dodgeGhosts: [],
         particles: [],
-        popups: []
+        popups: [],
+        slashArcs: [],
+        clashStarMs: 0,
+        whiteFlashMs: 0,
+        kickMs: 0,
+        kickX: 0
       };
 
       const currentStage = () => STAGES[state.stageIndex];
@@ -800,9 +830,32 @@
         if (impactFrameMs > 0) state.impactFrameMs = Math.max(state.impactFrameMs, impactFrameMs);
       }
 
+      function flashBoss(ms) {
+        state.enemy.hitFlashMs = Math.max(state.enemy.hitFlashMs, ms);
+        state.enemy.hitFlashDur = ms;
+      }
+
+      function knockBoss(px, dur = 160) {
+        state.enemy.knockPx = px;
+        state.enemy.knockDur = dur;
+        state.enemy.knockMs = dur;
+      }
+
+      function spawnSlashArc(x, y, heavy = false) {
+        state.slashArcs.push({
+          x, y, life: 1, heavy,
+          angle: -0.55 + (state.staggerHits % 3) * 0.28
+        });
+      }
+
       function resetActors() {
         Object.assign(state.chick, { hurtMs: 0, attackMs: 0, guardMs: 0, actionDir: "right", actionMs: 0 });
-        Object.assign(state.enemy, { x: 298, closeEngaged: false, retreatMs: 0, retreatFromX: 298, hurtMs: 0, hurtHeavy: false, attackMs: 0, glowMs: 0 });
+        Object.assign(state.enemy, { x: 298, closeEngaged: false, retreatMs: 0, retreatFromX: 298, hurtMs: 0, hurtHeavy: false, attackMs: 0, glowMs: 0, hitFlashMs: 0, hitFlashDur: 55, knockMs: 0, knockDur: 160, knockPx: 14 });
+        state.slashArcs = [];
+        state.clashStarMs = 0;
+        state.whiteFlashMs = 0;
+        state.kickMs = 0;
+        state.kickX = 0;
         state.airFollow.active = false;
         state.dodgeGhosts = [];
       }
@@ -836,6 +889,10 @@
         state.dustEmitCd = 0;
         state.particles = [];
         state.popups = [];
+        state.slashArcs = [];
+        state.clashStarMs = 0;
+        state.whiteFlashMs = 0;
+        state.kickMs = 0;
         state.ring.active = false;
         state.bannerText = "";
         resetActors();
@@ -944,7 +1001,7 @@
         r.visualProgress = 0;
         r.judged = false;
         if (r.unblockable) sfx.dangerChime();
-        else sfx.attackCue(r.attackStyle, r.tempo);
+        else sfx.attackCue();
         restampHeldPointer();
       }
 
@@ -1147,8 +1204,12 @@
         state.enemy.hurtMs = STAGGER_DURATION_MS;
         state.enemy.hurtHeavy = true;
         sfx.staggerShatter();
+        flashBoss(95);
+        knockBoss(18, 180);
         triggerJuice(Math.round(config.hitstopMs * 1.2), Math.round(config.shakePx * 1.5), "#fde047", 0.28, 0.05, 28);
         spawnImpactWave(state.enemy.x, state.enemy.y - 8, "#fbbf24", true);
+        spawnSlashArc(state.enemy.x - 8, state.enemy.y - 6, true);
+        spawnHitSparks(state.enemy.x - 8, state.enemy.y - 6, "#fde047", 22);
         spawnPopup(state.enemy.x, state.enemy.y - 70, "破防硬直！", "#fde047", 24);
       }
 
@@ -1169,14 +1230,23 @@
         state.enemy.hurtHeavy = true;
         if (finisher) {
           sfx.staggerFinish();
-          triggerJuice(90, Math.round(config.shakePx * 1.7), "#fde047", 0.38, 0.075, 42);
-          spawnHitSparks(state.enemy.x - 10, state.enemy.y - 8, "#fde047", 28);
+          flashBoss(95);
+          knockBoss(30, 220);
+          state.whiteFlashMs = 70;
+          state.kickMs = 90;
+          state.kickX = 12;
+          triggerJuice(90, Math.round(config.shakePx * 1.7), "#ffffff", 0.42, 0.075, 42);
+          spawnHitSparks(state.enemy.x - 10, state.enemy.y - 8, "#ffffff", 28);
           spawnImpactWave(state.enemy.x - 8, state.enemy.y - 6, "#fde047", true);
+          spawnSlashArc(state.enemy.x - 10, state.enemy.y - 8, true);
           spawnPopup(CLASH_X, CLASH_Y - 50, "破防终结！-16", "#ffffff", 24);
         } else {
           sfx.staggerHit(hit);
+          flashBoss(55);
+          knockBoss(12 + hit * 1.5, 150);
           triggerJuice(32, Math.round(config.shakePx * 0.55), "#fde047", 0.16, 0.02, 12);
-          spawnHitSparks(state.enemy.x - 12, state.enemy.y - 6, "#fde047", 12);
+          spawnHitSparks(state.enemy.x - 12, state.enemy.y - 6, "#fde047", 14);
+          spawnSlashArc(state.enemy.x - 12, state.enemy.y - 6, false);
           spawnPopup(state.enemy.x, state.enemy.y - 48, `-${dmg}`, "#fef08a", 20);
         }
         state.bannerText = staggerPromptText();
@@ -1198,7 +1268,8 @@
           state.chick.actionMs = 340;
           state.enemy.hurtMs = 420;
           state.enemy.hurtHeavy = true;
-          sfx.perfect();
+          sfx.perfect(state.combo);
+          flashBoss(grade === "PERFECT" ? 55 : 40);
           triggerJuice(
             Math.round(config.hitstopMs * (grade === "PERFECT" ? 1.45 : 0.8)),
             Math.round(config.shakePx * (grade === "PERFECT" ? 1.55 : 0.9)),
@@ -1340,7 +1411,8 @@
           }
           state.enemy.hurtMs = isPerf ? 420 : 280;
           state.enemy.hurtHeavy = true;
-          sfx.perfect();
+          sfx.perfect(state.combo);
+          flashBoss(isPerf ? 55 : 40);
           triggerJuice(
             isPerf ? Math.round(config.hitstopMs * 1.25) : Math.round(config.hitstopMs * 0.6),
             isPerf ? Math.round(config.shakePx * 1.4) : Math.round(config.shakePx * 0.8),
@@ -1449,12 +1521,14 @@
           state.chick.attackMs = 300;
           state.enemy.hurtMs = isPatternFinisher ? 400 : 240;
           state.enemy.hurtHeavy = isPatternFinisher;
-          sfx.perfect();
-          const hs = isPatternFinisher ? Math.round(config.hitstopMs * 1.35) : Math.round(config.hitstopMs * 0.45);
-          const sh = isPatternFinisher ? Math.round(config.shakePx * 1.45) : Math.round(config.shakePx * 0.75);
-          triggerJuice(hs, sh, "#fde047", isPatternFinisher ? 0.34 : 0.20, isPatternFinisher ? 0.07 : 0.035, isPatternFinisher ? 42 : 20);
+          sfx.perfect(state.combo);
+          flashBoss(55);
+          knockBoss(isPatternFinisher ? 18 : 12, 150);
+          state.clashStarMs = 55;
+          triggerJuice(55, isPatternFinisher ? Math.round(config.shakePx * 1.45) : Math.round(config.shakePx * 0.85), "#fff7d6", isPatternFinisher ? 0.28 : 0.18, isPatternFinisher ? 0.07 : 0.035, isPatternFinisher ? 42 : 20);
           spawnHitSparks(CLASH_X, cy, dir === "down" ? "#38bdf8" : "#fde047", isPatternFinisher ? 26 : 16);
           spawnImpactWave(CLASH_X, cy, dir === "down" ? "#38bdf8" : "#fde047", isPatternFinisher);
+          spawnSlashArc(CLASH_X + 18, cy, isPatternFinisher);
           spawnDust(state.chick.x, state.chick.y + 28, -1, 5);
           if (r.attackStyle === "rock" || r.attackStyle === "feather" || r.attackStyle === "beam") {
             state.reflectedProjs.push({
@@ -1487,6 +1561,7 @@
             state.chick.guardMs = 260;
             state.enemy.attackMs = 200;
             sfx.good();
+            flashBoss(40);
             triggerJuice(Math.round(config.hitstopMs * 0.45), Math.round(config.shakePx * 0.45), "#38bdf8", 0.14, 0.02);
             spawnGuardShield(state.chick.x + 28, state.chick.y - 4);
             spawnHitSparks(CLASH_X, cy, "#7dd3fc", 12);
@@ -1540,7 +1615,7 @@
         if (bestIdx !== -1) {
           u.dotStates[bestIdx] = "hit";
           u.hits += 1;
-          sfx.ultNote(ULTS[config.ultId].notesHz[bestIdx]);
+          sfx.ultNote(bestIdx);
           triggerJuice(Math.round(config.hitstopMs * 0.35), Math.round(config.shakePx * 0.4), "#fde047", 0.18);
           const dotX = trackX + u.dots[bestIdx] * trackW;
           spawnParticles(dotX, trackY, "#fde047", 14, 3.0);
@@ -1649,6 +1724,15 @@
         if (state.hurtVignetteAlpha > 0) state.hurtVignetteAlpha = Math.max(0, state.hurtVignetteAlpha - dtMs * 0.0022);
         if (state.camZoom > 1) state.camZoom = Math.max(1, state.camZoom - dtMs * 0.00038);
         if (state.impactFrameMs > 0) state.impactFrameMs = Math.max(0, state.impactFrameMs - dtMs);
+        if (state.clashStarMs > 0) state.clashStarMs = Math.max(0, state.clashStarMs - dtMs);
+        if (state.whiteFlashMs > 0) state.whiteFlashMs = Math.max(0, state.whiteFlashMs - dtMs);
+        if (state.kickMs > 0) state.kickMs = Math.max(0, state.kickMs - dtMs);
+        if (state.enemy.hitFlashMs > 0) state.enemy.hitFlashMs = Math.max(0, state.enemy.hitFlashMs - dtMs);
+        if (state.enemy.knockMs > 0) state.enemy.knockMs = Math.max(0, state.enemy.knockMs - dtMs);
+        for (let i = state.slashArcs.length - 1; i >= 0; i--) {
+          state.slashArcs[i].life -= dtMs * 0.0065;
+          if (state.slashArcs[i].life <= 0) state.slashArcs.splice(i, 1);
+        }
 
         for (let i = state.impactWaves.length - 1; i >= 0; i--) {
           state.impactWaves[i].life -= dtMs * 0.0044;
@@ -1802,7 +1886,7 @@
               spawnPopup(W / 2, 214, `${ULTS[config.ultId].shortName}！`, "#fde047", 25);
               spawnPopup(state.enemy.x, state.enemy.y - 72, `-${u.totalDmg}`, "#ffffff", 36);
             } else {
-              sfx.ultNote(ULTS[config.ultId].notesHz[Math.min(2, u.animStep)]);
+              sfx.ultNote(Math.min(2, u.animStep));
               triggerJuice(Math.round(config.hitstopMs * 0.5), Math.round(config.shakePx * 0.8), "#fef08a", 0.22);
               spawnHitSparks(state.enemy.x, state.enemy.y - 10, config.ultId === 1 ? "#7dd3fc" : "#fde047", 12);
               spawnPopup(state.enemy.x + (Math.random() - 0.5) * 30, state.enemy.y - 54, `-${segDmg}`, "#fef08a", 22);
@@ -2208,11 +2292,17 @@
             const p = Math.sin((state.enemy.attackMs / 260) * Math.PI);
             dx -= p * 54; dy += p * 6;
           }
-          if (state.enemy.hurtMs > 0) {
+          if (state.enemy.knockMs > 0) {
+            const t = 1 - state.enemy.knockMs / Math.max(1, state.enemy.knockDur);
+            const spring = Math.sin(Math.min(1, t) * Math.PI) * Math.exp(-t * 1.15);
+            dx += state.enemy.knockPx * spring;
+            scaleX *= 0.84;
+            scaleY *= 1.14;
+          } else if (state.enemy.hurtMs > 0) {
             const dur = state.enemy.hurtHeavy ? 340 : 260;
             const p = Math.sin(Math.min(1, state.enemy.hurtMs / dur) * Math.PI);
             if (state.hitstopMs > 0) {
-              dx += (Math.random() - 0.5) * 10; dy += (Math.random() - 0.5) * 6; scaleX *= 0.76; scaleY *= 1.26;
+              dx += 8; scaleX *= 0.84; scaleY *= 1.14;
             } else {
               dx += p * (state.enemy.hurtHeavy ? 38 : 22);
               dy -= p * (state.enemy.hurtHeavy ? 18 : 5);
@@ -2228,7 +2318,7 @@
         if (rot !== 0) ctx.rotate(rot);
         ctx.scale(scale * scaleX, scale * scaleY);
 
-        const flashWhite = !isAvatar && state.enemy.hurtMs > 150;
+        const flashWhite = !isAvatar && state.enemy.hitFlashMs > 0;
         if (!isAvatar) {
           ctx.fillStyle = "rgba(0,0,0,0.24)";
           ctx.beginPath(); ctx.ellipse(0, 34, 34, 9, 0, 0, Math.PI * 2); ctx.fill();
@@ -2284,7 +2374,7 @@
           const drawSize = isAvatar ? 92 : 122;
           ctx.save();
           if (flashWhite) {
-            ctx.filter = "brightness(2.2) contrast(1.1)";
+            ctx.filter = "brightness(2.8) contrast(1.15)";
           } else if (state.ring.unblockable && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING")) {
             ctx.filter = "sepia(1) saturate(8) hue-rotate(-40deg) brightness(1.15)";
           }
@@ -2867,6 +2957,10 @@
           const damp = state.shakeMs / 220;
           ctx.translate((Math.random() - 0.5) * 2 * state.shakeMag * damp, (Math.random() - 0.5) * 2 * state.shakeMag * damp);
         }
+        if (state.kickMs > 0) {
+          const kick = state.kickMs / 90;
+          ctx.translate(state.kickX * kick, -3 * kick);
+        }
 
         drawBackground();
 
@@ -3062,6 +3156,45 @@
 
         if (state.impactFrameMs > 0) {
           ctx.fillStyle = "rgba(10,14,28,0.32)"; ctx.fillRect(0, 0, W, H);
+        }
+        if (state.whiteFlashMs > 0) {
+          ctx.fillStyle = `rgba(255,255,255,${Math.min(0.72, state.whiteFlashMs / 70)})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (state.clashStarMs > 0) {
+          const a = state.clashStarMs / 55;
+          const sx = (state.chick.x + state.enemy.x) * 0.5;
+          const sy = (state.chick.y + state.enemy.y) * 0.5 - 6;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.globalAlpha = a;
+          ctx.strokeStyle = "#fff7d6";
+          ctx.shadowColor = "#fde047";
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 3.4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-22, 0); ctx.lineTo(22, 0);
+          ctx.moveTo(0, -22); ctx.lineTo(0, 22);
+          ctx.moveTo(-14, -14); ctx.lineTo(14, 14);
+          ctx.moveTo(14, -14); ctx.lineTo(-14, 14);
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (const sl of state.slashArcs) {
+          ctx.save();
+          ctx.translate(sl.x, sl.y);
+          ctx.rotate(sl.angle);
+          ctx.globalAlpha = Math.max(0, sl.life);
+          ctx.strokeStyle = sl.heavy ? "#ffffff" : "#fde047";
+          ctx.shadowColor = "#fde047";
+          ctx.shadowBlur = sl.heavy ? 16 : 10;
+          ctx.lineWidth = sl.heavy ? 5.5 : 3.4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(0, 0, sl.heavy ? 34 : 24, -0.9, 0.7);
+          ctx.stroke();
+          ctx.restore();
         }
 
         // Layered Clash VFX: dual shockwaves + ground ellipse wave + curved crescent slash + 8-point starburst
@@ -3571,9 +3704,17 @@
             beetleSheetReady,
             healPct: STAGE_HEAL_PCT,
             staggerMs: state.staggerMs,
-            staggerHits: state.staggerHits
+            staggerHits: state.staggerHits,
+            hitFlashMs: state.enemy.hitFlashMs,
+            audio: {
+              ctx: sfx.ctx ? sfx.ctx.state : "none",
+              highpassHz: sfx.highpass ? sfx.highpass.frequency.value : 0,
+              hasNoise: Boolean(sfx.noiseBuf),
+              hasLimiter: Boolean(sfx.limiter)
+            }
           };
         },
+        unlockAudio() { sfx.unlock(); sfx.ensure(); },
         startBattle() {
           if (state.mode === "INTRO") onPrimaryInput("right");
         },
