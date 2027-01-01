@@ -929,7 +929,7 @@
         }
         spawnPopup(state.enemy.x, state.enemy.y - 78, times > 1 ? `架势 -${times}` : "架势 -1", "#fbbf24", 16);
         const tag = weaknessPopup();
-        if (tag && times > 1) spawnPopup(state.enemy.x, state.enemy.y - 96, tag, "#fde047", 15);
+        if (tag && times > 1) spawnPopup(state.enemy.x, state.enemy.y - 96, "克制!", "#fde047", 16);
       }
 
       function queueAerialDoublePeck() {
@@ -949,7 +949,7 @@
         spawnPopup(state.enemy.x, state.enemy.y - 48, `-${extra}`, "#fef08a", 18);
         if (state.stageIndex === 2) {
           shredPosture(1);
-          spawnPopup(state.enemy.x, state.enemy.y - 96, "克制！二连截击", "#fde047", 15);
+          spawnPopup(state.enemy.x, state.enemy.y - 96, "克制!", "#fde047", 16);
         }
         checkBattleEnd();
       }
@@ -958,7 +958,7 @@
         if (state.featherShield <= 0) return false;
         state.featherShield = 0;
         sfx.wingBlock();
-        spawnPopup(state.chick.x, state.chick.y - 52, "顺风羽盾!", "#7dd3fc", 20);
+        spawnPopup(state.chick.x, state.chick.y - 52, "羽盾!", "#7dd3fc", 18);
         return true;
       }
 
@@ -998,7 +998,7 @@
 
       function spawnImpactWave(x, y, color = "#fde047", heavy = false) {
         state.impactWaves.push({
-          x, y, color, maxR: heavy ? 92 : 66,
+          x, y, color, maxR: heavy ? 34 : 24,
           slashAngle: (Math.random() - 0.5) * 0.65 - 0.32, heavy, life: 1
         });
       }
@@ -1046,11 +1046,12 @@
         state.enemy.knockMs = dur;
       }
 
+      function spawnHitVfx(x, y, kind = "peck") {
+        state.slashArcs.push({ x, y, life: 1, kind });
+      }
+
       function spawnSlashArc(x, y, heavy = false) {
-        state.slashArcs.push({
-          x, y, life: 1, heavy,
-          angle: -0.55 + (state.staggerHits % 3) * 0.28
-        });
+        spawnHitVfx(x, y, heavy ? "headbutt" : "peck");
       }
 
       function resetActors() {
@@ -1322,13 +1323,13 @@
       function applyUltBonusEffect() {
         if (config.ultId === 0) {
           state.armorBreakTurns = 2;
-          spawnPopup(W / 2, 214, "裂甲易伤 +35%", "#fde047", 20);
+          spawnPopup(W / 2, 214, "易伤!", "#fde047", 18);
         } else if (config.ultId === 1) {
           state.featherShield = 1;
-          spawnPopup(W / 2, 214, "顺风羽盾 ×1", "#7dd3fc", 20);
+          spawnPopup(W / 2, 214, "羽盾!", "#7dd3fc", 18);
         } else {
           state.posture = Math.max(0, state.posture - 2);
-          spawnPopup(W / 2, 214, "重锤破甲 -2", "#fb923c", 20);
+          spawnPopup(W / 2, 214, "破防!", "#fb923c", 18);
           if (state.posture <= 0 && state.enemyHp > 0) triggerStagger();
         }
       }
@@ -1430,9 +1431,9 @@
         knockBoss(18, 180);
         triggerJuice(Math.round(config.hitstopMs * 1.2), Math.round(config.shakePx * 1.5), "#fde047", 0.28, 0.05, 28);
         spawnImpactWave(state.enemy.x, state.enemy.y - 8, "#fbbf24", true);
-        spawnSlashArc(state.enemy.x - 8, state.enemy.y - 6, true);
+        spawnHitVfx(state.enemy.x - 8, state.enemy.y - 6, "headbutt");
         spawnHitSparks(state.enemy.x - 8, state.enemy.y - 6, "#fde047", 22);
-        spawnPopup(state.enemy.x, state.enemy.y - 70, "破防硬直！", "#fde047", 24);
+        spawnPopup(state.enemy.x, state.enemy.y - 70, "破防!", "#fde047", 20);
       }
 
       function handleStaggerHit() {
@@ -1460,15 +1461,15 @@
           triggerJuice(90, Math.round(config.shakePx * 1.7), "#ffffff", 0.42, 0.075, 42);
           spawnHitSparks(state.enemy.x - 10, state.enemy.y - 8, "#ffffff", 28);
           spawnImpactWave(state.enemy.x - 8, state.enemy.y - 6, "#fde047", true);
-          spawnSlashArc(state.enemy.x - 10, state.enemy.y - 8, true);
-          spawnPopup(CLASH_X, CLASH_Y - 50, "破防终结！-16", "#ffffff", 24);
+          spawnHitVfx(state.enemy.x - 10, state.enemy.y - 8, "headbutt");
+          spawnPopup(CLASH_X, CLASH_Y - 50, "破防!", "#ffffff", 20);
         } else {
           sfx.staggerHit(hit);
           flashBoss(55);
           knockBoss(12 + hit * 1.5, 150);
           triggerJuice(32, Math.round(config.shakePx * 0.55), "#fde047", 0.16, 0.02, 12);
           spawnHitSparks(state.enemy.x - 12, state.enemy.y - 6, "#fde047", 14);
-          spawnSlashArc(state.enemy.x - 12, state.enemy.y - 6, false);
+          spawnHitVfx(state.enemy.x - 12, state.enemy.y - 6, hit % 2 === 0 ? "claw" : "peck");
           spawnPopup(state.enemy.x, state.enemy.y - 48, `-${dmg}`, "#fef08a", 20);
         }
         state.bannerText = staggerPromptText();
@@ -1501,11 +1502,11 @@
             grade === "PERFECT" ? 40 : 18
           );
           spawnHitSparks(state.enemy.x - 10, state.enemy.y - 8, "#fde047", grade === "PERFECT" ? 26 : 14);
-          spawnPopup(CLASH_X, CLASH_Y - 48, grade === "PERFECT" ? "破防暴击!!" : "破防追打!", "#ffffff", 24);
+          spawnPopup(CLASH_X, CLASH_Y - 48, grade === "PERFECT" ? "精准!" : "格挡", "#ffffff", 20);
           spawnPopup(state.enemy.x, state.enemy.y - 50, `-${dmg}`, "#fef08a", 26);
         } else {
           sfx.miss();
-          spawnPopup(CLASH_X, CLASH_Y - 44, grade === "EARLY" ? "太早了!" : "空挥!", "#f87171", 20);
+          spawnPopup(CLASH_X, CLASH_Y - 44, "漏接", "#f87171", 18);
         }
         state.posture = bossPostureMax();
         if (checkBattleEnd()) return;
@@ -1606,7 +1607,7 @@
           });
         }
         spawnImpactWave(CLASH_X, CLASH_Y + 18, "#fb923c", false);
-        spawnPopup(CLASH_X, CLASH_Y - 36, "↑ 踩石借力!", "#fde047", 23);
+        spawnPopup(CLASH_X, CLASH_Y - 36, "精准!", "#fde047", 18);
       }
 
       function handleAirFollowupTap() {
@@ -1640,7 +1641,7 @@
           );
           spawnHitSparks(state.enemy.x - 12, state.enemy.y - 10, "#fde047", isPerf ? 24 : 14);
           spawnImpactWave(state.enemy.x - 12, state.enemy.y - 10, "#fde047", isPerf);
-          spawnPopup(state.enemy.x - 16, state.enemy.y - 60, isPerf ? "空中追击!!" : "顺带平A!", "#ffffff", isPerf ? 26 : 22);
+          spawnPopup(state.enemy.x - 16, state.enemy.y - 60, isPerf ? "精准!" : "格挡", "#ffffff", 18);
           spawnPopup(state.enemy.x, state.enemy.y - 32, `-${dmg}`, "#fde047", isPerf ? 27 : 22);
         } else {
           // Early tap: softly abort strike & gracefully land back with zero penalty
@@ -1649,7 +1650,7 @@
           const p = Math.min(1, af.elapsedMs / af.targetMs);
           af.fromX = af.startX + (af.strikeX - af.startX) * p;
           af.fromY = af.startY + (af.strikeY - af.startY) * p - Math.sin(p * Math.PI) * 76;
-          spawnPopup(af.fromX, af.fromY - 34, "空挥落回", "#cbd5e1", 18);
+          spawnPopup(af.fromX, af.fromY - 34, "漏接", "#cbd5e1", 16);
         }
       }
 
@@ -1696,7 +1697,7 @@
           queueAerialDoublePeck();
           spawnParticles(state.chick.x, state.chick.y, "#fca5a5", 16, 3.2);
           spawnDust(state.chick.x, state.chick.y + 28, 1, 6);
-          spawnPopup(CLASH_X, cy - 46, grade === "PERFECT" ? "← 危招闪避!" : "← 惊险躲开危招", "#fecaca", 23);
+          spawnPopup(CLASH_X, cy - 46, grade === "PERFECT" ? "精准!" : "格挡", "#fecaca", 18);
           spawnPopup(state.enemy.x, state.enemy.y - 52, `-${counter}`, "#fef08a", 20);
         } else if (grade === "PERFECT" && dir === "left") {
           // Normal ← Perfect: safe evade, never gains streak, never shreds posture.
@@ -1707,7 +1708,7 @@
           queueAerialDoublePeck();
           spawnParticles(state.chick.x, state.chick.y, "#7dd3fc", 14, 3.0);
           spawnDust(state.chick.x, state.chick.y + 28, 1, 5);
-          spawnPopup(CLASH_X, cy - 46, "← 完美回避!", "#7dd3fc", 24);
+          spawnPopup(CLASH_X, cy - 46, "精准!", "#7dd3fc", 18);
         } else if (grade === "PERFECT" && r.attackStyle === "rock" && dir === "up") {
           nextPerfectCount += 1;
           state.combo = Math.min(3, state.combo + 1);
@@ -1743,7 +1744,7 @@
           triggerJuice(55, isPatternFinisher ? Math.round(config.shakePx * 1.45) : Math.round(config.shakePx * 0.85), "#fff7d6", isPatternFinisher ? 0.28 : 0.18, isPatternFinisher ? 0.07 : 0.035, isPatternFinisher ? 42 : 20);
           spawnHitSparks(CLASH_X, cy, dir === "down" ? "#38bdf8" : "#fde047", isPatternFinisher ? 26 : 16);
           spawnImpactWave(CLASH_X, cy, dir === "down" ? "#38bdf8" : "#fde047", isPatternFinisher);
-          spawnSlashArc(CLASH_X + 18, cy, isPatternFinisher);
+          spawnHitVfx(CLASH_X + 18, cy, dir === "left" ? "wing" : "peck");
           spawnDust(state.chick.x, state.chick.y + 28, -1, 5);
           if (r.attackStyle === "rock" || r.attackStyle === "feather" || r.attackStyle === "beam") {
             state.reflectedProjs.push({
@@ -1751,14 +1752,7 @@
               targetX: state.enemy.x, targetY: state.enemy.y - 4, t: 0
             });
           }
-          const label = isPatternFinisher
-            ? "套路破防反杀!!"
-            : dir === "up"
-            ? "↑ 跳跃踩击!"
-            : dir === "down"
-            ? "↓ 潜闪反击!"
-            : "→ 平A弹反!";
-          spawnPopup(CLASH_X, cy - 46, label, isPatternFinisher ? "#ffffff" : "#fde047", isPatternFinisher ? 27 : 23);
+          spawnPopup(CLASH_X, cy - 46, "精准!", "#fde047", 18);
           spawnPopup(state.enemy.x, state.enemy.y - 52, `-${dmg}`, "#fef08a", isPatternFinisher ? 28 : 22);
         } else if (grade === "GOOD") {
           if (dir === "left") {
@@ -1766,7 +1760,7 @@
             state.chick.actionDir = "left";
             state.chick.actionMs = 260;
             sfx.good();
-            spawnPopup(CLASH_X, cy - 44, "← 惊险后撤", "#7dd3fc", 21);
+            spawnPopup(CLASH_X, cy - 44, "格挡", "#7dd3fc", 18);
           } else {
             state.combo = 0;
             const dmgToEnemy = applyEnemyDamage(10);
@@ -1778,14 +1772,15 @@
             flashBoss(40);
             triggerJuice(Math.round(config.hitstopMs * 0.45), Math.round(config.shakePx * 0.45), "#38bdf8", 0.14, 0.02);
             spawnGuardShield(state.chick.x + 28, state.chick.y - 4);
+            spawnHitVfx(CLASH_X + 10, cy, "wing");
             spawnHitSparks(CLASH_X, cy, "#7dd3fc", 12);
             spawnDust(state.chick.x - 10, state.chick.y + 28, 1, 5);
-            spawnPopup(CLASH_X, cy - 44, `${dirArrow[dir]} 良好拆招`, "#7dd3fc", 22);
+            spawnPopup(CLASH_X, cy - 44, "格挡", "#7dd3fc", 18);
             spawnPopup(state.enemy.x, state.enemy.y - 46, `-${dmgToEnemy}`, "#bae6fd", 18);
           }
         } else {
           if (tryAbsorbWithShield()) {
-            spawnPopup(CLASH_X, cy - 44, "羽盾挡住了!", "#7dd3fc", 20);
+            spawnPopup(CLASH_X, cy - 44, "羽盾!", "#7dd3fc", 18);
             afterDefenseResolved(r, nextPerfectCount);
             return;
           }
@@ -1800,14 +1795,7 @@
           triggerJuice(Math.round(config.hitstopMs * 0.6), Math.round(config.shakePx * 0.95), null, 0, 0.03);
           spawnParticles(state.chick.x, state.chick.y - 6, "#fca5a5", 14, 3.0);
           spawnDust(state.chick.x, state.chick.y + 28, -1, 5);
-          const failText = grade === "UNBLOCKABLE_HIT"
-            ? "危招不可硬接! 需 ←"
-            : grade === "WRONG_DIR"
-            ? `方向错了! 需 ${dirArrow[r.expectedDir]}`
-            : grade === "EARLY"
-            ? "太早了!"
-            : "漏接!";
-          spawnPopup(CLASH_X, cy - 44, failText, "#f87171", 22);
+          spawnPopup(CLASH_X, cy - 44, "漏接", "#f87171", 18);
           spawnPopup(state.chick.x, state.chick.y - 50, `-${dmg}`, "#fca5a5", 21);
         }
 
@@ -1829,14 +1817,14 @@
           if (dist <= tol && dist < bestDist) { bestDist = dist; bestIdx = i; }
         }
 
-        const trackX = 55, trackW = 300, trackY = 422;
+        const trackX = 55, trackW = 300, trackY = 458;
         const tapX = trackX + Math.max(0, Math.min(1, cursor)) * trackW;
         if (bestIdx !== -1) {
           u.dotStates[bestIdx] = "hit";
           u.hits += 1;
           sfx.ultNote(bestIdx);
           const perfectBeat = Math.abs(cursor - u.dots[bestIdx]) <= (config.ultTolPct / 200);
-          state.ultBeatFlash[bestIdx] = perfectBeat ? "PERFECT!" : "GOOD!";
+          state.ultBeatFlash[bestIdx] = perfectBeat ? "精准!" : "格挡";
           state.chick.attackMs = 220;
           flashBoss(bestIdx >= 2 ? 95 : 55);
           knockBoss(bestIdx >= 2 ? 22 : 12, 150);
@@ -1848,7 +1836,7 @@
           sfx.miss();
           state.ultMissJiggleMs = 180;
           spawnParticles(tapX, trackY, "#f87171", 7, 1.8);
-          spawnPopup(tapX, trackY - 30, "偏了", "#f87171", 18);
+          spawnPopup(tapX, trackY - 30, "漏接", "#f87171", 18);
         }
 
         if (u.tapsUsed >= 3 || u.dotStates.every((s) => s !== "pending")) {
@@ -2095,7 +2083,7 @@
             sfx.feintFlash();
             spawnImpactWave(CLASH_X + 42, CLASH_Y - 6, "#f59e0b", false);
             spawnParticles(CLASH_X + 36, CLASH_Y - 10, "#f59e0b", 14, 2.8);
-            spawnPopup(CLASH_X + 36, CLASH_Y - 54, "假动作!", "#fbbf24", 19);
+            spawnPopup(CLASH_X + 36, CLASH_Y - 54, "假动作", "#fbbf24", 16);
           }
           if (r.elapsedMs > r.durationMs + config.goodMs) resolveRing("MISS");
         } else if (state.mode === "ULT_LEADIN") {
@@ -2145,7 +2133,7 @@
               triggerJuice(Math.round(config.hitstopMs * 1.6), Math.round(config.shakePx * 1.8), "#fde047", 0.48, 0.075, 45);
               spawnHitSparks(state.enemy.x, state.enemy.y - 8, "#fde047", 28);
               spawnImpactWave(state.enemy.x, state.enemy.y - 8, "#fde047", true);
-              spawnPopup(W / 2, 214, `${ULTS[config.ultId].shortName}！`, "#fde047", 25);
+              spawnPopup(W / 2, 214, currentUlt().shortName, "#fde047", 18);
               spawnPopup(state.enemy.x, state.enemy.y - 72, `-${u.totalDmg}`, "#ffffff", 36);
             } else {
               sfx.ultNote(Math.min(2, u.animStep));
@@ -2753,43 +2741,45 @@
           }
         }
 
-        ctx.fillStyle = "rgba(15,23,42,0.72)"; roundRectPath(ctx, W / 2 - 86, 90, 172, 28, 14); ctx.fill();
-        ctx.fillStyle = "#f8fafc"; ctx.font = "600 12.5px system-ui, sans-serif"; ctx.textAlign = "left";
-        ctx.fillText(`连精准 ${state.combo}/3`, W / 2 - 70, 104);
         for (let i = 0; i < 3; i++) {
-          const dx = W / 2 + 18 + i * 22;
-          ctx.beginPath(); ctx.arc(dx, 104, 6.5, 0, Math.PI * 2);
-          if (i < state.combo) { ctx.fillStyle = "#fde047"; ctx.fill(); }
-          else { ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.5; ctx.stroke(); }
+          const dx = 86 + i * 18;
+          ctx.beginPath(); ctx.arc(dx, 80, 5.2, 0, Math.PI * 2);
+          if (i < state.combo) {
+            ctx.fillStyle = "#fde047";
+            ctx.shadowColor = "#fde047";
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          } else {
+            ctx.strokeStyle = "rgba(253,224,71,0.55)";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
         }
 
         if (state.armorBreakTurns > 0) {
           ctx.fillStyle = "rgba(127,29,29,0.82)";
-          roundRectPath(ctx, W - 168, 90, 92, 18, 9); ctx.fill();
+          roundRectPath(ctx, W - 168, 98, 92, 18, 9); ctx.fill();
           ctx.fillStyle = "#fecaca"; ctx.font = "700 10px system-ui, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(`裂甲 ${state.armorBreakTurns}`, W - 122, 100);
+          ctx.fillText(`裂甲 ${state.armorBreakTurns}`, W - 122, 108);
         }
         if (state.featherShield > 0) {
           ctx.strokeStyle = "rgba(125,211,252,0.9)";
           ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(state.chick.x, state.chick.y - 4, 46, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = "rgba(8,47,73,0.82)";
-          roundRectPath(ctx, 76, 90, 78, 18, 9); ctx.fill();
+          roundRectPath(ctx, 76, 98, 78, 18, 9); ctx.fill();
           ctx.fillStyle = "#bae6fd"; ctx.font = "700 10px system-ui, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("羽盾 ×1", 115, 100);
+          ctx.fillText("羽盾 ×1", 115, 108);
         }
-        ctx.fillStyle = "rgba(15,23,42,0.55)";
-        roundRectPath(ctx, 18, 456, 54, 28, 10); ctx.fill();
-        ctx.fillStyle = "#fde047"; ctx.font = "700 10px system-ui, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(currentChip().shortName.slice(0, 2), 34, 474);
-        ctx.fillText(currentUlt().shortName.slice(0, 2), 56, 474);
+        if (state.mode !== "ULT_LEADIN" && state.mode !== "ULT_SWEEP") {
+          ctx.fillStyle = "rgba(15,23,42,0.55)";
+          roundRectPath(ctx, 18, 456, 54, 28, 10); ctx.fill();
+          ctx.fillStyle = "#fde047"; ctx.font = "700 10px system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(currentChip().shortName.slice(0, 2), 34, 474);
+          ctx.fillText(currentUlt().shortName.slice(0, 2), 56, 474);
+        }
 
-        if (state.bannerText && state.mode !== "INTRO") {
-          ctx.fillStyle = "rgba(15,23,42,0.56)"; roundRectPath(ctx, W / 2 - 118, 128, 236, 26, 13); ctx.fill();
-          ctx.fillStyle = state.ring.unblockable && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING") ? "#fecaca" : "#fef08a";
-          ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(state.bannerText, W / 2, 141);
-        }
         if (state.mode === "STAGGER") {
           const barW = 220, barH = 10;
           const ratio = Math.max(0, state.staggerMs / STAGGER_DURATION_MS);
@@ -3150,27 +3140,26 @@
       function drawUltimateTrack() {
         const u = state.ult;
         const ultDef = currentUlt();
-        const trackX = 55, trackW = 300, trackY = 422;
+        const trackX = 55, trackW = 300;
         const themeColor = config.ultId === 1 ? "#38bdf8" : config.ultId === 2 ? "#fb923c" : "#fde047";
         const jiggle = state.ultMissJiggleMs > 0 ? Math.sin(state.clockMs * 0.08) * 4 : 0;
 
         ctx.save();
         ctx.translate(jiggle, 0);
-        ctx.fillStyle = "rgba(8,10,16,0.92)";
-        roundRectPath(ctx, 26, 358, W - 52, 124, 22); ctx.fill();
-        ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 2.4; ctx.stroke();
-
-        ctx.fillStyle = "#fef08a"; ctx.font = "700 13.5px system-ui, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(state.mode === "ULT_LEADIN" ? `${ultDef.shortName} · ${ultDef.effect}` : `${ultDef.shortName} · 命中 ${u.hits}/3`, W / 2, 380);
+        ctx.fillStyle = "#fef08a"; ctx.font = "700 13px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(ultDef.shortName, W / 2, 438);
         if (state.mode === "ULT_LEADIN") {
-          const pulse = 10 + Math.sin(state.clockMs * 0.02) * 4;
+          const pulse = 8 + Math.sin(state.clockMs * 0.02) * 3;
           ctx.strokeStyle = "rgba(253,224,71,0.7)";
-          ctx.beginPath(); ctx.arc(W / 2, 400, pulse, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(W / 2, 448, pulse, 0, Math.PI * 2); ctx.stroke();
         }
 
-        ctx.fillStyle = "#1c1917";
+        const trackY = 458;
+        ctx.fillStyle = "rgba(28,25,23,0.42)";
         roundRectPath(ctx, trackX, trackY - 8, trackW, 16, 8); ctx.fill();
-        ctx.strokeStyle = "#a16207"; ctx.lineWidth = 1.4; ctx.stroke();
+        const metal = ctx.createLinearGradient(trackX, trackY - 8, trackX, trackY + 8);
+        metal.addColorStop(0, "#fde68a"); metal.addColorStop(0.5, "#d4af37"); metal.addColorStop(1, "#a16207");
+        ctx.strokeStyle = metal; ctx.lineWidth = 1.8; ctx.stroke();
         for (let t = 0; t <= 10; t++) {
           const tx = trackX + (trackW * t) / 10;
           ctx.strokeStyle = "rgba(253,224,71,0.28)";
@@ -3502,16 +3491,52 @@
         for (const sl of state.slashArcs) {
           ctx.save();
           ctx.translate(sl.x, sl.y);
-          ctx.rotate(sl.angle);
           ctx.globalAlpha = Math.max(0, sl.life);
-          ctx.strokeStyle = sl.heavy ? "#ffffff" : "#fde047";
-          ctx.shadowColor = "#fde047";
-          ctx.shadowBlur = sl.heavy ? 16 : 10;
-          ctx.lineWidth = sl.heavy ? 5.5 : 3.4;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.arc(0, 0, sl.heavy ? 34 : 24, -0.9, 0.7);
-          ctx.stroke();
+          const kind = sl.kind || "peck";
+          if (kind === "peck") {
+            ctx.strokeStyle = "#fff7d6";
+            ctx.shadowColor = "#fde047";
+            ctx.shadowBlur = 8;
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(-9, 0); ctx.lineTo(9, 0);
+            ctx.moveTo(0, -9); ctx.lineTo(0, 9);
+            ctx.stroke();
+            ctx.fillStyle = "#fde047";
+            ctx.fillRect(7, -2, 2, 2);
+            ctx.fillRect(-8, 3, 2, 2);
+            ctx.fillRect(3, 7, 1.6, 1.6);
+          } else if (kind === "claw") {
+            ctx.strokeStyle = "#fde68a";
+            ctx.lineWidth = 1.8;
+            ctx.lineCap = "round";
+            for (let i = 0; i < 3; i++) {
+              ctx.beginPath();
+              ctx.moveTo(-10 + i * 5, -8);
+              ctx.lineTo(-2 + i * 5, 9);
+              ctx.stroke();
+            }
+          } else if (kind === "headbutt") {
+            const grow = 10 + (1 - sl.life) * 18;
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(0, 0, grow, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = "#fff7d6";
+            for (let i = 0; i < 5; i++) {
+              const ang = (Math.PI * 2 * i) / 5;
+              ctx.fillRect(Math.cos(ang) * grow - 1.2, Math.sin(ang) * grow - 1.2, 2.4, 2.4);
+            }
+          } else {
+            ctx.strokeStyle = "#67e8f9";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, -0.8, 0.9);
+            ctx.stroke();
+            ctx.fillStyle = "#fde047";
+            ctx.fillRect(8, -3, 3, 2);
+            ctx.fillRect(11, 2, 2.5, 1.8);
+          }
           ctx.restore();
         }
 
@@ -3540,7 +3565,7 @@
           // 8-point crisp clash starburst at impact core
           if (w.life > 0.45) {
             const starA = (w.life - 0.45) / 0.55;
-            const rMain = (w.heavy ? 48 : 34) * (1.2 - starA * 0.4);
+            const rMain = (w.heavy ? 22 : 16) * (1.2 - starA * 0.4);
             ctx.save();
             ctx.globalAlpha = starA;
             ctx.strokeStyle = "#ffffff";
@@ -3562,22 +3587,6 @@
             ctx.restore();
           }
 
-          // Curved crescent slash arc
-          ctx.rotate(w.slashAngle);
-          const len = (w.heavy ? 94 : 68) * (0.65 + prog * 0.5);
-          ctx.strokeStyle = w.color;
-          ctx.lineWidth = (w.heavy ? 8 : 5.5) * w.life;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(-len, 8);
-          ctx.quadraticCurveTo(0, -14, len, 8);
-          ctx.stroke();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = (w.heavy ? 3.5 : 2.5) * w.life;
-          ctx.beginPath();
-          ctx.moveTo(-len * 0.85, 6);
-          ctx.quadraticCurveTo(0, -10, len * 0.85, 6);
-          ctx.stroke();
           ctx.restore();
         }
 
@@ -4146,6 +4155,13 @@
             armorBreakTurns: state.armorBreakTurns,
             featherShield: state.featherShield,
             staggerMaxHits: staggerMaxHits(),
+            popups: state.popups.map((p) => p.text),
+            hitVfxKinds: state.slashArcs.map((s) => s.kind || "peck"),
+            hud: {
+              bannerDrawn: false,
+              comboPipsUnderHp: true,
+              ultGiantBox: false
+            },
             audio: {
               ctx: sfx.ctx ? sfx.ctx.state : "none",
               highpassHz: 0,
@@ -4184,7 +4200,8 @@
         ULTS,
         openLoadout,
         applyUltBonusEffect,
-        triggerStagger
+        triggerStagger,
+        startUltimateNow() { startUltimate(false); }
       };
 
       syncUI();
