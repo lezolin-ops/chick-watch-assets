@@ -8,7 +8,6 @@
     :root {
       --bg: #fcfcfc;
       --surface: #ffffff;
-      --surface-subtle: #f5f5f5;
       --border: #e5e7eb;
       --border-strong: #d4d4d8;
       --text: #141414;
@@ -30,7 +29,6 @@
     html[data-theme="dark"] {
       --bg: #070707;
       --surface: #111111;
-      --surface-subtle: #18181b;
       --border: #27272a;
       --border-strong: #3f3f46;
       --text: #fcfcfc;
@@ -49,9 +47,7 @@
       --shadow-watch: 0 18px 42px rgba(0, 0, 0, 0.55);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -80,9 +76,6 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .topbar-actions {
@@ -105,13 +98,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    .icon-btn:hover {
-      background: var(--pill-bg);
-      border-color: var(--border-strong);
-    }
+    .icon-btn:hover { background: var(--pill-bg); border-color: var(--border-strong); }
 
     .page {
       max-width: 1180px;
@@ -119,23 +108,9 @@
       padding: 24px 24px 56px;
     }
 
-    .hero {
-      margin-bottom: 20px;
-    }
-
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .hero p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--text-muted);
-      max-width: 920px;
-    }
+    .hero { margin-bottom: 20px; }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .hero p { margin: 0; font-size: 13.5px; color: var(--text-muted); max-width: 900px; }
 
     .workspace {
       display: grid;
@@ -144,7 +119,6 @@
       align-items: start;
     }
 
-    /* Left: Watch Column */
     .watch-col {
       display: flex;
       flex-direction: column;
@@ -175,18 +149,13 @@
       touch-action: manipulation;
     }
 
-    canvas#watchCanvas {
-      display: block;
-      width: 410px;
-      height: 502px;
-    }
+    canvas#watchCanvas { display: block; width: 410px; height: 502px; }
 
     .watch-controls {
       margin-top: 14px;
       width: 100%;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
       gap: 10px;
       flex-wrap: wrap;
     }
@@ -205,29 +174,12 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .pill-btn:hover {
-      background: var(--pill-bg);
-      border-color: var(--border-strong);
-    }
+    .pill-btn:hover { background: var(--pill-bg); border-color: var(--border-strong); }
+    .pill-btn.primary { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: var(--pill-active-bg); font-weight: 600; }
+    .pill-btn.primary:hover { opacity: 0.9; }
 
-    .pill-btn.primary {
-      background: var(--pill-active-bg);
-      color: var(--pill-active-text);
-      border-color: var(--pill-active-bg);
-      font-weight: 600;
-    }
+    .kbd-hint { margin-left: auto; font-size: 12px; color: var(--text-soft); }
 
-    .pill-btn.primary:hover {
-      opacity: 0.9;
-    }
-
-    .kbd-hint {
-      margin-left: auto;
-      font-size: 12px;
-      color: var(--text-soft);
-    }
-
-    /* Right: Panel Card */
     .panel-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -236,26 +188,11 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .section {
-      margin-bottom: 18px;
-    }
+    .section { margin-bottom: 18px; }
+    .section:last-child { margin-bottom: 0; }
+    .section-label { font-size: 13px; font-weight: 700; margin: 0 0 8px; color: var(--text); }
 
-    .section:last-child {
-      margin-bottom: 0;
-    }
-
-    .section-label {
-      font-size: 13px;
-      font-weight: 700;
-      margin: 0 0 8px;
-      color: var(--text);
-    }
-
-    .seg-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .seg-group { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .seg-btn {
       appearance: none;
@@ -270,76 +207,21 @@
       transition: all 0.15s ease;
     }
 
-    .seg-btn:hover {
-      background: var(--pill-hover);
-    }
+    .seg-btn:hover { background: var(--pill-hover); }
+    .seg-btn.active { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: var(--pill-active-bg); font-weight: 600; }
 
-    .seg-btn.active {
-      background: var(--pill-active-bg);
-      color: var(--pill-active-text);
-      border-color: var(--pill-active-bg);
-      font-weight: 600;
-    }
+    .helper-text { margin: 7px 0 0; font-size: 12px; color: var(--text-soft); }
 
-    .helper-text {
-      margin: 7px 0 0;
-      font-size: 12px;
-      color: var(--text-soft);
-    }
+    .ult-test-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .ult-tag { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
 
-    .ult-test-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
+    .sliders { display: flex; flex-direction: column; gap: 13px; margin-top: 14px; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .slider-name { color: var(--text); font-weight: 500; }
+    .slider-val { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
 
-    .ult-tag {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .sliders {
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      margin-top: 14px;
-    }
-
-    .slider-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .slider-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-    }
-
-    .slider-name {
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    .slider-val {
-      font-variant-numeric: tabular-nums;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      margin: 0;
-      accent-color: var(--accent);
-      cursor: pointer;
-      height: 18px;
-    }
+    input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; height: 18px; }
 
     .checkbox-row {
       display: flex;
@@ -351,85 +233,37 @@
       margin-top: 14px;
       user-select: none;
     }
+    .checkbox-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
 
-    .checkbox-row input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .export-section {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-
-    .export-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
+    .export-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
     .code-box {
-      margin: 0;
+      margin: 8px 0 0;
       padding: 13px 14px;
       border-radius: 12px;
       background: var(--code-bg);
       border: 1px solid var(--border);
       color: var(--code-text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
       line-height: 1.55;
       overflow-x: auto;
       white-space: pre;
     }
 
-    .export-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .export-note {
-      font-size: 12px;
-      color: var(--text-soft);
-      margin: 0;
-      flex: 1;
-      min-width: 220px;
-    }
+    .export-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+    .export-note { font-size: 12px; color: var(--text-soft); margin: 0; flex: 1; min-width: 220px; }
 
     @media (max-width: 960px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-      .watch-col {
-        position: static;
-      }
-      .watch-controls {
-        justify-content: center;
-      }
-      .kbd-hint {
-        margin-left: 0;
-      }
+      .workspace { grid-template-columns: 1fr; }
+      .watch-col { position: static; }
+      .watch-controls { justify-content: center; }
+      .kbd-hint { margin-left: 0; }
     }
 
     @media (max-width: 480px) {
-      .page {
-        padding: 14px 12px 40px;
-      }
-      .topbar-title {
-        display: none;
-      }
-      .watch-bezel {
-        transform: scale(0.84);
-        transform-origin: top center;
-        margin-bottom: -74px;
-      }
+      .page { padding: 14px 12px 40px; }
+      .topbar-title { display: none; }
+      .watch-bezel { transform: scale(0.84); transform-origin: top center; margin-bottom: -74px; }
     }
   </style>
 </head>
@@ -438,20 +272,19 @@
     <div class="topbar-title">手表对战手感原型 · 精准反击</div>
     <div class="topbar-actions">
       <button class="icon-btn" id="btnCopyExportTop" type="button">复制 C 参数</button>
-      <button class="icon-btn" id="btnTheme" type="button" aria-label="切换深浅主题">🌙 深色</button>
+      <button class="icon-btn" id="btnTheme" type="button">🌙 深色</button>
     </div>
   </header>
 
   <main class="page">
     <section class="hero">
-      <h1>手表对战手感原型 · 精准反击</h1>
+      <h1>手表对战手感原型 · 四向见招拆招</h1>
       <p>
-        410×502 表盘。依次挑战岩石甲虫、疾风野麻雀和幽灵乌鸦。对手进攻时，在金圈重合的瞬间点按反击；轮到小鸡时按同一节奏蓄力。连续 3 次精准可触发大招；中间出现良好或失误会清零。点击表盘或按空格。
+        410×502 表盘。卡点同时配合<b>四向滑动 / 方向键(WASD)</b>拆招：中段冲锋用 <b>→ 前(点按)平A</b>，下段滚岩用 <b>↑ 上跳踩</b>，上段风刃/射线用 <b>↓ 下潜闪反击</b>，拿不准用 <b>← 后万能完美回避</b>！连精准 3 次触发必杀。
       </p>
     </section>
 
     <section class="workspace">
-      <!-- Left: 410x502 Watch -->
       <div class="watch-col">
         <div class="watch-bezel">
           <div class="watch-screen-wrap" id="watchTapArea" role="button" tabindex="0" aria-label="410x502 手表交互表盘">
@@ -461,11 +294,10 @@
         <div class="watch-controls">
           <button class="pill-btn" id="btnRestart" type="button">重新闯关</button>
           <button class="pill-btn" id="btnSound" type="button">音效开</button>
-          <span class="kbd-hint">快捷键：Space 点击 / R 重开</span>
+          <span class="kbd-hint">↑跳踩 / ↓潜反 / →平A / ←回避 (支持划动或 WASD)</span>
         </div>
       </div>
 
-      <!-- Right: Tuning & Export Panel -->
       <div class="panel-card">
         <div class="section">
           <h2 class="section-label">选择关卡</h2>
@@ -474,7 +306,7 @@
             <button class="seg-btn" data-stage="1" type="button">2 疾风野麻雀</button>
             <button class="seg-btn" data-stage="2" type="button">3 幽灵乌鸦</button>
           </div>
-          <p class="helper-text" id="stageDesc">稳定金圈，1.0× 速度；甲虫半血以下可能使出假动作。</p>
+          <p class="helper-text" id="stageDesc">稳定金圈 1.0×；半血以下可能中途停顿 180ms 使出假动作。</p>
         </div>
 
         <div class="section">
@@ -493,97 +325,63 @@
             <button class="seg-btn" data-ult="1" type="button">② 探险鸡·疾风切分 (前快后放)</button>
             <button class="seg-btn" data-ult="2" type="button">③ 霸王鸡·蓄力重砸 (前憋后爆)</button>
           </div>
-          <p class="helper-text" id="ultDesc">节奏 [哒 - 哒 - 哒] · 音符 C5 → E5 → G5。开始时先响 450 毫秒预备拍；滑动途中切换大招会重新开始这一次滑槽。</p>
+          <p class="helper-text" id="ultDesc">节奏 [哒 - 哒 - 哒] · 音符 C5 → E5 → G5。450ms 预备拍；滑动途中切换大招会重开滑槽。</p>
 
           <div class="ult-test-row">
             <button class="pill-btn primary" id="btnTestUlt" type="button">直接测试大招</button>
             <button class="pill-btn" id="btnUltOnly" type="button" aria-pressed="false">只测大招：关</button>
             <span class="ult-tag" id="ultShortName">幼雏·三连冲</span>
           </div>
-          <p class="helper-text">大招滑槽共 3 次点击。命中 0 / 1 / 2 / 3 点，分别造成 12 / 28 / 46 / 68 伤害。测试时若当前对手血量不超过 68，会先补满对手血量。</p>
+          <p class="helper-text">大招滑槽共 3 次点击，命中 0 / 1 / 2 / 3 点分别造成 12 / 28 / 46 / 68 伤害。</p>
         </div>
 
         <div class="sliders">
           <div class="slider-row">
-            <div class="slider-head">
-              <span class="slider-name">金圈收缩时长</span>
-              <span class="slider-val" id="valRingMs">820 ms</span>
-            </div>
+            <div class="slider-head"><span class="slider-name">金圈收缩时长</span><span class="slider-val" id="valRingMs">820 ms</span></div>
             <input type="range" id="rngRingMs" min="500" max="1300" step="10" value="820" />
           </div>
-
           <div class="slider-row">
-            <div class="slider-head">
-              <span class="slider-name">Perfect 窗口</span>
-              <span class="slider-val" id="valPerfectMs">±65 ms</span>
-            </div>
+            <div class="slider-head"><span class="slider-name">Perfect 窗口</span><span class="slider-val" id="valPerfectMs">±65 ms</span></div>
             <input type="range" id="rngPerfectMs" min="30" max="120" step="1" value="65" />
           </div>
-
           <div class="slider-row">
-            <div class="slider-head">
-              <span class="slider-name">Good 窗口</span>
-              <span class="slider-val" id="valGoodMs">±145 ms</span>
-            </div>
+            <div class="slider-head"><span class="slider-name">Good 窗口</span><span class="slider-val" id="valGoodMs">±145 ms</span></div>
             <input type="range" id="rngGoodMs" min="80" max="240" step="5" value="145" />
           </div>
-
           <div class="slider-row">
-            <div class="slider-head">
-              <span class="slider-name">Hit-stop 顿帧</span>
-              <span class="slider-val" id="valHitstopMs">75 ms</span>
-            </div>
+            <div class="slider-head"><span class="slider-name">Hit-stop 顿帧</span><span class="slider-val" id="valHitstopMs">75 ms</span></div>
             <input type="range" id="rngHitstopMs" min="0" max="140" step="5" value="75" />
           </div>
-
           <div class="slider-row">
-            <div class="slider-head">
-              <span class="slider-name">震屏强度</span>
-              <span class="slider-val" id="valShakePx">8 px</span>
-            </div>
+            <div class="slider-head"><span class="slider-name">震屏强度</span><span class="slider-val" id="valShakePx">8 px</span></div>
             <input type="range" id="rngShakePx" min="0" max="18" step="1" value="8" />
           </div>
-
           <div class="slider-row">
-            <div class="slider-head">
-              <span class="slider-name">大招滑槽单程速度</span>
-              <span class="slider-val" id="valUltSweepMs">1350 ms</span>
-            </div>
+            <div class="slider-head"><span class="slider-name">大招滑槽单程速度</span><span class="slider-val" id="valUltSweepMs">1350 ms</span></div>
             <input type="range" id="rngUltSweepMs" min="800" max="2200" step="10" value="1350" />
           </div>
-
           <div class="slider-row">
-            <div class="slider-head">
-              <span class="slider-name">3 点命中容差</span>
-              <span class="slider-val" id="valUltTol">±7.5 %</span>
-            </div>
+            <div class="slider-head"><span class="slider-name">3 点命中容差</span><span class="slider-val" id="valUltTol">±7.5 %</span></div>
             <input type="range" id="rngUltTol" min="3.5" max="14.0" step="0.5" value="7.5" />
           </div>
         </div>
 
         <label class="checkbox-row">
           <input type="checkbox" id="chkFeint" checked />
-          <span>第一关半血假动作（甲虫冲锋中途停顿 140ms, 琥珀色闪光）</span>
+          <span>第一关半血假动作（中途停顿 180ms，琥珀色爆闪）</span>
         </label>
 
-        <div class="section" style="margin-top: 16px; margin-bottom: 0;">
-          <h2 class="section-label">机制快捷测试（一键直达）</h2>
-          <div class="seg-group" id="quickTestGroup">
-            <button class="seg-btn" data-test="feint" type="button">测试假动作</button>
-            <button class="seg-btn" data-test="double" type="button">测试双连啄</button>
-            <button class="seg-btn" data-test="varspeed" type="button">测试变速环</button>
-            <button class="seg-btn" data-test="playeratk" type="button">测试小鸡蓄力</button>
-          </div>
-        </div>
+        <label class="checkbox-row" style="margin-top: 8px;">
+          <input type="checkbox" id="chkHideArrows" />
+          <span>隐藏方向箭头（纯看敌人动作与高度拆招）</span>
+        </label>
 
         <div class="export-section">
-          <div class="export-head">
-            <h2 class="section-label" style="margin:0;">给嵌入式工程师的参数</h2>
-          </div>
+          <h2 class="section-label" style="margin:0;">给嵌入式工程师的参数</h2>
           <pre class="code-box" id="cExportBox"></pre>
           <div class="export-footer">
             <button class="pill-btn" id="btnCopyExport" type="button">复制参数</button>
-            <p class="export-note">判定说明：|Δt| ≤ Perfect 触发精准反击并累计连击；≤ Good 触发格挡/普通攻击并清零连击；过早或超时判失误。过关自动回复 45% 体力。</p>
+            <p class="export-note">极简收口版：单指点击弹反 + 三关差异节奏 + 3 拍必杀。过关自动回复 45% 体力。</p>
           </div>
         </div>
       </div>
@@ -594,13 +392,14 @@
     (() => {
       "use strict";
 
-      /* =====================================================================
-       * 1. Configuration, Presets & Stage Definitions
-       * ===================================================================== */
       const W = 410;
       const H = 502;
-      const PLAYER_MAX_HP = 100;
-      const STAGE_HEAL_PCT = 45;
+      const CLASH_X = 176;
+      const CLASH_Y = 308;
+      const RING_START_R = 92;
+      const RING_TARGET_R = 30;
+      const PLAYER_MAX_HP = 60;
+      const STAGE_HEAL_PCT = 35;
       const ULT_LEADIN_MS = 450;
       const ULT_DAMAGE_TABLE = [12, 28, 46, 68];
 
@@ -608,204 +407,205 @@
         {
           id: 0,
           name: "岩石甲虫",
-          short: "1 岩石甲虫",
-          maxHp: 100,
-          desc: "稳定金圈，1.0× 速度；甲虫半血以下可能使出假动作。",
-          enemyAtkDmg: 16,
+          maxHp: 150,
+          desc: "近身三连「冲锋横扫重砸」+ 滚岩追击；半血以下可能使出假动作，血量 150。",
+          enemyAtkDmg: 20,
+          counterDmg: 20,
+          pecks: 1,
+          ringMult: 1.0,
+          varSpeed: false,
           theme: {
-            skyTop: "#274730",
-            skyBot: "#3a6642",
-            hillFar: "#203d29",
-            hillMid: "#2c5335",
-            groundTop: "#548a47",
-            groundBot: "#3f7036",
-            fgGrass: "#264d26",
-            badgeBg: "#f5efe0",
-            accent: "#f59e0b"
+            skyTop: "#274730", skyBot: "#3a6642", hillFar: "#203d29", hillMid: "#2c5335",
+            groundTop: "#548a47", groundBot: "#3f7036", fgGrass: "#264d26", badgeBg: "#f5efe0"
           }
         },
         {
           id: 1,
           name: "疾风野麻雀",
-          short: "2 疾风野麻雀",
-          maxHp: 100,
-          desc: "双连啄（2 拍间隔 260ms，金圈 0.8× 时长），考验连续反击节奏。",
-          enemyAtkDmg: 13,
+          maxHp: 170,
+          desc: "双连风刃 + 俯冲切分节奏更紧，血量 170。",
+          enemyAtkDmg: 18,
+          counterDmg: 15,
+          pecks: 2,
+          ringMult: 0.8,
+          varSpeed: false,
           theme: {
-            skyTop: "#36688d",
-            skyBot: "#68a3ba",
-            hillFar: "#3c6e59",
-            hillMid: "#4d855c",
-            groundTop: "#6ea653",
-            groundBot: "#4e803b",
-            fgGrass: "#335e2b",
-            badgeBg: "#eef6fb",
-            accent: "#38bdf8"
+            skyTop: "#36688d", skyBot: "#68a3ba", hillFar: "#3c6e59", hillMid: "#4d855c",
+            groundTop: "#6ea653", groundBot: "#4e803b", fgGrass: "#335e2b", badgeBg: "#eef6fb"
           }
         },
         {
           id: 2,
           name: "幽灵乌鸦",
-          short: "3 幽灵乌鸦",
-          maxHp: 145,
-          desc: "先慢后快变速金圈（前 55% 慢速 0.5×，后段骤然加速 1.95×），血量 145。",
-          enemyAtkDmg: 19,
+          maxHp: 220,
+          desc: "月夜三段舞 + 滚石接变速暗影射线，血量 220。",
+          enemyAtkDmg: 22,
+          counterDmg: 21,
+          pecks: 1,
+          ringMult: 1.0,
+          varSpeed: true,
           theme: {
-            skyTop: "#1a1730",
-            skyBot: "#332952",
-            hillFar: "#221c3b",
-            hillMid: "#2c244a",
-            groundTop: "#3d355e",
-            groundBot: "#2a2342",
-            fgGrass: "#1b162e",
-            badgeBg: "#f0ecff",
-            accent: "#c084fc"
+            skyTop: "#1a1730", skyBot: "#332952", hillFar: "#221c3b", hillMid: "#2c244a",
+            groundTop: "#3d355e", groundBot: "#2a2342", fgGrass: "#1b162e", badgeBg: "#f0ecff"
           }
         }
       ];
 
       const PRESETS = {
-        easy: {
-          ringMs: 1020,
-          perfectMs: 90,
-          goodMs: 190,
-          hitstopMs: 65,
-          shakePx: 6,
-          ultSweepMs: 1650,
-          ultTolPct: 10.0
-        },
-        arcade: {
-          ringMs: 820,
-          perfectMs: 65,
-          goodMs: 145,
-          hitstopMs: 75,
-          shakePx: 8,
-          ultSweepMs: 1350,
-          ultTolPct: 7.5
-        },
-        hardcore: {
-          ringMs: 660,
-          perfectMs: 48,
-          goodMs: 110,
-          hitstopMs: 90,
-          shakePx: 11,
-          ultSweepMs: 1120,
-          ultTolPct: 5.5
-        }
+        easy:     { ringMs: 1120, perfectMs: 95, goodMs: 200, hitstopMs: 65, shakePx: 6,  ultSweepMs: 1700, ultTolPct: 10.0 },
+        arcade:   { ringMs: 920,  perfectMs: 72, goodMs: 160, hitstopMs: 75, shakePx: 8,  ultSweepMs: 1400, ultTolPct: 7.5  },
+        hardcore: { ringMs: 740,  perfectMs: 52, goodMs: 120, hitstopMs: 90, shakePx: 11, ultSweepMs: 1150, ultTolPct: 5.5  }
       };
 
       const ULTS = [
-        {
-          id: 0,
-          shortName: "幼雏·三连冲",
-          dots: [0.24, 0.50, 0.76],
-          notesHz: [523, 659, 784],
-          desc: "节奏 [哒 - 哒 - 哒] · 音符 C5 → E5 → G5。开始时先响 450 毫秒预备拍；滑动途中切换大招会重新开始这一次滑槽。"
-        },
-        {
-          id: 1,
-          shortName: "探险鸡·疾风切分",
-          dots: [0.20, 0.36, 0.74],
-          notesHz: [587, 740, 880],
-          desc: "节奏 [哒哒 - - 哒] · 音符 D5 → F#5 → A5。前两拍紧贴切分，第三拍拉长蓄力；滑动途中切换大招会重新开始这一次滑槽。"
-        },
-        {
-          id: 2,
-          shortName: "霸王鸡·蓄力重砸",
-          dots: [0.30, 0.64, 0.80],
-          notesHz: [659, 784, 1046],
-          desc: "节奏 [哒 - - 哒哒] · 音符 E5 → G5 → C6。前段蓄力压迫，尾段双连重砸爆发；滑动途中切换大招会重新开始这一次滑槽。"
-        }
+        { id: 0, shortName: "幼雏·三连冲",     dots: [0.24, 0.50, 0.76], notesHz: [523, 659, 784],  desc: "节奏 [哒 - 哒 - 哒] · 音符 C5 → E5 → G5。450ms 预备拍；滑动途中切换大招会重开滑槽。" },
+        { id: 1, shortName: "探险鸡·疾风切分", dots: [0.20, 0.36, 0.74], notesHz: [587, 740, 880],  desc: "节奏 [哒哒 - - 哒] · 音符 D5 → F#5 → A5。前两拍紧贴切分，第三拍拉长蓄力。" },
+        { id: 2, shortName: "霸王鸡·蓄力重砸", dots: [0.30, 0.64, 0.80], notesHz: [659, 784, 1046], desc: "节奏 [哒 - - 哒哒] · 音符 E5 → G5 → C6。前段蓄力压迫，尾段双连重砸爆发。" }
       ];
 
       const config = {
         ...PRESETS.arcade,
         feintEnabled: true,
+        hideArrows: false,
         ultId: 0,
         ultOnlyMode: false,
         soundEnabled: true
       };
 
       /* =====================================================================
-       * 2. Web Audio Synthesizer (Zero External Assets)
+       * Web Audio 3-Layer Layered SFX
        * ===================================================================== */
       class SoundFX {
         constructor() {
           this.ctx = null;
+          this.master = null;
         }
         ensure() {
           if (!config.soundEnabled) return null;
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
+            if (!AC) return null;
+            this.ctx = new AC();
+            const comp = this.ctx.createDynamicsCompressor();
+            const master = this.ctx.createGain();
+            master.gain.value = 1.55;
+            master.connect(comp);
+            comp.connect(this.ctx.destination);
+            this.master = master;
           }
-          if (this.ctx && this.ctx.state === "suspended") {
+          if (this.ctx.state === "suspended") {
             this.ctx.resume().catch(() => {});
           }
           return this.ctx;
         }
-        tone(freq, duration = 0.1, type = "triangle", gainPeak = 0.18, delay = 0, slideTo = null) {
+        unlock() {
           const ctx = this.ensure();
-          if (!ctx) return;
-          const now = ctx.currentTime + delay;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          if (slideTo) {
-            osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+          if (ctx && ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
           }
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.02);
         }
-        click() { this.tone(620, 0.055, "sine", 0.11, 0, 760); }
+        withReady(fn) {
+          const ctx = this.ensure();
+          if (!ctx || !this.master) return;
+          if (ctx.state === "suspended") {
+            ctx.resume().then(() => fn(ctx, this.master)).catch(() => {});
+          } else {
+            fn(ctx, this.master);
+          }
+        }
+        tone(freq, duration = 0.1, type = "triangle", gainPeak = 0.22, delay = 0, slideTo = null) {
+          this.withReady((ctx, dst) => {
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(gainPeak, now + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(dst);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          });
+        }
+        noiseBurst(duration = 0.045, freq = 2200, gainPeak = 0.24) {
+          this.withReady((ctx, dst) => {
+            const now = ctx.currentTime;
+            const bufLen = Math.max(1, Math.floor(ctx.sampleRate * duration));
+            const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            const filter = ctx.createBiquadFilter();
+            filter.type = "highpass";
+            filter.frequency.setValueAtTime(freq, now);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(gainPeak, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            src.connect(filter);
+            filter.connect(g);
+            g.connect(dst);
+            src.start(now);
+          });
+        }
+        click() { this.tone(620, 0.06, "sine", 0.16, 0, 780); }
+        attackCue(style, tempo = "normal") {
+          if (tempo === "fast") {
+            this.tone(860, 0.065, "triangle", 0.17, 0, 1320);
+            if (style === "rock") this.tone(240, 0.08, "triangle", 0.13, 0, 140);
+          } else if (tempo === "slow") {
+            this.tone(160, 0.22, "sawtooth", 0.15, 0, 82);
+            this.tone(240, 0.18, "triangle", 0.12, 0.04, 180);
+          } else if (style === "rock") {
+            this.tone(180, 0.12, "triangle", 0.16, 0, 95);
+          } else if (style === "feather") {
+            this.tone(920, 0.09, "sine", 0.14, 0, 480);
+          } else if (style === "beam") {
+            this.tone(240, 0.22, "sawtooth", 0.11, 0, 620);
+          }
+        }
         perfect() {
-          this.tone(784, 0.09, "triangle", 0.22, 0);
-          this.tone(1175, 0.16, "sine", 0.20, 0.045);
+          this.tone(135, 0.15, "sine", 0.30, 0, 44);
+          this.tone(784, 0.12, "triangle", 0.26, 0.005);
+          this.tone(1175, 0.20, "sine", 0.24, 0.025);
+          this.noiseBurst(0.042, 2200, 0.22);
         }
         good() {
-          this.tone(523, 0.10, "triangle", 0.16, 0);
-          this.tone(659, 0.11, "sine", 0.13, 0.05);
+          this.tone(523, 0.11, "triangle", 0.20, 0);
+          this.tone(659, 0.12, "sine", 0.16, 0.05);
         }
-        miss() {
-          this.tone(210, 0.16, "sawtooth", 0.15, 0, 115);
-        }
+        miss() { this.tone(210, 0.18, "sawtooth", 0.19, 0, 110); }
         feintFlash() {
-          this.tone(880, 0.06, "square", 0.10, 0, 620);
-          this.tone(620, 0.07, "square", 0.08, 0.065, 940);
+          this.tone(880, 0.07, "square", 0.13, 0, 620);
+          this.tone(620, 0.08, "square", 0.11, 0.065, 940);
         }
-        leadInTick(step) {
-          this.tone(step === 0 ? 440 : 520, 0.06, "sine", 0.12);
-        }
+        leadInTick(step) { this.tone(step === 0 ? 440 : 520, 0.07, "sine", 0.16); }
         ultNote(hz) {
-          this.tone(hz, 0.14, "triangle", 0.24, 0);
-          this.tone(hz * 2, 0.11, "sine", 0.10, 0.02);
+          this.tone(hz, 0.15, "triangle", 0.28, 0);
+          this.tone(hz * 2, 0.12, "sine", 0.13, 0.02);
         }
         ultFinish(hits) {
           const base = hits >= 3 ? 523 : hits === 2 ? 440 : 330;
-          this.tone(140, 0.24, "sawtooth", 0.22, 0, 58);
-          this.tone(base, 0.14, "triangle", 0.20, 0.03);
-          if (hits >= 2) this.tone(base * 1.25, 0.16, "triangle", 0.18, 0.11);
-          if (hits >= 3) this.tone(base * 1.5, 0.24, "sine", 0.22, 0.19);
+          this.tone(130, 0.28, "sawtooth", 0.28, 0, 48);
+          this.tone(base, 0.15, "triangle", 0.24, 0.03);
+          if (hits >= 2) this.tone(base * 1.25, 0.17, "triangle", 0.22, 0.11);
+          if (hits >= 3) this.tone(base * 1.5, 0.26, "sine", 0.26, 0.19);
+          this.noiseBurst(0.065, 1800, 0.26);
         }
         stageClear() {
-          [523, 659, 784, 1046].forEach((hz, i) => {
-            this.tone(hz, 0.15, "triangle", 0.16, i * 0.085);
-          });
+          [523, 659, 784, 1046].forEach((hz, i) => this.tone(hz, 0.16, "triangle", 0.20, i * 0.085));
         }
       }
       const sfx = new SoundFX();
 
       /* =====================================================================
-       * 3. Game State Machine & Combat Timing Engine
+       * State Machine (Minimal Crisp Parry + 3-Beat Ultimate Loop)
        * ===================================================================== */
       const state = {
-        mode: "INTRO", // INTRO | READY_GAP | ENEMY_RING | PLAYER_RING | ULT_LEADIN | ULT_SWEEP | ULT_ANIM | STAGE_CLEAR | VICTORY | DEFEAT
+        mode: "INTRO", // INTRO | READY_GAP | ENEMY_RING | ULT_LEADIN | ULT_SWEEP | ULT_ANIM | STAGE_CLEAR | VICTORY | DEFEAT
         stageIndex: 0,
         playerHp: PLAYER_MAX_HP,
         enemyHp: STAGES[0].maxHp,
@@ -814,82 +614,65 @@
         perfectCount: 0,
         totalJudgements: 0,
         turnCount: 0,
-        nextTurnIsPlayer: false,
-        forceFeintNext: false,
 
-        // Timing & juice
         clockMs: 0,
         hitstopMs: 0,
         shakeMs: 0,
         shakeMag: 0,
+        camZoom: 1,
+        impactFrameMs: 0,
+        hurtVignetteAlpha: 0,
         flashColor: null,
         flashAlpha: 0,
+        impactWaves: [],
+        guardShields: [],
+        reflectedProjs: [],
+        dustEmitCd: 0,
 
-        // Active ring state
         ring: {
-          active: false,
-          isPlayerTurn: false,
-          elapsedMs: 0,
-          durationMs: 820,
-          pecksRemaining: 1,
-          peckIndex: 1,
-          peckTotal: 1,
-          // Stage 1 feint
-          willFeint: false,
-          feintTriggered: false,
-          feintPauseLeftMs: 0,
-          feintFlashMs: 0,
-          // Stage 3 variable speed
-          variableSpeed: false,
-          visualProgress: 0,
-          judged: false
+          active: false, elapsedMs: 0, durationMs: 820,
+          attackStyle: "lunge", // lunge | rock | feather | beam
+          pecksRemaining: 0, peckIndex: 1, peckTotal: 1,
+          willFeint: false, feintTriggered: false, feintPauseLeftMs: 0, feintFlashMs: 0,
+          variableSpeed: false, visualProgress: 0, judged: false
         },
 
-        // Gap timer between turns
         gapMs: 0,
         gapNextAction: null,
         bannerText: "",
 
-        // Ultimate QTE
         ult: {
-          leadInLeftMs: 0,
-          leadInTickIndex: 0,
-          elapsedMs: 0,
-          durationMs: 1350,
-          dots: [0.24, 0.50, 0.76],
-          dotStates: ["pending", "pending", "pending"], // pending | hit | miss
-          tapsUsed: 0,
-          hits: 0,
-          animLeftMs: 0,
-          animDurationMs: 650,
-          animDamageApplied: false
+          leadInLeftMs: 0, leadInTickIndex: 0, elapsedMs: 0, durationMs: 1350,
+          dots: [0.24, 0.50, 0.76], dotStates: ["pending", "pending", "pending"],
+          tapsUsed: 0, hits: 0, animLeftMs: 0, animDurationMs: 1080,
+          animStep: 0, totalDmg: 0, appliedDmg: 0, slashes: []
         },
 
-        // Actor animation poses
-        chick: { x: 112, y: 316, offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1, hurtMs: 0, attackMs: 0, guardMs: 0 },
-        enemy: { x: 298, y: 306, offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1, hurtMs: 0, attackMs: 0, glowMs: 0 },
-
-        // Particles & floating texts
+        chick: { x: 112, y: 316, hurtMs: 0, attackMs: 0, guardMs: 0, actionDir: "right", actionMs: 0 },
+        airFollow: {
+          active: false, elapsedMs: 0, targetMs: 420, totalMs: 680,
+          startX: 176, startY: 320, strikeX: 256, strikeY: 274,
+          struck: false, missed: false, returnMs: 0, returnTotalMs: 260,
+          fromX: 256, fromY: 274,
+          pendingPattern: null, pendingStepIdx: 0, pendingPerfectCount: 0
+        },
+        enemy: { x: 298, y: 306, homeX: 298, closeEngaged: false, retreatMs: 0, retreatTotalMs: 340, retreatFromX: 298, hurtMs: 0, hurtHeavy: false, attackMs: 0, glowMs: 0 },
+        dodgeGhosts: [],
         particles: [],
         popups: []
       };
 
-      function currentStage() {
-        return STAGES[state.stageIndex];
-      }
+      const currentStage = () => STAGES[state.stageIndex];
 
       function computeStage3TotalMs(baseRingMs) {
-        // First 55% at 0.50x speed, remaining 45% at 1.95x speed
         return Math.round(baseRingMs * (0.55 / 0.50 + 0.45 / 1.95));
       }
 
       function computeStage3Progress(elapsedMs, baseRingMs) {
         const tSplit = baseRingMs * (0.55 / 0.50);
-        if (elapsedMs <= tSplit) {
-          return (elapsedMs / baseRingMs) * 0.50;
-        }
-        const rem = elapsedMs - tSplit;
-        return 0.55 + (rem / baseRingMs) * 1.95;
+        return elapsedMs <= tSplit
+          ? (elapsedMs / baseRingMs) * 0.50
+          : 0.55 + ((elapsedMs - tSplit) / baseRingMs) * 1.95;
       }
 
       function spawnParticles(x, y, color, count = 14, speed = 2.8) {
@@ -897,41 +680,68 @@
           const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
           const spd = speed * (0.55 + Math.random() * 0.9);
           state.particles.push({
-            x,
-            y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 0.7,
-            r: 2.5 + Math.random() * 3.5,
-            color,
-            life: 1,
-            decay: 0.022 + Math.random() * 0.018
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.7,
+            r: 2.5 + Math.random() * 3.2, streak: false, color, life: 1, decay: 0.024 + Math.random() * 0.018
+          });
+        }
+      }
+
+      function spawnHitSparks(x, y, color = "#fde047", count = 16) {
+        for (let i = 0; i < count; i++) {
+          const ang = -0.25 + (Math.random() - 0.5) * 1.15;
+          const spd = 4.2 + Math.random() * 5.8;
+          state.particles.push({
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.5,
+            r: 2.2 + Math.random() * 2.2, streak: true,
+            color: i % 3 === 0 ? "#ffffff" : color, life: 1, decay: 0.044 + Math.random() * 0.024
+          });
+        }
+      }
+
+      function spawnImpactWave(x, y, color = "#fde047", heavy = false) {
+        state.impactWaves.push({
+          x, y, color, maxR: heavy ? 92 : 66,
+          slashAngle: (Math.random() - 0.5) * 0.65 - 0.32, heavy, life: 1
+        });
+      }
+
+      function spawnGuardShield(x, y) {
+        state.guardShields.push({ x, y, life: 1 });
+      }
+
+      function spawnDust(x, y, dirX = 1, count = 4) {
+        for (let i = 0; i < count; i++) {
+          state.particles.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y: y + (Math.random() - 0.5) * 6,
+            vx: dirX * (0.8 + Math.random() * 1.6),
+            vy: -0.4 - Math.random() * 1.0,
+            r: 4 + Math.random() * 4.5,
+            dust: true,
+            color: "#d6d3c4",
+            life: 0.78,
+            decay: 0.032 + Math.random() * 0.015
           });
         }
       }
 
       function spawnPopup(x, y, text, color, size = 24) {
-        state.popups.push({
-          x,
-          y,
-          text,
-          color,
-          size,
-          vy: -1.15,
-          life: 1,
-          decay: 0.018
-        });
+        state.popups.push({ x, y, text, color, size, vy: -1.15, life: 1, decay: 0.018 });
       }
 
-      function triggerJuice(hitstopMs, shakePx, flashColor = null, flashAlpha = 0) {
+      function triggerJuice(hitstopMs, shakePx, flashColor = null, flashAlpha = 0, zoomPunch = 0, impactFrameMs = 0) {
         if (hitstopMs > 0) state.hitstopMs = Math.max(state.hitstopMs, hitstopMs);
-        if (shakePx > 0) {
-          state.shakeMs = 210;
-          state.shakeMag = Math.max(state.shakeMag, shakePx);
-        }
-        if (flashColor) {
-          state.flashColor = flashColor;
-          state.flashAlpha = flashAlpha;
-        }
+        if (shakePx > 0) { state.shakeMs = 220; state.shakeMag = Math.max(state.shakeMag, shakePx); }
+        if (flashColor) { state.flashColor = flashColor; state.flashAlpha = flashAlpha; }
+        if (zoomPunch > 0) state.camZoom = Math.max(state.camZoom, 1 + zoomPunch);
+        if (impactFrameMs > 0) state.impactFrameMs = Math.max(state.impactFrameMs, impactFrameMs);
+      }
+
+      function resetActors() {
+        Object.assign(state.chick, { hurtMs: 0, attackMs: 0, guardMs: 0, actionDir: "right", actionMs: 0 });
+        Object.assign(state.enemy, { x: 298, closeEngaged: false, retreatMs: 0, retreatFromX: 298, hurtMs: 0, hurtHeavy: false, attackMs: 0, glowMs: 0 });
+        state.airFollow.active = false;
+        state.dodgeGhosts = [];
       }
 
       function resetStage(stageIdx, keepIntro = false) {
@@ -943,10 +753,16 @@
         state.perfectCount = 0;
         state.totalJudgements = 0;
         state.turnCount = 0;
-        state.nextTurnIsPlayer = false;
         state.hitstopMs = 0;
         state.shakeMs = 0;
+        state.camZoom = 1;
+        state.impactFrameMs = 0;
+        state.hurtVignetteAlpha = 0;
         state.flashAlpha = 0;
+        state.impactWaves = [];
+        state.guardShields = [];
+        state.reflectedProjs = [];
+        state.dustEmitCd = 0;
         state.particles = [];
         state.popups = [];
         state.ring.active = false;
@@ -956,13 +772,8 @@
         if (keepIntro) {
           state.mode = "INTRO";
         } else {
-          scheduleGap(480, () => startEnemyAttackSequence());
+          scheduleGap(450, () => startEnemyAttack(1));
         }
-      }
-
-      function resetActors() {
-        Object.assign(state.chick, { offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1, hurtMs: 0, attackMs: 0, guardMs: 0 });
-        Object.assign(state.enemy, { offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1, hurtMs: 0, attackMs: 0, glowMs: 0 });
       }
 
       function scheduleGap(ms, nextAction, banner = "") {
@@ -973,73 +784,167 @@
         if (banner) state.bannerText = banner;
       }
 
-      const RING_START_R = 114;
-      const RING_OUTER_R = 36;
+      // Hollow Knight-style chained Boss combo patterns per stage!
+      // Stage 1 Beetle: every move has Fast (快) and Slow/Heavy (慢) variants for real rhythm mind-games!
+      const STAGE_PATTERNS = [
+        [
+          { name: "快连三击·慢砸收尾", steps: ["lunge_fast", "sweep_fast", "slam_slow"] },
+          { name: "慢蓄重冲·快二连",   steps: ["lunge_slow", "sweep_fast", "slam_fast"] },
+          { name: "快岩接慢重冲",      steps: ["rock_fast", "lunge_slow"] },
+          { name: "慢岩接快突刺",      steps: ["rock_slow", "lunge_fast"] },
+          { name: "假动作慢扫快砸",    steps: ["lunge_feint", "sweep_slow", "slam_fast"], halfHpOnly: true }
+        ],
+        [
+          { name: "疾风三连舞", steps: ["feather", "feather", "lunge"] },
+          { name: "俯冲接风刃", steps: ["lunge", "feather"] }
+        ],
+        [
+          { name: "月夜三段舞", steps: ["beam", "rock", "lunge"] },
+          { name: "滚石接射线", steps: ["rock", "beam"] }
+        ]
+      ];
 
-      function startEnemyAttackSequence(peckIndex = 1) {
+      // Snappy da-da-da chained rhythm profiles with Fast / Slow variants for Beetle!
+      const ATTACK_PROFILES = {
+        lunge:       { style: "lunge",   tempo: "normal", tellMs: 240, ringMult: 0.85, curve: "linear",    chainGapMs: 90,  feint: false, closeRange: false },
+        lunge_fast:  { style: "lunge",   tempo: "fast",   tellMs: 170, ringMult: 0.64, curve: "easeOut",   chainGapMs: 85,  feint: false, closeRange: false },
+        lunge_slow:  { style: "lunge",   tempo: "slow",   tellMs: 340, ringMult: 1.32, curve: "slowHeavy", chainGapMs: 110, feint: false, closeRange: false },
+        lunge_feint: { style: "lunge",   tempo: "slow",   tellMs: 260, ringMult: 0.92, curve: "linear",    chainGapMs: 90,  feint: true,  closeRange: false },
+        sweep:       { style: "sweep",   tempo: "normal", tellMs: 90,  ringMult: 0.68, curve: "easeOut",   chainGapMs: 90,  feint: false, closeRange: true  },
+        sweep_fast:  { style: "sweep",   tempo: "fast",   tellMs: 70,  ringMult: 0.58, curve: "easeOut",   chainGapMs: 80,  feint: false, closeRange: true  },
+        sweep_slow:  { style: "sweep",   tempo: "slow",   tellMs: 210, ringMult: 1.24, curve: "slowHeavy", chainGapMs: 100, feint: false, closeRange: true  },
+        slam:        { style: "slam",    tempo: "normal", tellMs: 100, ringMult: 0.82, curve: "easeIn",    chainGapMs: 90,  feint: false, closeRange: true  },
+        slam_fast:   { style: "slam",    tempo: "fast",   tellMs: 75,  ringMult: 0.66, curve: "easeIn",    chainGapMs: 80,  feint: false, closeRange: true  },
+        slam_slow:   { style: "slam",    tempo: "slow",   tellMs: 170, ringMult: 1.36, curve: "hangSlam",  chainGapMs: 100, feint: false, closeRange: true  },
+        rock:        { style: "rock",    tempo: "normal", tellMs: 320, ringMult: 1.18, curve: "easeIn",    chainGapMs: 220, feint: false, closeRange: false },
+        rock_fast:   { style: "rock",    tempo: "fast",   tellMs: 200, ringMult: 0.78, curve: "easeOut",   chainGapMs: 170, feint: false, closeRange: false },
+        rock_slow:   { style: "rock",    tempo: "slow",   tellMs: 380, ringMult: 1.42, curve: "slowHeavy", chainGapMs: 220, feint: false, closeRange: false },
+        feather:     { style: "feather", tempo: "normal", tellMs: 260, ringMult: 0.84, curve: "easeOut",   chainGapMs: 160, feint: false, closeRange: false },
+        beam:        { style: "beam",    tempo: "normal", tellMs: 360, ringMult: 0.96, curve: "varBeam",   chainGapMs: 200, feint: false, closeRange: false }
+      };
+
+      function evalAttackProgress(elapsedMs, durationMs, curve) {
+        if (curve === "varBeam") {
+          return computeStage3Progress(elapsedMs, config.ringMs);
+        }
+        const t = Math.max(0, elapsedMs / durationMs);
+        if (t > 1) return 1 + (t - 1) * 1.15;
+        if (curve === "slowHeavy") {
+          // Soulslike delayed heavy wind-up (0..0.58 slow coil) then explosive snap (0.58..1.0)!
+          if (t < 0.58) return (t / 0.58) * 0.36;
+          const u = (t - 0.58) / 0.42;
+          return 0.36 + 0.64 * Math.pow(u, 1.3);
+        }
+        if (curve === "hangSlam") {
+          // Leaps up fast (0..0.34), hangs menacingly at apex (0.34..0.72), then crashes straight down!
+          if (t < 0.34) return (t / 0.34) * 0.48;
+          if (t < 0.72) return 0.48 + ((t - 0.34) / 0.38) * 0.16;
+          const u = (t - 0.72) / 0.28;
+          return 0.64 + 0.36 * (u * u);
+        }
+        if (curve === "easeIn") {
+          // Heavy boulder starts slow and builds momentum (0.55*t + 0.45*t^2)
+          return 0.55 * t + 0.45 * t * t;
+        }
+        if (curve === "easeOut") {
+          // Snappy wind blade zips out fast then holds cleanly at clash point
+          return 1 - Math.pow(1 - t, 1.55);
+        }
+        return t;
+      }
+
+      function launchEnemyRing(peckIndex) {
+        const r = state.ring;
         const stg = currentStage();
-        const isS2 = stg.id === 1;
-        const isS3 = stg.id === 2;
-        const peckTotal = isS2 ? 2 : 1;
-        const durationMs = isS2
-          ? Math.round(config.ringMs * 0.80)
-          : isS3
-          ? computeStage3TotalMs(config.ringMs)
-          : config.ringMs;
+        state.mode = "ENEMY_RING";
+        r.active = true;
+        r.elapsedMs = 0;
+        r.visualProgress = 0;
+        r.judged = false;
+        r.peckIndex = peckIndex;
+        r.pecksRemaining = r.peckTotal - peckIndex;
+        sfx.attackCue(r.attackStyle, r.tempo);
+      }
 
+      function stepKeyToDir(stepKey) {
+        const s = ATTACK_PROFILES[stepKey].style;
+        if (s === "rock" || s === "sweep") return "up";
+        if (s === "feather" || s === "beam" || s === "slam") return "down";
+        return "right";
+      }
+
+      function pickStagePattern(stg) {
+        const list = STAGE_PATTERNS[stg.id] || STAGE_PATTERNS[0];
         const halfHp = state.enemyHp <= stg.maxHp * 0.5;
-        let willFeint = stg.id === 0 && config.feintEnabled && halfHp && (state.turnCount % 2 === 0 || Math.random() < 0.72);
-        if (state.forceFeintNext) {
-          state.forceFeintNext = false;
-          willFeint = true;
+        const pool = list.filter((p) => !(p.halfHpOnly && (!config.feintEnabled || !halfHp)));
+        return pool[state.turnCount % pool.length];
+      }
+
+      function launchPatternStep(pattern, stepIdx, perfectSoFar) {
+        const stg = currentStage();
+        const stepKey = pattern.steps[stepIdx];
+        const prof = ATTACK_PROFILES[stepKey];
+        const attackStyle = prof.style;
+        const expectedDir = stepKeyToDir(stepKey);
+        const laneY = (attackStyle === "rock" || attackStyle === "sweep")
+          ? CLASH_Y + 22
+          : (attackStyle === "feather" || attackStyle === "beam" || attackStyle === "slam")
+          ? CLASH_Y - 26
+          : CLASH_Y;
+        const durationMs = prof.curve === "varBeam"
+          ? computeStage3TotalMs(config.ringMs)
+          : Math.round(config.ringMs * prof.ringMult);
+
+        // Keep enemy right in front of the chick for chained close-range moves (sweep / slam) without teleporting back!
+        state.enemy.closeEngaged = Boolean(prof.closeRange);
+        if (prof.closeRange) {
+          state.enemy.x = CLASH_X + 26;
+        } else if (stepIdx === 0) {
+          state.enemy.x = state.enemy.homeX;
         }
 
-        state.mode = "ENEMY_RING";
+        // Slow/heavy moves keep their deliberate wind-up even mid-combo; fast chained moves snap back-to-back!
+        const tempo = prof.tempo || "normal";
+        const tellMs = (stepIdx === 0 || tempo === "slow") ? prof.tellMs : Math.min(prof.tellMs, 95);
+
+        state.mode = "ENEMY_TELL";
         state.ring = {
-          active: true,
-          isPlayerTurn: false,
-          elapsedMs: 0,
-          durationMs,
-          pecksRemaining: peckTotal - peckIndex,
-          peckIndex,
-          peckTotal,
-          willFeint,
-          feintTriggered: false,
-          feintPauseLeftMs: 0,
-          feintFlashMs: 0,
-          variableSpeed: isS3,
-          visualProgress: 0,
-          judged: false
+          active: false, elapsedMs: 0, durationMs,
+          tellElapsedMs: 0, tellDurationMs: tellMs,
+          pattern,
+          stepIdx,
+          stepTotal: pattern.steps.length,
+          perfectInPattern: perfectSoFar,
+          attackStyle,
+          tempo,
+          curve: prof.curve,
+          expectedDir,
+          laneY,
+          pecksRemaining: pattern.steps.length - 1 - stepIdx,
+          peckIndex: stepIdx + 1,
+          peckTotal: pattern.steps.length,
+          willFeint: Boolean(prof.feint), feintTriggered: false, feintPauseLeftMs: 0, feintFlashMs: 0,
+          variableSpeed: prof.curve === "varBeam", visualProgress: 0, judged: false
         };
 
-        if (isS2) {
-          state.bannerText = `疾风连啄 ${peckIndex}/${peckTotal}！`;
-        } else if (isS3) {
-          state.bannerText = "幽灵乌鸦变速俯冲！";
+        if (config.hideArrows) {
+          state.bannerText = `${pattern.name} (${stepIdx + 1}/${pattern.steps.length})`;
         } else {
-          state.bannerText = willFeint ? "岩石甲虫蓄力冲锋…" : "岩石甲虫冲锋！";
+          const arrowMap = { up: "↑", down: "↓", right: "→" };
+          const seqText = pattern.steps.map((k, idx) => {
+            const g = arrowMap[stepKeyToDir(k)];
+            const tp = ATTACK_PROFILES[k].tempo;
+            const tag = tp === "fast" ? "快" : tp === "slow" ? "慢" : "";
+            return idx < stepIdx ? `✓${g}` : idx === stepIdx ? `[${g}${tag}]` : `${g}${tag}`;
+          }).join(" → ");
+          state.bannerText = `${pattern.name} · ${seqText}`;
         }
       }
 
-      function startPlayerAttackRing() {
-        state.mode = "PLAYER_RING";
-        state.ring = {
-          active: true,
-          isPlayerTurn: true,
-          elapsedMs: 0,
-          durationMs: config.ringMs,
-          pecksRemaining: 0,
-          peckIndex: 1,
-          peckTotal: 1,
-          willFeint: false,
-          feintTriggered: false,
-          feintPauseLeftMs: 0,
-          feintFlashMs: 0,
-          variableSpeed: false,
-          visualProgress: 0,
-          judged: false
-        };
-        state.bannerText = "小鸡蓄力反攻！";
+      function startEnemyAttack() {
+        const stg = currentStage();
+        const pattern = pickStagePattern(stg);
+        launchPatternStep(pattern, 0, 0);
       }
 
       function startUltimate(fromTestBtn = false) {
@@ -1048,9 +953,7 @@
             state.playerHp = PLAYER_MAX_HP;
             state.enemyHp = currentStage().maxHp;
           }
-          if (state.enemyHp <= 68) {
-            state.enemyHp = currentStage().maxHp;
-          }
+          if (state.enemyHp <= 68) state.enemyHp = currentStage().maxHp;
           state.combo = 3;
         }
         const ultDef = ULTS[config.ultId];
@@ -1058,220 +961,312 @@
         state.ring.active = false;
         state.bannerText = `超级必杀 · ${ultDef.shortName}`;
         state.ult = {
-          leadInLeftMs: ULT_LEADIN_MS,
-          leadInTickIndex: 0,
-          elapsedMs: 0,
-          durationMs: config.ultSweepMs,
-          dots: [...ultDef.dots],
-          dotStates: ["pending", "pending", "pending"],
-          tapsUsed: 0,
-          hits: 0,
-          animLeftMs: 0,
-          animDurationMs: 650,
-          animDamageApplied: false
+          leadInLeftMs: ULT_LEADIN_MS, leadInTickIndex: 0,
+          elapsedMs: 0, durationMs: config.ultSweepMs,
+          dots: [...ultDef.dots], dotStates: ["pending", "pending", "pending"],
+          tapsUsed: 0, hits: 0, animLeftMs: 0, animDurationMs: 1080,
+          animStep: 0, totalDmg: 0, appliedDmg: 0, slashes: []
         };
         sfx.leadInTick(0);
       }
 
-      function handleRingTap() {
+      function handleRingAction(dir = "right") {
         const r = state.ring;
         if (!r.active || r.judged) return;
+        if (r.feintPauseLeftMs > 0) { resolveRing("EARLY", dir); return; }
 
-        // If tapped during feint pause, it's definitely too early -> MISS!
-        if (r.feintPauseLeftMs > 0) {
-          resolveRingResult("EARLY");
+        const dt = r.elapsedMs - r.durationMs;
+        const absDt = Math.abs(dt);
+        if (absDt > config.goodMs) {
+          resolveRing(dt < -config.goodMs ? "EARLY" : "MISS", dir);
           return;
         }
 
-        const dt = r.elapsedMs - r.durationMs; // negative = early, positive = late
-        const absDt = Math.abs(dt);
-        if (absDt <= config.perfectMs) {
-          resolveRingResult("PERFECT");
-        } else if (absDt <= config.goodMs) {
-          resolveRingResult("GOOD");
-        } else if (dt < -config.goodMs) {
-          resolveRingResult("EARLY");
+        // Direction check: "left" is universal safe evade; otherwise must match expectedDir!
+        if (dir !== "left" && dir !== r.expectedDir) {
+          resolveRing("WRONG_DIR", dir);
+          return;
+        }
+        resolveRing(absDt <= config.perfectMs ? "PERFECT" : "GOOD", dir);
+      }
+
+      function startAirFollowup(pattern, stepIdx, nextPerfectCount) {
+        state.mode = "AIR_FOLLOWUP";
+        state.ring.active = false;
+        state.airFollow = {
+          active: true,
+          elapsedMs: 0,
+          targetMs: 420,
+          totalMs: 620,
+          startX: CLASH_X - 8,
+          startY: CLASH_Y + 6,
+          strikeX: state.enemy.x - 42,
+          strikeY: state.enemy.y - 26,
+          struck: false,
+          missed: false,
+          returnMs: 0,
+          returnTotalMs: 280,
+          fromX: state.enemy.x - 42,
+          fromY: state.enemy.y - 26,
+          pendingPattern: pattern,
+          pendingStepIdx: stepIdx,
+          pendingPerfectCount: nextPerfectCount
+        };
+        state.bannerText = config.hideArrows ? "踩石腾空！卡点追击！" : "踩石腾空！[→ / 空格] 顺带平A！";
+        // Elastic bounce sound ("boing-whoosh!")
+        sfx.tone(360, 0.14, "sine", 0.22, 0, 740);
+        sfx.noiseBurst(0.05, 1800, 0.16);
+        // Shatter the stepped-on boulder into flying pebbles!
+        for (let k = 0; k < 12; k++) {
+          state.particles.push({
+            x: CLASH_X,
+            y: CLASH_Y + 20,
+            vx: (Math.random() - 0.5) * 6.5,
+            vy: -2.2 - Math.random() * 4.2,
+            r: 3 + Math.random() * 3.5,
+            color: k % 2 === 0 ? "#78716c" : "#d6d3d1",
+            life: 0.95,
+            decay: 0.025
+          });
+        }
+        spawnImpactWave(CLASH_X, CLASH_Y + 18, "#fb923c", false);
+        spawnPopup(CLASH_X, CLASH_Y - 36, "↑ 踩石借力!", "#fde047", 23);
+      }
+
+      function handleAirFollowupTap() {
+        const af = state.airFollow;
+        if (!af.active || af.struck || af.missed) return;
+        const absDt = Math.abs(af.elapsedMs - af.targetMs);
+        if (absDt <= config.goodMs + 25) {
+          const isPerf = absDt <= config.perfectMs + 20;
+          af.struck = true;
+          af.returnMs = 0;
+          af.fromX = af.strikeX + 10;
+          af.fromY = af.strikeY + 8;
+          const dmg = isPerf ? 24 : 15;
+          state.enemyHp = Math.max(0, state.enemyHp - dmg);
+          if (isPerf) {
+            state.combo = Math.min(3, state.combo + 1);
+            state.maxCombo = Math.max(state.maxCombo, state.combo);
+            state.perfectCount += 1;
+          }
+          state.enemy.hurtMs = isPerf ? 420 : 280;
+          state.enemy.hurtHeavy = true;
+          sfx.perfect();
+          triggerJuice(
+            isPerf ? Math.round(config.hitstopMs * 1.25) : Math.round(config.hitstopMs * 0.6),
+            isPerf ? Math.round(config.shakePx * 1.4) : Math.round(config.shakePx * 0.8),
+            "#fde047",
+            isPerf ? 0.34 : 0.20,
+            isPerf ? 0.065 : 0.03,
+            isPerf ? 38 : 18
+          );
+          spawnHitSparks(state.enemy.x - 12, state.enemy.y - 10, "#fde047", isPerf ? 24 : 14);
+          spawnImpactWave(state.enemy.x - 12, state.enemy.y - 10, "#fde047", isPerf);
+          spawnPopup(state.enemy.x - 16, state.enemy.y - 60, isPerf ? "空中追击!!" : "顺带平A!", "#ffffff", isPerf ? 26 : 22);
+          spawnPopup(state.enemy.x, state.enemy.y - 32, `-${dmg}`, "#fde047", isPerf ? 27 : 22);
         } else {
-          resolveRingResult("MISS");
+          // Early tap: softly abort strike & gracefully land back with zero penalty
+          af.missed = true;
+          af.returnMs = 0;
+          const p = Math.min(1, af.elapsedMs / af.targetMs);
+          af.fromX = af.startX + (af.strikeX - af.startX) * p;
+          af.fromY = af.startY + (af.strikeY - af.startY) * p - Math.sin(p * Math.PI) * 76;
+          spawnPopup(af.fromX, af.fromY - 34, "空挥落回", "#cbd5e1", 18);
         }
       }
 
-      function resolveRingResult(grade) {
+      function finishAirFollowup() {
+        const af = state.airFollow;
+        af.active = false;
+        const stg = currentStage();
+        if (checkBattleEnd()) return;
+        if (af.pendingPattern && af.pendingStepIdx + 1 < af.pendingPattern.steps.length) {
+          const nextStepKey = af.pendingPattern.steps[af.pendingStepIdx + 1];
+          const nextProf = ATTACK_PROFILES[nextStepKey];
+          if (nextProf && nextProf.closeRange) {
+            state.enemy.closeEngaged = true;
+            state.enemy.x = CLASH_X + 26;
+          }
+          scheduleGap((nextProf && nextProf.chainGapMs) || 320, () => launchPatternStep(af.pendingPattern, af.pendingStepIdx + 1, af.pendingPerfectCount));
+          return;
+        }
+        state.enemy.closeEngaged = false;
+        if (state.combo >= 3) {
+          scheduleGap(460, () => startUltimate(false), "连精准 3/3！触发大招！");
+          return;
+        }
+        state.turnCount += 1;
+        scheduleGap(820, () => startEnemyAttack(), `${stg.name}回气准备下一套路…`);
+      }
+
+      function resolveRing(grade, dir = "right") {
         const r = state.ring;
         r.judged = true;
         r.active = false;
         state.totalJudgements += 1;
 
         const stg = currentStage();
-        const cx = W / 2;
-        const targetY = 418;
+        const cy = r.laneY || CLASH_Y;
+        const dirArrow = { up: "↑", down: "↓", left: "←", right: "→" };
 
-        if (!r.isPlayerTurn) {
-          // Enemy attacking -> Chick countering
-          if (grade === "CRIT") {
-            state.combo = Math.min(3, state.combo + 2);
-            state.maxCombo = Math.max(state.maxCombo, state.combo);
-            state.perfectCount += 1;
-            const baseDmg = stg.id === 1 ? 15 : 19;
-            const dmg = Math.round(baseDmg * 1.8);
-            state.enemyHp = Math.max(0, state.enemyHp - dmg);
-            state.chick.attackMs = 340;
-            state.enemy.hurtMs = 380;
-            sfx.ultNote(1046);
-            sfx.tone(1318, 0.16, "sine", 0.22, 0.04);
-            triggerJuice(Math.round(config.hitstopMs * 1.35), Math.round(config.shakePx * 1.45), "#ef4444", 0.34);
-            spawnParticles(cx, targetY, "#ef4444", 20, 4.4);
-            spawnParticles(cx, targetY, "#fde047", 16, 3.8);
-            spawnParticles(state.enemy.x, state.enemy.y - 10, "#fb923c", 22, 4.2);
-            spawnPopup(cx, targetY - 50, "穿心暴击!! +2", "#fca5a5", 26);
-            spawnPopup(state.enemy.x, state.enemy.y - 58, `-${dmg}`, "#fde047", 29);
-          } else if (grade === "PERFECT") {
-            state.combo = Math.min(3, state.combo + 1);
-            state.maxCombo = Math.max(state.maxCombo, state.combo);
-            state.perfectCount += 1;
-            const dmg = stg.id === 1 ? 15 : 19;
-            state.enemyHp = Math.max(0, state.enemyHp - dmg);
-            state.chick.attackMs = 260;
-            state.enemy.hurtMs = 260;
-            sfx.perfect();
-            triggerJuice(config.hitstopMs, config.shakePx, "#fde047", 0.28);
-            spawnParticles(cx, targetY, "#fde047", 18, 3.6);
-            spawnParticles(state.enemy.x, state.enemy.y - 10, "#fbbf24", 14, 3.2);
-            spawnPopup(cx, targetY - 46, "精准反击!", "#fde047", 25);
-            spawnPopup(state.enemy.x, state.enemy.y - 52, `-${dmg}`, "#fef08a", 22);
-          } else if (grade === "GOOD") {
+        let nextPerfectCount = r.perfectInPattern || 0;
+        if (grade === "PERFECT" && dir === "left") {
+          nextPerfectCount += 1;
+          // ← Back: Universal Perfect Evade! Zero damage, keeps combo alive, leaves glowing ghost
+          state.perfectCount += 1;
+          state.chick.actionDir = "left";
+          state.chick.actionMs = 300;
+          state.dodgeGhosts.push({ x: state.chick.x, y: state.chick.y, life: 1 });
+          sfx.tone(587, 0.14, "sine", 0.20, 0, 880);
+          sfx.noiseBurst(0.05, 1600, 0.18);
+          spawnParticles(state.chick.x, state.chick.y, "#7dd3fc", 14, 3.0);
+          spawnDust(state.chick.x, state.chick.y + 28, 1, 5);
+          spawnPopup(CLASH_X, cy - 46, "← 完美回避!", "#7dd3fc", 24);
+        } else if (grade === "PERFECT" && r.attackStyle === "rock" && dir === "up") {
+          // Stomp the rolling boulder and vault smoothly into an aerial follow-up strike!
+          nextPerfectCount += 1;
+          state.combo = Math.min(3, state.combo + 1);
+          state.maxCombo = Math.max(state.maxCombo, state.combo);
+          state.perfectCount += 1;
+          startAirFollowup(r.pattern, r.stepIdx, nextPerfectCount);
+          return;
+        } else if (grade === "GOOD" && r.attackStyle === "rock" && dir === "up") {
+          // Good timing on boulder stomp also vaults into aerial follow-up (keeps flow!)
+          startAirFollowup(r.pattern, r.stepIdx, nextPerfectCount);
+          return;
+        } else if (grade === "PERFECT") {
+          nextPerfectCount += 1;
+          state.combo = Math.min(3, state.combo + 1);
+          state.maxCombo = Math.max(state.maxCombo, state.combo);
+          state.perfectCount += 1;
+          const isPatternFinisher = r.pecksRemaining === 0 && nextPerfectCount >= r.stepTotal;
+          const bonusByDir = dir === "up" ? 5 : dir === "down" ? 4 : 2;
+          const slowBonus = r.tempo === "slow" ? 4 : 0;
+          const finisherBonus = isPatternFinisher ? 12 : 0;
+          const dmg = Math.round(stg.counterDmg * 0.72) + bonusByDir + slowBonus + finisherBonus;
+          state.enemyHp = Math.max(0, state.enemyHp - dmg);
+          state.chick.actionDir = dir;
+          state.chick.actionMs = 340;
+          state.chick.attackMs = 300;
+          state.enemy.hurtMs = isPatternFinisher ? 400 : 240;
+          state.enemy.hurtHeavy = isPatternFinisher;
+          sfx.perfect();
+          // Keep mid-pattern hitstop light so the Boss dance flows seamlessly; unleash heavy hitstop on final step!
+          const hs = isPatternFinisher ? Math.round(config.hitstopMs * 1.35) : Math.round(config.hitstopMs * 0.45);
+          const sh = isPatternFinisher ? Math.round(config.shakePx * 1.45) : Math.round(config.shakePx * 0.75);
+          triggerJuice(hs, sh, "#fde047", isPatternFinisher ? 0.34 : 0.20, isPatternFinisher ? 0.07 : 0.035, isPatternFinisher ? 42 : 20);
+          spawnHitSparks(CLASH_X, cy, dir === "down" ? "#38bdf8" : "#fde047", isPatternFinisher ? 26 : 16);
+          spawnImpactWave(CLASH_X, cy, dir === "down" ? "#38bdf8" : "#fde047", isPatternFinisher);
+          spawnDust(state.chick.x, state.chick.y + 28, -1, 5);
+          if (r.attackStyle === "rock" || r.attackStyle === "feather" || r.attackStyle === "beam") {
+            state.reflectedProjs.push({
+              style: r.attackStyle, x: CLASH_X, y: cy,
+              targetX: state.enemy.x, targetY: state.enemy.y - 4, t: 0
+            });
+          }
+          const label = isPatternFinisher
+            ? "套路破防反杀!!"
+            : dir === "up"
+            ? "↑ 跳跃踩击!"
+            : dir === "down"
+            ? "↓ 潜闪反击!"
+            : "→ 平A弹反!";
+          spawnPopup(CLASH_X, cy - 46, label, isPatternFinisher ? "#ffffff" : "#fde047", isPatternFinisher ? 27 : 23);
+          spawnPopup(state.enemy.x, state.enemy.y - 52, `-${dmg}`, "#fef08a", isPatternFinisher ? 28 : 22);
+        } else if (grade === "GOOD") {
+          if (dir === "left") {
+            state.chick.actionDir = "left";
+            state.chick.actionMs = 260;
+            sfx.good();
+            spawnPopup(CLASH_X, cy - 44, "← 惊险后撤", "#7dd3fc", 21);
+          } else {
             state.combo = 0;
-            const dmgToEnemy = 8;
-            const chipToChick = 4;
+            const dmgToEnemy = 10;
             state.enemyHp = Math.max(0, state.enemyHp - dmgToEnemy);
-            state.playerHp = Math.max(0, state.playerHp - chipToChick);
-            state.chick.guardMs = 240;
+            state.playerHp = Math.max(0, state.playerHp - 6);
+            state.chick.actionDir = dir;
+            state.chick.actionMs = 260;
+            state.chick.guardMs = 260;
             state.enemy.attackMs = 200;
             sfx.good();
-            triggerJuice(Math.round(config.hitstopMs * 0.45), Math.round(config.shakePx * 0.45), "#38bdf8", 0.16);
-            spawnParticles(cx, targetY, "#7dd3fc", 12, 2.4);
-            spawnPopup(cx, targetY - 44, "良好格挡", "#7dd3fc", 22);
+            triggerJuice(Math.round(config.hitstopMs * 0.45), Math.round(config.shakePx * 0.45), "#38bdf8", 0.14, 0.02);
+            spawnGuardShield(state.chick.x + 28, state.chick.y - 4);
+            spawnHitSparks(CLASH_X, cy, "#7dd3fc", 12);
+            spawnDust(state.chick.x - 10, state.chick.y + 28, 1, 5);
+            spawnPopup(CLASH_X, cy - 44, `${dirArrow[dir]} 良好拆招`, "#7dd3fc", 22);
             spawnPopup(state.enemy.x, state.enemy.y - 46, `-${dmgToEnemy}`, "#bae6fd", 18);
-          } else {
-            state.combo = 0;
-            const dmg = stg.enemyAtkDmg;
-            state.playerHp = Math.max(0, state.playerHp - dmg);
-            state.enemy.attackMs = 260;
-            state.chick.hurtMs = 300;
-            sfx.miss();
-            triggerJuice(Math.round(config.hitstopMs * 0.6), Math.round(config.shakePx * 0.9), "#ef4444", 0.30);
-            spawnParticles(state.chick.x, state.chick.y - 6, "#f87171", 14, 3.0);
-            spawnPopup(cx, targetY - 44, grade === "EARLY" ? "太早了!" : "漏接!", "#f87171", 23);
-            spawnPopup(state.chick.x, state.chick.y - 50, `-${dmg}`, "#fca5a5", 21);
           }
         } else {
-          // Player charging attack
-          if (grade === "CRIT") {
-            state.combo = Math.min(3, state.combo + 2);
-            state.maxCombo = Math.max(state.maxCombo, state.combo);
-            state.perfectCount += 1;
-            const dmg = Math.round(23 * 1.8);
-            state.enemyHp = Math.max(0, state.enemyHp - dmg);
-            state.chick.attackMs = 360;
-            state.enemy.hurtMs = 380;
-            sfx.ultNote(1046);
-            sfx.tone(1318, 0.16, "sine", 0.22, 0.04);
-            triggerJuice(Math.round(config.hitstopMs * 1.35), Math.round(config.shakePx * 1.45), "#ef4444", 0.34);
-            spawnParticles(cx, targetY, "#ef4444", 20, 4.4);
-            spawnParticles(state.enemy.x, state.enemy.y - 8, "#fde047", 24, 4.4);
-            spawnPopup(cx, targetY - 50, "穿心暴击!! +2", "#fca5a5", 26);
-            spawnPopup(state.enemy.x, state.enemy.y - 58, `-${dmg}`, "#fde047", 29);
-          } else if (grade === "PERFECT") {
-            state.combo = Math.min(3, state.combo + 1);
-            state.maxCombo = Math.max(state.maxCombo, state.combo);
-            state.perfectCount += 1;
-            const dmg = 23;
-            state.enemyHp = Math.max(0, state.enemyHp - dmg);
-            state.chick.attackMs = 280;
-            state.enemy.hurtMs = 280;
-            sfx.perfect();
-            triggerJuice(config.hitstopMs, config.shakePx, "#fde047", 0.28);
-            spawnParticles(cx, targetY, "#fde047", 18, 3.6);
-            spawnParticles(state.enemy.x, state.enemy.y - 8, "#fb923c", 16, 3.4);
-            spawnPopup(cx, targetY - 46, "精准暴击!", "#fde047", 25);
-            spawnPopup(state.enemy.x, state.enemy.y - 52, `-${dmg}`, "#fef08a", 22);
-          } else if (grade === "GOOD") {
-            state.combo = 0;
-            const dmg = 14;
-            state.enemyHp = Math.max(0, state.enemyHp - dmg);
-            state.chick.attackMs = 220;
-            state.enemy.hurtMs = 200;
-            sfx.good();
-            triggerJuice(Math.round(config.hitstopMs * 0.45), Math.round(config.shakePx * 0.45), "#86efac", 0.16);
-            spawnParticles(state.enemy.x, state.enemy.y - 8, "#86efac", 10, 2.5);
-            spawnPopup(cx, targetY - 44, "良好命中", "#86efac", 22);
-            spawnPopup(state.enemy.x, state.enemy.y - 48, `-${dmg}`, "#bbf7d0", 19);
-          } else {
-            state.combo = 0;
-            const dmg = 4;
-            state.enemyHp = Math.max(0, state.enemyHp - dmg);
-            state.chick.attackMs = 160;
-            sfx.miss();
-            spawnPopup(cx, targetY - 44, grade === "EARLY" ? "蓄力过早" : "擦伤", "#cbd5e1", 21);
-            spawnPopup(state.enemy.x, state.enemy.y - 44, `-${dmg}`, "#cbd5e1", 17);
-          }
+          state.combo = 0;
+          const dmg = stg.enemyAtkDmg + (r.tempo === "slow" ? 4 : r.tempo === "fast" ? -2 : 0);
+          state.playerHp = Math.max(0, state.playerHp - dmg);
+          state.enemy.attackMs = 260;
+          state.chick.hurtMs = 320;
+          state.hurtVignetteAlpha = 0.72;
+          sfx.miss();
+          triggerJuice(Math.round(config.hitstopMs * 0.6), Math.round(config.shakePx * 0.95), null, 0, 0.03);
+          spawnParticles(state.chick.x, state.chick.y - 6, "#fca5a5", 14, 3.0);
+          spawnDust(state.chick.x, state.chick.y + 28, -1, 5);
+          const failText = grade === "WRONG_DIR"
+            ? `方向错了! 需 ${dirArrow[r.expectedDir]}`
+            : grade === "EARLY"
+            ? "太早了!"
+            : "漏接!";
+          spawnPopup(CLASH_X, cy - 44, failText, "#f87171", 22);
+          spawnPopup(state.chick.x, state.chick.y - 50, `-${dmg}`, "#fca5a5", 21);
         }
 
-        // Check win / lose
         if (checkBattleEnd()) return;
-
-        // Check 3x Perfect -> Ultimate!
+        // Flow smoothly to the next step in the Boss combo pattern before checking Ultimate or resting!
+        if (r.pattern && r.stepIdx + 1 < r.pattern.steps.length) {
+          const nextStepKey = r.pattern.steps[r.stepIdx + 1];
+          const nextProf = ATTACK_PROFILES[nextStepKey];
+          if (nextProf && nextProf.closeRange) {
+            state.enemy.closeEngaged = true;
+            state.enemy.x = CLASH_X + 26;
+          }
+          const chainGap = (nextProf && nextProf.chainGapMs) || 340;
+          scheduleGap(chainGap, () => launchPatternStep(r.pattern, r.stepIdx + 1, nextPerfectCount));
+          return;
+        }
+        // Full pattern ended: crisp hop-back arc to right home position!
+        if (state.enemy.closeEngaged || Math.abs(state.enemy.x - state.enemy.homeX) > 10) {
+          state.enemy.closeEngaged = false;
+          state.enemy.retreatFromX = state.enemy.x;
+          state.enemy.retreatMs = state.enemy.retreatTotalMs;
+          spawnDust(state.enemy.x, state.enemy.y + 28, -1, 4);
+        }
         if (state.combo >= 3) {
           scheduleGap(420, () => startUltimate(false), "连精准 3/3！触发大招！");
           return;
         }
-
-        // Stage 2 double peck follow-up
-        if (!r.isPlayerTurn && r.pecksRemaining > 0) {
-          scheduleGap(260, () => startEnemyAttackSequence(r.peckIndex + 1), "第二啄来袭！");
-          return;
-        }
-
-        // Alternate turns
         state.turnCount += 1;
-        if (!r.isPlayerTurn) {
-          scheduleGap(520, () => startPlayerAttackRing(), "轮到小鸡蓄力！");
-        } else {
-          scheduleGap(560, () => startEnemyAttackSequence(1), `${stg.name}准备进攻…`);
-        }
+        // Crisp 680ms breath between full Boss combo patterns
+        scheduleGap(680, () => startEnemyAttack(), `${stg.name}跳回准备下一套…`);
       }
 
       function handleUltTap() {
         const u = state.ult;
-        if (state.mode !== "ULT_SWEEP") return;
-        if (u.tapsUsed >= 3) return;
-
+        if (state.mode !== "ULT_SWEEP" || u.tapsUsed >= 3) return;
         const cursor = u.elapsedMs / u.durationMs;
         const tol = config.ultTolPct / 100;
         u.tapsUsed += 1;
 
-        // Find closest pending dot within tolerance
         let bestIdx = -1;
         let bestDist = Infinity;
         for (let i = 0; i < 3; i++) {
           if (u.dotStates[i] !== "pending") continue;
           const dist = Math.abs(cursor - u.dots[i]);
-          if (dist <= tol && dist < bestDist) {
-            bestDist = dist;
-            bestIdx = i;
-          }
+          if (dist <= tol && dist < bestDist) { bestDist = dist; bestIdx = i; }
         }
 
-        const trackX = 55;
-        const trackW = 300;
-        const trackY = 420;
+        const trackX = 55, trackW = 300, trackY = 422;
         const tapX = trackX + Math.max(0, Math.min(1, cursor)) * trackW;
-
         if (bestIdx !== -1) {
           u.dotStates[bestIdx] = "hit";
           u.hits += 1;
-          const hz = ULTS[config.ultId].notesHz[bestIdx];
-          sfx.ultNote(hz);
+          sfx.ultNote(ULTS[config.ultId].notesHz[bestIdx]);
           triggerJuice(Math.round(config.hitstopMs * 0.35), Math.round(config.shakePx * 0.4), "#fde047", 0.18);
           const dotX = trackX + u.dots[bestIdx] * trackW;
           spawnParticles(dotX, trackY, "#fde047", 14, 3.0);
@@ -1282,7 +1277,6 @@
           spawnPopup(tapX, trackY - 30, "偏了", "#f87171", 18);
         }
 
-        // End sweep shortly after all 3 taps are spent instead of waiting for empty tail
         if (u.tapsUsed >= 3 || u.dotStates.every((s) => s !== "pending")) {
           u.elapsedMs = Math.max(u.elapsedMs, u.durationMs - 110);
         }
@@ -1290,16 +1284,13 @@
 
       function finishUltSweep() {
         const u = state.ult;
-        for (let i = 0; i < 3; i++) {
-          if (u.dotStates[i] === "pending") u.dotStates[i] = "miss";
-        }
+        for (let i = 0; i < 3; i++) if (u.dotStates[i] === "pending") u.dotStates[i] = "miss";
         state.mode = "ULT_ANIM";
         u.animDurationMs = 1080;
         u.animLeftMs = u.animDurationMs;
         u.animStep = 0;
         u.totalDmg = ULT_DAMAGE_TABLE[u.hits];
         u.appliedDmg = 0;
-        u.afterimages = [];
         u.slashes = [];
         state.bannerText = `${ULTS[config.ultId].shortName} · 命中 ${u.hits}/3！`;
       }
@@ -1309,6 +1300,19 @@
           state.enemyHp = 0;
           state.ring.active = false;
           sfx.stageClear();
+          // Celebratory golden confetti burst
+          for (let i = 0; i < 24; i++) {
+            state.particles.push({
+              x: W * (0.15 + Math.random() * 0.7),
+              y: 120 + Math.random() * 60,
+              vx: (Math.random() - 0.5) * 3.2,
+              vy: -1.8 - Math.random() * 2.4,
+              r: 3.5 + Math.random() * 3,
+              color: ["#fde047", "#4ade80", "#38bdf8", "#f472b6"][i % 4],
+              life: 1.4,
+              decay: 0.012
+            });
+          }
           if (state.stageIndex < STAGES.length - 1) {
             state.mode = "STAGE_CLEAR";
             state.bannerText = `击退 ${currentStage().name}！`;
@@ -1338,251 +1342,235 @@
         resetActors();
         syncStageButtons();
         spawnPopup(state.chick.x, state.chick.y - 54, `+${heal} HP`, "#86efac", 20);
-        scheduleGap(540, () => startEnemyAttackSequence(1), `第 ${state.stageIndex + 1}/3 关 · ${currentStage().name}`);
+        scheduleGap(520, () => startEnemyAttack(1), `第 ${state.stageIndex + 1}/3 关 · ${currentStage().name}`);
       }
 
-      function onPrimaryInput() {
+      function onPrimaryInput(dir = "right") {
         sfx.ensure();
-        if (state.mode === "INTRO") {
-          sfx.click();
-          scheduleGap(420, () => startEnemyAttackSequence(1), "战斗开始！");
+        if (state.mode === "INTRO") { sfx.click(); scheduleGap(400, () => startEnemyAttack(), "战斗开始！"); return; }
+        if (state.mode === "AIR_FOLLOWUP") {
+          if (dir === "right") handleAirFollowupTap();
           return;
         }
-        if (state.mode === "ENEMY_RING" || state.mode === "PLAYER_RING") {
-          handleRingTap();
-          return;
-        }
-        if (state.mode === "ULT_SWEEP") {
-          handleUltTap();
-          return;
-        }
-        if (state.mode === "STAGE_CLEAR") {
-          sfx.click();
-          proceedNextStage();
-          return;
-        }
-        if (state.mode === "VICTORY" || state.mode === "DEFEAT") {
-          sfx.click();
-          resetStage(0, false);
-        }
+        if (state.mode === "ENEMY_RING") { handleRingAction(dir); return; }
+        if (state.mode === "ULT_SWEEP") { handleUltTap(); return; }
+        if (state.mode === "STAGE_CLEAR") { sfx.click(); proceedNextStage(); return; }
+        if (state.mode === "VICTORY" || state.mode === "DEFEAT") { sfx.click(); resetStage(0, false); }
       }
 
       /* =====================================================================
-       * 4. Simulation Tick (requestAnimationFrame)
+       * Update Loop
        * ===================================================================== */
       function update(dtMs) {
         state.clockMs += dtMs;
+        if (state.shakeMs > 0) { state.shakeMs = Math.max(0, state.shakeMs - dtMs); if (state.shakeMs === 0) state.shakeMag = 0; }
+        if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dtMs * 0.0018);
+        if (state.hurtVignetteAlpha > 0) state.hurtVignetteAlpha = Math.max(0, state.hurtVignetteAlpha - dtMs * 0.0022);
+        if (state.camZoom > 1) state.camZoom = Math.max(1, state.camZoom - dtMs * 0.00038);
+        if (state.impactFrameMs > 0) state.impactFrameMs = Math.max(0, state.impactFrameMs - dtMs);
 
-        // Shake & flash decay even during hitstop
-        if (state.shakeMs > 0) {
-          state.shakeMs = Math.max(0, state.shakeMs - dtMs);
-          if (state.shakeMs === 0) state.shakeMag = 0;
+        for (let i = state.impactWaves.length - 1; i >= 0; i--) {
+          state.impactWaves[i].life -= dtMs * 0.0044;
+          if (state.impactWaves[i].life <= 0) state.impactWaves.splice(i, 1);
         }
-        if (state.flashAlpha > 0) {
-          state.flashAlpha = Math.max(0, state.flashAlpha - dtMs * 0.0018);
+        for (let i = state.guardShields.length - 1; i >= 0; i--) {
+          state.guardShields[i].life -= dtMs * 0.0038;
+          if (state.guardShields[i].life <= 0) state.guardShields.splice(i, 1);
         }
-
-        // Particles & popups
+        for (let i = state.reflectedProjs.length - 1; i >= 0; i--) {
+          const rp = state.reflectedProjs[i];
+          rp.t += dtMs / 190;
+          if (rp.t >= 1) {
+            spawnHitSparks(rp.targetX, rp.targetY, rp.style === "beam" ? "#c084fc" : rp.style === "feather" ? "#7dd3fc" : "#fde047", 14);
+            spawnImpactWave(rp.targetX, rp.targetY, rp.style === "beam" ? "#c084fc" : "#fde047", false);
+            state.reflectedProjs.splice(i, 1);
+          }
+        }
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const p = state.particles[i];
-          p.x += p.vx * (dtMs / 16.67);
-          p.y += p.vy * (dtMs / 16.67);
-          p.vy += 0.06 * (dtMs / 16.67);
+          p.x += p.vx * (dtMs / 16.67); p.y += p.vy * (dtMs / 16.67); p.vy += 0.06 * (dtMs / 16.67);
           p.life -= p.decay * (dtMs / 16.67);
           if (p.life <= 0) state.particles.splice(i, 1);
         }
         for (let i = state.popups.length - 1; i >= 0; i--) {
           const pop = state.popups[i];
-          pop.y += pop.vy * (dtMs / 16.67);
-          pop.life -= pop.decay * (dtMs / 16.67);
+          pop.y += pop.vy * (dtMs / 16.67); pop.life -= pop.decay * (dtMs / 16.67);
           if (pop.life <= 0) state.popups.splice(i, 1);
         }
 
-        // Hit-stop freeze for combat timers & actors
-        if (state.hitstopMs > 0) {
-          state.hitstopMs = Math.max(0, state.hitstopMs - dtMs);
-          return;
+        if (state.hitstopMs > 0) { state.hitstopMs = Math.max(0, state.hitstopMs - dtMs); return; }
+
+        ["hurtMs", "attackMs", "guardMs", "actionMs"].forEach((k) => { if (state.chick[k] > 0) state.chick[k] = Math.max(0, state.chick[k] - dtMs); });
+        ["hurtMs", "attackMs", "glowMs"].forEach((k) => { if (state.enemy[k] > 0) state.enemy[k] = Math.max(0, state.enemy[k] - dtMs); });
+        // Crisp hop-back arc when pattern finishes
+        if (state.enemy.retreatMs > 0) {
+          state.enemy.retreatMs = Math.max(0, state.enemy.retreatMs - dtMs);
+          const rp = 1 - state.enemy.retreatMs / state.enemy.retreatTotalMs;
+          const ease = 1 - Math.pow(1 - rp, 2);
+          state.enemy.x = state.enemy.retreatFromX + (state.enemy.homeX - state.enemy.retreatFromX) * ease;
+          if (state.enemy.retreatMs === 0) {
+            state.enemy.x = state.enemy.homeX;
+            spawnDust(state.enemy.x, state.enemy.y + 28, 1, 4);
+          }
+        }
+        for (let i = state.dodgeGhosts.length - 1; i >= 0; i--) {
+          state.dodgeGhosts[i].life -= dtMs * 0.0028;
+          if (state.dodgeGhosts[i].life <= 0) state.dodgeGhosts.splice(i, 1);
         }
 
-        // Actor timers
-        ["hurtMs", "attackMs", "guardMs"].forEach((k) => {
-          if (state.chick[k] > 0) state.chick[k] = Math.max(0, state.chick[k] - dtMs);
-        });
-        ["hurtMs", "attackMs", "glowMs"].forEach((k) => {
-          if (state.enemy[k] > 0) state.enemy[k] = Math.max(0, state.enemy[k] - dtMs);
-        });
-
-        // Mode updates
         if (state.mode === "READY_GAP") {
           state.gapMs -= dtMs;
           if (state.gapMs <= 0 && state.gapNextAction) {
-            const fn = state.gapNextAction;
-            state.gapNextAction = null;
-            fn();
+            const fn = state.gapNextAction; state.gapNextAction = null; fn();
           }
-        } else if (state.mode === "ENEMY_RING" || state.mode === "PLAYER_RING") {
-          const r = state.ring;
-          if (r.active) {
-            if (r.feintFlashMs > 0) r.feintFlashMs = Math.max(0, r.feintFlashMs - dtMs);
-
-            if (r.feintPauseLeftMs > 0) {
-              r.feintPauseLeftMs = Math.max(0, r.feintPauseLeftMs - dtMs);
-            } else {
-              r.elapsedMs += dtMs;
-              if (r.variableSpeed) {
-                r.visualProgress = computeStage3Progress(r.elapsedMs, config.ringMs);
-              } else {
-                r.visualProgress = r.elapsedMs / r.durationMs;
-              }
-
-              // Stage 1 half-HP feint pause at 48% progress
-              if (r.willFeint && !r.feintTriggered && r.visualProgress >= 0.48) {
-                r.feintTriggered = true;
-                r.feintPauseLeftMs = 140;
-                r.feintFlashMs = 260;
-                state.enemy.glowMs = 260;
-                sfx.feintFlash();
-                spawnParticles(state.enemy.x - 16, state.enemy.y - 12, "#f59e0b", 12, 2.5);
-                spawnPopup(state.enemy.x, state.enemy.y - 54, "假动作!", "#fbbf24", 19);
-              }
-
-              if (r.elapsedMs > r.durationMs + config.goodMs) {
-                resolveRingResult("MISS");
-              }
+        } else if (state.mode === "AIR_FOLLOWUP") {
+          const af = state.airFollow;
+          if (!af.active) return;
+          if (af.struck || af.missed) {
+            af.returnMs += dtMs;
+            if (af.returnMs >= af.returnTotalMs) {
+              finishAirFollowup();
             }
+            return;
           }
+          af.elapsedMs += dtMs;
+          // Auto-land smoothly if player didn't tap follow-up before totalMs
+          if (af.elapsedMs >= af.totalMs) {
+            af.missed = true;
+            af.returnMs = 0;
+            af.fromX = af.strikeX;
+            af.fromY = af.strikeY;
+          }
+        } else if (state.mode === "ENEMY_TELL") {
+          const r = state.ring;
+          r.tellElapsedMs += dtMs;
+          if (r.tellElapsedMs >= r.tellDurationMs) {
+            launchEnemyRing(1);
+          }
+        } else if (state.mode === "ENEMY_RING") {
+          const r = state.ring;
+          if (!r.active) return;
+          if (r.feintFlashMs > 0) r.feintFlashMs = Math.max(0, r.feintFlashMs - dtMs);
+          if (r.feintPauseLeftMs > 0) {
+            r.feintPauseLeftMs = Math.max(0, r.feintPauseLeftMs - dtMs);
+            return;
+          }
+          r.elapsedMs += dtMs;
+          r.visualProgress = evalAttackProgress(r.elapsedMs, r.durationMs, r.curve || "linear");
+
+          // Emit subtle running dust puffs under lunging enemy
+          state.dustEmitCd -= dtMs;
+          if (state.dustEmitCd <= 0 && r.visualProgress > 0.12 && r.visualProgress < 0.95) {
+            state.dustEmitCd = 110;
+            const curEx = state.enemy.x - (state.enemy.x - (CLASH_X + 16)) * r.visualProgress;
+            spawnDust(curEx + 22, state.enemy.y + 28, 1, 2);
+          }
+
+          if (r.willFeint && !r.feintTriggered && r.visualProgress >= 0.48) {
+            r.feintTriggered = true;
+            r.feintPauseLeftMs = 180;
+            r.feintFlashMs = 300;
+            state.enemy.glowMs = 300;
+            sfx.feintFlash();
+            spawnImpactWave(CLASH_X + 42, CLASH_Y - 6, "#f59e0b", false);
+            spawnParticles(CLASH_X + 36, CLASH_Y - 10, "#f59e0b", 14, 2.8);
+            spawnPopup(CLASH_X + 36, CLASH_Y - 54, "假动作!", "#fbbf24", 19);
+          }
+          if (r.elapsedMs > r.durationMs + config.goodMs) resolveRing("MISS");
         } else if (state.mode === "ULT_LEADIN") {
           const u = state.ult;
           u.leadInLeftMs -= dtMs;
-          if (u.leadInLeftMs <= ULT_LEADIN_MS * 0.5 && u.leadInTickIndex === 0) {
-            u.leadInTickIndex = 1;
-            sfx.leadInTick(1);
-          }
-          if (u.leadInLeftMs <= 0) {
-            state.mode = "ULT_SWEEP";
-            u.elapsedMs = 0;
-          }
+          if (u.leadInLeftMs <= ULT_LEADIN_MS * 0.5 && u.leadInTickIndex === 0) { u.leadInTickIndex = 1; sfx.leadInTick(1); }
+          if (u.leadInLeftMs <= 0) { state.mode = "ULT_SWEEP"; u.elapsedMs = 0; }
         } else if (state.mode === "ULT_SWEEP") {
           const u = state.ult;
           u.elapsedMs += dtMs;
           const cursor = u.elapsedMs / u.durationMs;
           const tol = config.ultTolPct / 100;
-          for (let i = 0; i < 3; i++) {
-            if (u.dotStates[i] === "pending" && cursor > u.dots[i] + tol) {
-              u.dotStates[i] = "miss";
-            }
-          }
-          if (u.elapsedMs >= u.durationMs) {
-            finishUltSweep();
-          }
+          for (let i = 0; i < 3; i++) if (u.dotStates[i] === "pending" && cursor > u.dots[i] + tol) u.dotStates[i] = "miss";
+          if (u.elapsedMs >= u.durationMs) finishUltSweep();
         } else if (state.mode === "ULT_ANIM") {
           const u = state.ult;
           u.animLeftMs -= dtMs;
           const p = 1 - Math.max(0, u.animLeftMs / u.animDurationMs);
 
-          // Helper to apply multi-hit segment damage cleanly while keeping exact totalDmg
           const applyUltHit = (ratio, isFinal, slashAngle = 0) => {
-            const segDmg = isFinal
-              ? Math.max(1, u.totalDmg - u.appliedDmg)
-              : Math.max(1, Math.round(u.totalDmg * ratio));
+            const segDmg = isFinal ? Math.max(1, u.totalDmg - u.appliedDmg) : Math.max(1, Math.round(u.totalDmg * ratio));
             u.appliedDmg += segDmg;
             state.enemyHp = Math.max(0, state.enemyHp - segDmg);
             state.enemy.hurtMs = isFinal ? 460 : 210;
+            state.enemy.hurtHeavy = true;
             if (isFinal) {
               state.combo = 0;
               sfx.ultFinish(u.hits);
-              triggerJuice(
-                Math.round(config.hitstopMs * (config.ultId === 2 ? 1.85 : 1.55)),
-                Math.round(config.shakePx * (config.ultId === 2 ? 2.1 : 1.7)),
-                config.ultId === 1 ? "#38bdf8" : "#fde047",
-                0.50
-              );
-              spawnParticles(state.enemy.x, state.enemy.y - 8, "#fde047", 36, 5.8);
-              spawnParticles(state.enemy.x, state.enemy.y - 8, config.ultId === 1 ? "#38bdf8" : "#fb923c", 22, 4.4);
+              triggerJuice(Math.round(config.hitstopMs * 1.6), Math.round(config.shakePx * 1.8), "#fde047", 0.48, 0.075, 45);
+              spawnHitSparks(state.enemy.x, state.enemy.y - 8, "#fde047", 28);
+              spawnImpactWave(state.enemy.x, state.enemy.y - 8, "#fde047", true);
               spawnPopup(W / 2, 214, `${ULTS[config.ultId].shortName}！`, "#fde047", 25);
               spawnPopup(state.enemy.x, state.enemy.y - 72, `-${u.totalDmg}`, "#ffffff", 36);
             } else {
               sfx.ultNote(ULTS[config.ultId].notesHz[Math.min(2, u.animStep)]);
               triggerJuice(Math.round(config.hitstopMs * 0.5), Math.round(config.shakePx * 0.8), "#fef08a", 0.22);
-              spawnParticles(state.enemy.x, state.enemy.y - 10, config.ultId === 1 ? "#7dd3fc" : "#fde047", 14, 3.8);
-              spawnPopup(state.enemy.x + (Math.random() - 0.5) * 32, state.enemy.y - 54, `-${segDmg}`, "#fef08a", 22);
+              spawnHitSparks(state.enemy.x, state.enemy.y - 10, config.ultId === 1 ? "#7dd3fc" : "#fde047", 12);
+              spawnPopup(state.enemy.x + (Math.random() - 0.5) * 30, state.enemy.y - 54, `-${segDmg}`, "#fef08a", 22);
             }
-            u.slashes.push({
-              x: state.enemy.x,
-              y: state.enemy.y - 6,
-              angle: slashAngle,
-              isFinal,
-              life: 1
-            });
+            u.slashes.push({ x: state.enemy.x, y: state.enemy.y - 6, angle: slashAngle, isFinal, life: 1 });
           };
 
-          // Decay slash VFX
           for (let i = u.slashes.length - 1; i >= 0; i--) {
             u.slashes[i].life -= dtMs * 0.0032;
             if (u.slashes[i].life <= 0) u.slashes.splice(i, 1);
           }
 
           if (config.ultId === 0) {
-            // ① 幼雏·三连冲：3-hit rapid dash combo
             if (u.animStep === 0 && p >= 0.18) { u.animStep = 1; applyUltHit(0.26, false, -0.25); }
             if (u.animStep === 1 && p >= 0.42) { u.animStep = 2; applyUltHit(0.28, false, 0.28); }
             if (u.animStep === 2 && p >= 0.66) { u.animStep = 3; applyUltHit(1, true, -0.1); }
           } else if (config.ultId === 1) {
-            // ② 探险鸡·疾风切分：quick double X-slash + delayed gale finisher
             if (u.animStep === 0 && p >= 0.16) { u.animStep = 1; applyUltHit(0.24, false, -0.78); }
             if (u.animStep === 1 && p >= 0.30) { u.animStep = 2; applyUltHit(0.24, false, 0.78); }
             if (u.animStep === 2 && p >= 0.66) { u.animStep = 3; applyUltHit(1, true, 0); }
           } else {
-            // ③ 霸王鸡·蓄力重砸：charge -> leap -> devastating slam
-            if (p < 0.42 && Math.random() < 0.45) {
-              // Inward energy particles while charging
-              const ang = Math.random() * Math.PI * 2;
-              const dist = 56 + Math.random() * 24;
-              state.particles.push({
-                x: state.chick.x + Math.cos(ang) * dist,
-                y: state.chick.y + Math.sin(ang) * dist,
-                vx: -Math.cos(ang) * 3.4,
-                vy: -Math.sin(ang) * 3.4,
-                r: 3.2,
-                color: Math.random() < 0.5 ? "#fde047" : "#fb923c",
-                life: 0.7,
-                decay: 0.045
-              });
-            }
-            if (u.animStep === 0 && p >= 0.58) {
-              u.animStep = 1;
-              applyUltHit(1, true, Math.PI / 2);
-              // Ground debris rocks
-              for (let k = 0; k < 10; k++) {
-                state.particles.push({
-                  x: state.enemy.x + (Math.random() - 0.5) * 44,
-                  y: state.enemy.y + 24,
-                  vx: (Math.random() - 0.5) * 6.5,
-                  vy: -3.2 - Math.random() * 4.2,
-                  r: 3 + Math.random() * 3.5,
-                  color: "#a8a29e",
-                  life: 1,
-                  decay: 0.022
-                });
-              }
-            }
+            if (u.animStep === 0 && p >= 0.58) { u.animStep = 1; applyUltHit(1, true, Math.PI / 2); }
           }
 
           if (u.animLeftMs <= 0) {
             if (config.ultOnlyMode) {
               scheduleGap(650, () => startUltimate(true), "循环大招练习…");
             } else if (!checkBattleEnd()) {
-              scheduleGap(540, () => startEnemyAttackSequence(1), `${currentStage().name}反击准备…`);
+              scheduleGap(540, () => startEnemyAttack(1), `${currentStage().name}准备进攻…`);
             }
           }
         }
       }
 
       /* =====================================================================
-       * 5. Canvas 2D Watch Renderer (410x502 HiDPI)
+       * Canvas 2D Watch Renderer (410x502 HiDPI)
        * ===================================================================== */
       const canvas = document.getElementById("watchCanvas");
       const ctx = canvas.getContext("2d");
+
+      // Load single dedicated 2x Retina Forest Glade Battle Arena background (shared across all 3 stages with time-of-day tint)
+      const arenaBg = new Image();
+      let arenaBgReady = false;
+      arenaBg.onload = () => { arenaBgReady = true; };
+      arenaBg.src = "./battle_arena_bg.jpg";
+
+      // Load real CHIK v3 exported chick sprite sheet (12 cols x 5 rows, 124x140 per cell)
+      const CHICK_SHEET_COLS = 12;
+      const CHICK_CELL_W = 124;
+      const CHICK_CELL_H = 140;
+      const chickSheet = new Image();
+      let chickSheetReady = false;
+      chickSheet.onload = () => { chickSheetReady = true; };
+      chickSheet.src = "./battle_chick_sheet.png";
+
+      // Load hand-painted 4-pose Rock Beetle sprite sheet (4 cols x 1 row, 160x160 per cell)
+      const BEETLE_CELL = 160;
+      const beetleSheet = new Image();
+      let beetleSheetReady = false;
+      beetleSheet.onload = () => { beetleSheetReady = true; };
+      beetleSheet.src = "./battle_beetle_sheet.png";
 
       function setupHiDPI() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1605,731 +1593,733 @@
 
       function drawBackground() {
         const stg = currentStage();
-        const th = stg.theme;
         const t = state.clockMs * 0.001;
 
-        // Sky gradient
+        if (arenaBgReady) {
+          ctx.drawImage(arenaBg, 0, 0, W, H);
+          if (stg.id === 0) {
+            // Stage 1: Morning forest glade + floating sunlit motes
+            ctx.save();
+            for (let i = 0; i < 6; i++) {
+              const mx = ((i * 73 + t * 14) % (W + 20)) - 10;
+              const my = 155 + Math.sin(t * 1.4 + i * 1.7) * 26 + (i % 3) * 42;
+              ctx.fillStyle = "rgba(255, 251, 210, 0.52)";
+              ctx.beginPath(); ctx.arc(mx, my, 2.2, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          } else if (stg.id === 1) {
+            // Stage 2: Sunset amber forest glade + crisp gale streaks & drifting autumn leaves
+            ctx.save();
+            ctx.fillStyle = "rgba(180, 83, 9, 0.24)";
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = "rgba(255, 240, 210, 0.26)";
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 4; i++) {
+              const wx = ((t * 115 + i * 115) % (W + 140)) - 120;
+              const wy = 118 + i * 34;
+              ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 44, wy - 8, wx + 88, wy); ctx.stroke();
+            }
+            for (let i = 0; i < 5; i++) {
+              const lx = W + 40 - ((t * 52 + i * 95) % (W + 60));
+              const ly = 150 + ((t * 22 + i * 54) % 210);
+              ctx.fillStyle = i % 2 === 0 ? "rgba(249, 115, 22, 0.78)" : "rgba(250, 204, 21, 0.78)";
+              ctx.beginPath(); ctx.ellipse(lx, ly, 4.5, 2.5, t * 2 + i, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          } else {
+            // Stage 3: Twilight moonlight forest + glowing purple wisps
+            ctx.save();
+            ctx.fillStyle = "rgba(24, 16, 58, 0.56)";
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "rgba(233, 213, 255, 0.22)";
+            ctx.beginPath(); ctx.arc(205, 84, 38, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "rgba(245, 243, 255, 0.80)";
+            ctx.beginPath(); ctx.arc(205, 84, 20, 0, Math.PI * 2); ctx.fill();
+            for (let i = 0; i < 7; i++) {
+              const wx = ((i * 68 + t * 18) % (W + 30)) - 15;
+              const wy = 155 + Math.sin(t * 2.1 + i) * 20 + (i % 3) * 34;
+              ctx.fillStyle = "rgba(192, 132, 252, 0.60)";
+              ctx.beginPath(); ctx.arc(wx, wy, 3.2, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          }
+          return;
+        }
+
+        const th = stg.theme;
+
         const sky = ctx.createLinearGradient(0, 0, 0, 320);
         sky.addColorStop(0, th.skyTop);
         sky.addColorStop(1, th.skyBot);
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, W, H);
 
-        // Stage 3 moon + wisps / Stage 2 wind lines / Stage 1 sunbeams
         if (stg.id === 2) {
-          ctx.save();
           ctx.fillStyle = "rgba(233, 213, 255, 0.22)";
-          ctx.beginPath();
-          ctx.arc(320, 118, 42, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(320, 118, 42, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = "rgba(245, 243, 255, 0.72)";
-          ctx.beginPath();
-          ctx.arc(320, 118, 25, 0, Math.PI * 2);
-          ctx.fill();
-          for (let i = 0; i < 6; i++) {
-            const wx = (i * 75 + t * 18) % (W + 40) - 20;
-            const wy = 140 + Math.sin(t * 2 + i) * 18 + (i % 3) * 30;
-            ctx.fillStyle = "rgba(192, 132, 252, 0.35)";
-            ctx.beginPath();
-            ctx.arc(wx, wy, 3.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
+          ctx.beginPath(); ctx.arc(320, 118, 25, 0, Math.PI * 2); ctx.fill();
         } else if (stg.id === 1) {
-          ctx.save();
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+          ctx.strokeStyle = "rgba(255,255,255,0.22)";
           ctx.lineWidth = 2;
           for (let i = 0; i < 4; i++) {
             const wx = ((t * 95 + i * 115) % (W + 140)) - 120;
             const wy = 112 + i * 32;
-            ctx.beginPath();
-            ctx.moveTo(wx, wy);
-            ctx.quadraticCurveTo(wx + 42, wy - 7, wx + 86, wy);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 42, wy - 7, wx + 86, wy); ctx.stroke();
           }
-          ctx.restore();
         }
 
-        // Far forest silhouettes
         ctx.fillStyle = th.hillFar;
         ctx.beginPath();
         ctx.moveTo(0, 270);
-        for (let x = 0; x <= W; x += 41) {
-          const h = 215 + Math.sin(x * 0.032 + stg.id) * 24 + Math.cos(x * 0.08) * 10;
-          ctx.lineTo(x, h);
-        }
-        ctx.lineTo(W, 340);
-        ctx.lineTo(0, 340);
-        ctx.closePath();
-        ctx.fill();
+        for (let x = 0; x <= W; x += 41) ctx.lineTo(x, 215 + Math.sin(x * 0.032 + stg.id) * 24 + Math.cos(x * 0.08) * 10);
+        ctx.lineTo(W, 340); ctx.lineTo(0, 340); ctx.closePath(); ctx.fill();
 
-        // Mid trees / bushes
         ctx.fillStyle = th.hillMid;
         for (let i = 0; i < 8; i++) {
-          const cx = i * 58 + 14;
-          const cy = 258 + (i % 2) * 14;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 42 + (i % 3) * 8, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(i * 58 + 14, 258 + (i % 2) * 14, 42 + (i % 3) * 8, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Main grass field
         const grd = ctx.createLinearGradient(0, 272, 0, H);
-        grd.addColorStop(0, th.groundTop);
-        grd.addColorStop(1, th.groundBot);
+        grd.addColorStop(0, th.groundTop); grd.addColorStop(1, th.groundBot);
         ctx.fillStyle = grd;
         ctx.beginPath();
-        ctx.moveTo(0, 286);
-        ctx.quadraticCurveTo(W * 0.5, 266, W, 286);
-        ctx.lineTo(W, H);
-        ctx.lineTo(0, H);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(0, 286); ctx.quadraticCurveTo(W * 0.5, 266, W, 286);
+        ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
 
-        // Puddle on right & flowers on left (matching screenshot details)
-        if (stg.id === 0) {
-          ctx.fillStyle = "rgba(70, 128, 168, 0.55)";
-          ctx.beginPath();
-          ctx.ellipse(368, 396, 36, 13, -0.1, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "rgba(186, 230, 253, 0.35)";
-          ctx.beginPath();
-          ctx.ellipse(360, 393, 14, 4, -0.1, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Little flowers
-        const flowers = [
-          [42, 378], [76, 346], [336, 352], [62, 412]
-        ];
-        flowers.forEach(([fx, fy], idx) => {
-          ctx.fillStyle = stg.id === 2 ? "#c084fc" : idx % 2 === 0 ? "#fef9c3" : "#fbcfe8";
-          ctx.beginPath();
-          ctx.arc(fx, fy, 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#facc15";
-          ctx.beginPath();
-          ctx.arc(fx, fy, 1.8, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Foreground grass tufts bottom corners
         ctx.fillStyle = th.fgGrass;
         for (let i = 0; i < 6; i++) {
           const gx = 10 + i * 16;
-          ctx.beginPath();
-          ctx.moveTo(gx, H);
-          ctx.lineTo(gx + 8, H - 38 - (i % 2) * 10);
-          ctx.lineTo(gx + 16, H);
-          ctx.fill();
-
+          ctx.beginPath(); ctx.moveTo(gx, H); ctx.lineTo(gx + 8, H - 38 - (i % 2) * 10); ctx.lineTo(gx + 16, H); ctx.fill();
           const rx = W - 106 + i * 16;
-          ctx.beginPath();
-          ctx.moveTo(rx, H);
-          ctx.lineTo(rx + 8, H - 40 - ((i + 1) % 2) * 10);
-          ctx.lineTo(rx + 16, H);
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(rx, H); ctx.lineTo(rx + 8, H - 40 - ((i + 1) % 2) * 10); ctx.lineTo(rx + 16, H); ctx.fill();
         }
       }
 
       function drawChick(x, y, scale = 1, isAvatar = false) {
         const t = state.clockMs * 0.005;
-        const bob = isAvatar ? 0 : Math.sin(t) * 2.5;
-        const sqX = isAvatar ? 1 : 1 + Math.sin(t) * 0.025;
-        const sqY = isAvatar ? 1 : 1 - Math.sin(t) * 0.025;
+        let dx = 0, dy = isAvatar ? 0 : Math.sin(t) * 2.5;
+        let sqX = isAvatar ? 1 : 1 + Math.sin(t) * 0.025;
+        let sqY = isAvatar ? 1 : 1 - Math.sin(t) * 0.025;
+        let rot = 0;
 
-        let dx = 0;
-        let dy = bob;
         if (!isAvatar) {
-          if (state.chick.attackMs > 0) {
-            const p = Math.sin((state.chick.attackMs / 280) * Math.PI);
-            dx += p * 56;
-            dy -= p * 14;
+          if (state.chick.actionMs > 0 && state.chick.actionDir === "left") {
+            // ← Perfect backstep evade
+            const p = Math.sin(Math.min(1, state.chick.actionMs / 300) * Math.PI);
+            dx -= p * 44; dy -= p * 8; sqX *= 1 + p * 0.22; sqY *= 1 - p * 0.16; rot -= p * 0.22;
+          } else if (state.chick.actionMs > 0 && state.chick.actionDir === "up") {
+            // ↑ High jump aerial stomp counter!
+            const p = 1 - Math.min(1, state.chick.actionMs / 360);
+            const arc = Math.sin(p * Math.PI);
+            dx += arc * 74; dy -= arc * 82;
+            sqX *= 1 - arc * 0.12; sqY *= 1 + arc * 0.24; rot += p * Math.PI * 0.35;
+          } else if (state.chick.actionMs > 0 && state.chick.actionDir === "down") {
+            // ↓ Low duck slide under projectile -> rising uppercut counter!
+            const p = 1 - Math.min(1, state.chick.actionMs / 360);
+            if (p < 0.45) {
+              const a = p / 0.45;
+              dx += a * 42; dy += Math.sin(a * Math.PI) * 18; sqX *= 1 + 0.34; sqY *= 0.64; rot += 0.15;
+            } else {
+              const a = (p - 0.45) / 0.55;
+              dx += 42 * (1 - a) + Math.sin(a * Math.PI) * 28;
+              dy -= Math.sin(a * Math.PI) * 32;
+              sqX *= 0.88; sqY *= 1.24; rot -= Math.sin(a * Math.PI) * 0.22;
+            }
+          } else if (state.chick.attackMs > 0) {
+            const p = 1 - Math.min(1, state.chick.attackMs / 320);
+            if (p < 0.14) {
+              const a = p / 0.14; dx -= a * 12; sqX *= 1 - a * 0.16; sqY *= 1 + a * 0.18; rot -= a * 0.16;
+            } else if (p < 0.36) {
+              const a = (p - 0.14) / 0.22; const snap = 1 - Math.pow(1 - a, 3);
+              dx += -12 + snap * 80; dy -= Math.sin(a * Math.PI) * 16; sqX *= 1 + snap * 0.32; sqY *= 1 - snap * 0.22; rot += snap * 0.24;
+            } else if (p < 0.56) {
+              const a = (p - 0.36) / 0.20; const imp = Math.sin(a * Math.PI);
+              dx += 68 - a * 12; sqX *= 1 - imp * 0.18; sqY *= 1 + imp * 0.20; rot += 0.16 * (1 - a);
+            } else {
+              const a = (p - 0.56) / 0.44;
+              dx += 56 * Math.pow(1 - a, 2); dy -= Math.sin(a * Math.PI) * 8;
+            }
+          }
+          if (state.chick.guardMs > 0) {
+            const p = Math.sin((state.chick.guardMs / 240) * Math.PI);
+            dx -= p * 12; sqX *= 1 - p * 0.10; sqY *= 1 + p * 0.10;
           }
           if (state.chick.hurtMs > 0) {
             const p = Math.sin((state.chick.hurtMs / 300) * Math.PI);
-            dx -= p * 22;
+            dx -= p * 26; rot -= p * 0.28; sqX *= 1 - p * 0.16; sqY *= 1 + p * 0.16;
           }
         }
 
         ctx.save();
         ctx.translate(x + dx, y + dy);
+        if (rot !== 0) ctx.rotate(rot);
         ctx.scale(scale * sqX, scale * sqY);
 
         if (!isAvatar) {
-          // Ground shadow
           ctx.fillStyle = "rgba(0,0,0,0.22)";
-          ctx.beginPath();
-          ctx.ellipse(0, 32, 30, 9, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, 32, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
+          if (state.chick.guardMs > 0) {
+            ctx.strokeStyle = "rgba(125,211,252,0.85)"; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(4, -2, 42, -0.9, 0.9); ctx.stroke();
+          }
         }
 
-        // Guard aura
-        if (!isAvatar && state.chick.guardMs > 0) {
-          ctx.strokeStyle = "rgba(125, 211, 252, 0.85)";
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(4, -2, 42, -0.9, 0.9);
-          ctx.stroke();
+        if (chickSheetReady) {
+          // Pick animation row & frame from real CHIK v3 sprite sheet
+          let row = 0;
+          let col = Math.floor(state.clockMs / 100) % CHICK_SHEET_COLS;
+          if (isAvatar) {
+            row = 0; col = 0;
+          } else if (state.mode === "VICTORY" || state.mode === "STAGE_CLEAR") {
+            row = 4; col = Math.floor(state.clockMs / 85) % CHICK_SHEET_COLS;
+          } else if (state.chick.hurtMs > 0) {
+            row = 3;
+            const hp = 1 - Math.min(1, state.chick.hurtMs / 300);
+            col = Math.min(CHICK_SHEET_COLS - 1, Math.floor(hp * 7) + 2);
+          } else if (state.mode === "AIR_FOLLOWUP") {
+            row = state.airFollow.struck ? 1 : 4;
+            col = state.airFollow.struck ? 4 : 3;
+          } else if (state.chick.attackMs > 0 || state.mode === "ULT_ANIM") {
+            row = 1; col = Math.floor(state.clockMs / 55) % CHICK_SHEET_COLS;
+          } else if (state.chick.guardMs > 0) {
+            row = 2; col = Math.min(CHICK_SHEET_COLS - 1, Math.floor((1 - state.chick.guardMs / 240) * 8) + 2);
+          } else if (state.mode === "ENEMY_RING") {
+            // Ready battle stance facing right toward enemy!
+            row = 1; col = Math.floor(state.clockMs / 130) % CHICK_SHEET_COLS;
+          }
+
+          const drawW = isAvatar ? 86 : 110;
+          const drawH = drawW * (CHICK_CELL_H / CHICK_CELL_W);
+          ctx.drawImage(
+            chickSheet,
+            col * CHICK_CELL_W, row * CHICK_CELL_H, CHICK_CELL_W, CHICK_CELL_H,
+            -drawW / 2, -drawH * 0.62, drawW, drawH
+          );
+          ctx.restore();
+          return;
         }
 
-        // Feet
         if (!isAvatar) {
-          ctx.strokeStyle = "#ea580c";
-          ctx.lineWidth = 4;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(-10, 24); ctx.lineTo(-10, 31);
-          ctx.moveTo(10, 24); ctx.lineTo(10, 31);
-          ctx.stroke();
+          ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 4; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(-10, 24); ctx.lineTo(-10, 31); ctx.moveTo(10, 24); ctx.lineTo(10, 31); ctx.stroke();
         }
 
-        // Body
         const bodyGrad = ctx.createRadialGradient(-8, -12, 6, 0, 0, 34);
-        bodyGrad.addColorStop(0, "#fef08a");
-        bodyGrad.addColorStop(0.7, "#fde047");
-        bodyGrad.addColorStop(1, "#facc15");
+        bodyGrad.addColorStop(0, "#fef08a"); bodyGrad.addColorStop(0.7, "#fde047"); bodyGrad.addColorStop(1, "#facc15");
         ctx.fillStyle = !isAvatar && state.chick.hurtMs > 150 ? "#ffffff" : bodyGrad;
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 30, 28, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 2, 30, 28, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Top tuft
         ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.ellipse(-4, -27, 6, 9, -0.35, 0, Math.PI * 2);
-        ctx.ellipse(3, -28, 5, 8, 0.25, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Wing
+        ctx.beginPath(); ctx.ellipse(-4, -27, 6, 9, -0.35, 0, Math.PI * 2); ctx.ellipse(3, -28, 5, 8, 0.25, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#f59e0b";
-        ctx.beginPath();
-        ctx.ellipse(-18, 6, 11, 8, -0.3 + Math.sin(t * 1.4) * 0.1, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-18, 6, 11, 8, -0.3 + Math.sin(t * 1.4) * 0.1, 0, Math.PI * 2); ctx.fill();
 
-        // Eyes
         if (!isAvatar && state.chick.hurtMs > 0) {
-          ctx.strokeStyle = "#1c1917";
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(4, -7); ctx.lineTo(11, -3); ctx.lineTo(4, 1);
-          ctx.stroke();
+          ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(4, -7); ctx.lineTo(11, -3); ctx.lineTo(4, 1); ctx.stroke();
         } else {
-          ctx.fillStyle = "#1c1917";
-          ctx.beginPath();
-          ctx.arc(8, -4, 4.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(9.4, -5.5, 1.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = "#1c1917"; ctx.beginPath(); ctx.arc(8, -4, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(9.4, -5.5, 1.5, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Blush
-        ctx.fillStyle = "rgba(251, 113, 133, 0.55)";
-        ctx.beginPath();
-        ctx.ellipse(1, 3, 5.5, 3.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Beak
-        ctx.fillStyle = "#f97316";
-        ctx.beginPath();
-        ctx.moveTo(22, -4);
-        ctx.lineTo(35, 1);
-        ctx.lineTo(22, 6);
-        ctx.closePath();
-        ctx.fill();
-
+        ctx.fillStyle = "rgba(251,113,133,0.55)"; ctx.beginPath(); ctx.ellipse(1, 3, 5.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.moveTo(22, -4); ctx.lineTo(35, 1); ctx.lineTo(22, 6); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
 
       function drawEnemy(x, y, stageId, scale = 1, isAvatar = false) {
         const t = state.clockMs * 0.0045;
-        const bob = isAvatar ? 0 : Math.sin(t + 1.2) * (stageId === 0 ? 1.8 : 5.5);
-        let dx = 0;
-        let dy = bob;
+        let dx = 0, dy = isAvatar ? 0 : Math.sin(t + 1.2) * (stageId === 0 ? 1.8 : 5.5);
+        let rot = 0, scaleX = 1, scaleY = 1;
 
         if (!isAvatar) {
+          if (state.enemy.retreatMs > 0) {
+            const rp = 1 - state.enemy.retreatMs / state.enemy.retreatTotalMs;
+            dy -= Math.sin(rp * Math.PI) * 58;
+            rot += Math.sin(rp * Math.PI) * 0.22;
+          }
+          if (state.mode === "ENEMY_TELL") {
+            const tp = Math.min(1, state.ring.tellElapsedMs / Math.max(1, state.ring.tellDurationMs));
+            const s = state.ring.attackStyle;
+            if (s === "sweep") {
+              // Close-range low horizontal sweep wind-up: crouch flat & twist right ready to whip left!
+              dx += Math.sin(tp * Math.PI) * 14;
+              dy += 10 * tp;
+              scaleX *= 1.14; scaleY *= 0.82;
+              rot += 0.22 * tp;
+            } else if (s === "slam") {
+              // Close-range leap-slam wind-up: squat deep before launching skyward!
+              dy += Math.sin(tp * Math.PI) * 12;
+              scaleX *= 1.18; scaleY *= 0.78;
+            } else if (s === "rock") {
+              dy += Math.sin(tp * Math.PI * 4) * 3 + 5;
+              scaleX *= 1.08; scaleY *= 0.90;
+            } else if (s === "feather") {
+              dy -= Math.sin(tp * Math.PI) * 14;
+              rot -= Math.sin(tp * Math.PI) * 0.16;
+            } else if (s === "beam") {
+              dy -= tp * 22;
+            } else {
+              dx += Math.sin(tp * Math.PI) * 14;
+              rot += Math.sin(tp * Math.PI) * 0.15;
+            }
+          }
+          if (state.mode === "ENEMY_RING" && state.ring.active) {
+            const prog = Math.max(0, Math.min(1.18, state.ring.visualProgress));
+            const s = state.ring.attackStyle;
+            if (s === "lunge") {
+              dx -= (x - (CLASH_X + 26)) * prog;
+              dy -= Math.sin(Math.min(1, prog) * Math.PI) * 18;
+              rot -= 0.14 * Math.min(1, prog);
+            } else if (s === "sweep") {
+              // Rapid side-to-side low horizontal sweep right in front of the chick!
+              dx -= Math.sin(Math.min(1, prog) * Math.PI) * 46;
+              dy += 10;
+              scaleX *= 1.18; scaleY *= 0.80;
+              rot -= Math.sin(prog * Math.PI * 2) * 0.25;
+            } else if (s === "slam") {
+              // Leap high into the air (0..0.65) then crash straight down onto the chick (0.65..1.0)!
+              const p = Math.min(1, prog);
+              if (p < 0.65) {
+                const up = Math.sin((p / 0.65) * (Math.PI / 2));
+                dx -= (x - (CLASH_X - 4)) * (p / 0.65);
+                dy -= up * 124;
+                rot -= up * 0.42;
+                scaleX *= 0.92; scaleY *= 1.14;
+              } else {
+                const dn = (p - 0.65) / 0.35;
+                dx -= (x - (CLASH_X - 4));
+                dy -= (1 - dn * dn) * 124;
+                rot += dn * 0.25;
+                scaleX *= 1 + dn * 0.24; scaleY *= 1 - dn * 0.18;
+              }
+            } else {
+              const cast = Math.sin(Math.min(1, prog * 2.2) * Math.PI);
+              dx -= cast * 12;
+              rot -= cast * 0.12;
+              if (s === "beam" && prog < 0.55) dy -= 16 * (prog / 0.55);
+            }
+          }
           if (state.enemy.attackMs > 0) {
             const p = Math.sin((state.enemy.attackMs / 260) * Math.PI);
-            dx -= p * 54;
-            dy += p * 6;
+            dx -= p * 54; dy += p * 6;
           }
           if (state.enemy.hurtMs > 0) {
-            const p = Math.sin((state.enemy.hurtMs / 280) * Math.PI);
-            dx += p * 22;
+            const dur = state.enemy.hurtHeavy ? 340 : 260;
+            const p = Math.sin(Math.min(1, state.enemy.hurtMs / dur) * Math.PI);
+            if (state.hitstopMs > 0) {
+              dx += (Math.random() - 0.5) * 10; dy += (Math.random() - 0.5) * 6; scaleX *= 0.76; scaleY *= 1.26;
+            } else {
+              dx += p * (state.enemy.hurtHeavy ? 38 : 22);
+              dy -= p * (state.enemy.hurtHeavy ? 18 : 5);
+              rot += p * (state.enemy.hurtHeavy ? 0.34 : 0.16);
+              scaleX *= 1 - p * (state.enemy.hurtHeavy ? 0.24 : 0.12);
+              scaleY *= 1 + p * (state.enemy.hurtHeavy ? 0.24 : 0.12);
+            }
           }
         }
 
         ctx.save();
         ctx.translate(x + dx, y + dy);
-        ctx.scale(scale, scale);
+        if (rot !== 0) ctx.rotate(rot);
+        ctx.scale(scale * scaleX, scale * scaleY);
 
         const flashWhite = !isAvatar && state.enemy.hurtMs > 150;
-
         if (!isAvatar) {
           ctx.fillStyle = "rgba(0,0,0,0.24)";
-          ctx.beginPath();
-          ctx.ellipse(0, 34, 34, 9, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, 34, 34, 9, 0, 0, Math.PI * 2); ctx.fill();
+          if (state.enemy.glowMs > 0) {
+            ctx.fillStyle = `rgba(245,158,11,${0.42 * (state.enemy.glowMs / 300)})`;
+            ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
+          }
+          // Readable Fast (electric cyan-white glint) vs Slow/Heavy (pulsing deep amber charge aura) telegraph!
+          if ((state.mode === "ENEMY_TELL" || (state.mode === "ENEMY_RING" && state.ring.active && state.ring.visualProgress < 0.72)) && state.ring.tempo) {
+            if (state.ring.tempo === "slow") {
+              const pulse = 0.55 + 0.45 * Math.sin(state.clockMs * 0.025);
+              const aura = ctx.createRadialGradient(0, -4, 14, 0, -4, 62);
+              aura.addColorStop(0, `rgba(251,146,60,${0.32 * pulse})`);
+              aura.addColorStop(0.6, `rgba(239,68,68,${0.18 * pulse})`);
+              aura.addColorStop(1, "rgba(239,68,68,0)");
+              ctx.fillStyle = aura;
+              ctx.beginPath(); ctx.arc(0, -4, 62, 0, Math.PI * 2); ctx.fill();
+            } else if (state.ring.tempo === "fast" && (state.mode === "ENEMY_TELL" || state.ring.visualProgress < 0.38)) {
+              ctx.save();
+              ctx.translate(-32, -16);
+              ctx.strokeStyle = "rgba(224,242,254,0.95)";
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.moveTo(-14, 0); ctx.lineTo(14, 0);
+              ctx.moveTo(0, -14); ctx.lineTo(0, 14);
+              ctx.stroke();
+              ctx.fillStyle = "#38bdf8";
+              ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+          }
         }
 
-        // Amber feint flash aura
-        if (!isAvatar && state.enemy.glowMs > 0) {
-          const a = state.enemy.glowMs / 260;
-          ctx.fillStyle = `rgba(245, 158, 11, ${0.42 * a})`;
-          ctx.beginPath();
-          ctx.arc(0, 0, 52, 0, Math.PI * 2);
-          ctx.fill();
+        if (stageId === 0 && beetleSheetReady) {
+          // 0: idle, 1: charge/feint/sweep crouch, 2: lunge/slam attack, 3: hurt knockback (>< flipped!)
+          let pose = 0;
+          if (!isAvatar) {
+            const s = state.ring.attackStyle;
+            if (state.enemy.hurtMs > 0) {
+              pose = 3;
+            } else if (state.enemy.glowMs > 0 || state.mode === "ENEMY_TELL" || (state.mode === "ENEMY_RING" && s === "sweep")) {
+              pose = 1;
+            } else if ((state.mode === "ENEMY_RING" && state.ring.active) || state.enemy.attackMs > 0) {
+              pose = 2;
+            }
+          }
+          const drawSize = isAvatar ? 92 : 122;
+          ctx.save();
+          if (flashWhite) {
+            ctx.filter = "brightness(2.2) contrast(1.1)";
+          }
+          ctx.drawImage(
+            beetleSheet,
+            pose * BEETLE_CELL, 0, BEETLE_CELL, BEETLE_CELL,
+            -drawSize / 2, -drawSize * 0.66, drawSize, drawSize
+          );
+          ctx.restore();
+          ctx.restore();
+          return;
         }
 
         if (stageId === 0) {
-          // Stage 1: Rock Beetle
-          ctx.strokeStyle = "#292524";
-          ctx.lineWidth = 4;
-          ctx.lineCap = "round";
-          [-18, 0, 18].forEach((lx) => {
-            ctx.beginPath();
-            ctx.moveTo(lx, 18);
-            ctx.lineTo(lx - 5, 29);
-            ctx.stroke();
-          });
-
-          // Shell
+          ctx.strokeStyle = "#292524"; ctx.lineWidth = 4; ctx.lineCap = "round";
+          [-18, 0, 18].forEach((lx) => { ctx.beginPath(); ctx.moveTo(lx, 18); ctx.lineTo(lx - 5, 29); ctx.stroke(); });
           ctx.fillStyle = flashWhite ? "#ffffff" : "#44403c";
-          ctx.beginPath();
-          ctx.ellipse(4, 2, 34, 25, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(4, 2, 34, 25, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = flashWhite ? "#ffffff" : "#57534e";
-          ctx.beginPath();
-          ctx.ellipse(8, -6, 22, 13, -0.2, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Horn
+          ctx.beginPath(); ctx.ellipse(8, -6, 22, 13, -0.2, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = "#a8a29e";
-          ctx.beginPath();
-          ctx.moveTo(-26, -2);
-          ctx.lineTo(-42, -16);
-          ctx.lineTo(-22, -12);
-          ctx.closePath();
-          ctx.fill();
-
-          // Eye
+          ctx.beginPath(); ctx.moveTo(-26, -2); ctx.lineTo(-42, -16); ctx.lineTo(-22, -12); ctx.closePath(); ctx.fill();
           ctx.fillStyle = state.enemy.glowMs > 0 ? "#fbbf24" : "#fef08a";
-          ctx.beginPath();
-          ctx.arc(-16, 0, 4.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(-16, 0, 4.5, 0, Math.PI * 2); ctx.fill();
         } else if (stageId === 1) {
-          // Stage 2: Gale Sparrow
           const flap = Math.sin(t * 4.5) * 10;
-          // Back wing
           ctx.fillStyle = flashWhite ? "#ffffff" : "#78350f";
-          ctx.beginPath();
-          ctx.ellipse(10, -14 - flap * 0.6, 22, 10, -0.4, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Body
+          ctx.beginPath(); ctx.ellipse(10, -14 - flap * 0.6, 22, 10, -0.4, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = flashWhite ? "#ffffff" : "#92400e";
-          ctx.beginPath();
-          ctx.ellipse(2, 2, 30, 23, -0.1, 0, Math.PI * 2);
-          ctx.fill();
-          // Belly
+          ctx.beginPath(); ctx.ellipse(2, 2, 30, 23, -0.1, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = flashWhite ? "#ffffff" : "#fef3c7";
-          ctx.beginPath();
-          ctx.ellipse(-4, 10, 18, 12, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Front wing
+          ctx.beginPath(); ctx.ellipse(-4, 10, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = flashWhite ? "#ffffff" : "#b45309";
-          ctx.beginPath();
-          ctx.ellipse(12, 4 + flap * 0.4, 18, 9, 0.25, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Sharp beak
+          ctx.beginPath(); ctx.ellipse(12, 4 + flap * 0.4, 18, 9, 0.25, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = "#f59e0b";
-          ctx.beginPath();
-          ctx.moveTo(-24, -4);
-          ctx.lineTo(-42, 2);
-          ctx.lineTo(-24, 6);
-          ctx.closePath();
-          ctx.fill();
-
-          // Fierce eye
-          ctx.fillStyle = "#1c1917";
-          ctx.beginPath();
-          ctx.arc(-13, -5, 4.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#451a03";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(-19, -11); ctx.lineTo(-8, -8);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-24, -4); ctx.lineTo(-42, 2); ctx.lineTo(-24, 6); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#1c1917"; ctx.beginPath(); ctx.arc(-13, -5, 4.2, 0, Math.PI * 2); ctx.fill();
         } else {
-          // Stage 3: Phantom Crow
           const flap = Math.sin(t * 2.4) * 8;
-          // Ghostly mist
-          ctx.fillStyle = "rgba(168, 85, 247, 0.28)";
-          ctx.beginPath();
-          ctx.ellipse(8, 16, 36, 16, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Wings
+          ctx.fillStyle = "rgba(168,85,247,0.28)";
+          ctx.beginPath(); ctx.ellipse(8, 16, 36, 16, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = flashWhite ? "#ffffff" : "#1e1b4b";
-          ctx.beginPath();
-          ctx.moveTo(0, -6);
-          ctx.quadraticCurveTo(26, -34 - flap, 42, -8 - flap);
-          ctx.quadraticCurveTo(24, 4, 4, 8);
-          ctx.fill();
-
-          // Body
+          ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(26, -34 - flap, 42, -8 - flap); ctx.quadraticCurveTo(24, 4, 4, 8); ctx.fill();
           ctx.fillStyle = flashWhite ? "#ffffff" : "#312e81";
-          ctx.beginPath();
-          ctx.ellipse(0, 2, 28, 25, 0.1, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Beak
+          ctx.beginPath(); ctx.ellipse(0, 2, 28, 25, 0.1, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = "#94a3b8";
-          ctx.beginPath();
-          ctx.moveTo(-24, -4);
-          ctx.lineTo(-43, 3);
-          ctx.lineTo(-23, 7);
-          ctx.closePath();
-          ctx.fill();
-
-          // Glowing cyan-gold eye
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.arc(-13, -5, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(-14, -6, 1.8, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-24, -4); ctx.lineTo(-43, 3); ctx.lineTo(-23, 7); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(-13, -5, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-14, -6, 1.8, 0, Math.PI * 2); ctx.fill();
         }
-
         ctx.restore();
       }
 
       function drawHUD() {
         const stg = currentStage();
-
-        // Top Stage Pill
         ctx.save();
+
         ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-        roundRectPath(ctx, W / 2 - 96, 14, 192, 26, 13);
-        ctx.fill();
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "600 12.5px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        roundRectPath(ctx, W / 2 - 96, 14, 192, 26, 13); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "600 12.5px system-ui, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(`第 ${state.stageIndex + 1}/3 关 · ${stg.name}`, W / 2, 27);
 
-        // Left Avatar (Chick)
-        ctx.fillStyle = "#fef9c3";
-        ctx.beginPath();
-        ctx.arc(44, 54, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        ctx.fillStyle = "#fef9c3"; ctx.beginPath(); ctx.arc(44, 54, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.stroke();
         drawChick(43, 56, 0.50, true);
 
-        // Right Avatar (Enemy)
-        ctx.fillStyle = stg.theme.badgeBg;
-        ctx.beginPath();
-        ctx.arc(W - 44, 54, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        ctx.fillStyle = stg.theme.badgeBg; ctx.beginPath(); ctx.arc(W - 44, 54, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3; ctx.stroke();
         drawEnemy(W - 42, 56, stg.id, 0.44, true);
 
-        // Player HP Bar
-        const barW = 122;
-        const barH = 14;
+        const barW = 122, barH = 14;
         const pRatio = Math.max(0, state.playerHp / PLAYER_MAX_HP);
-        ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
-        roundRectPath(ctx, 74, 47, barW, barH, 7);
-        ctx.fill();
+        ctx.fillStyle = "rgba(15,23,42,0.65)"; roundRectPath(ctx, 74, 47, barW, barH, 7); ctx.fill();
         ctx.fillStyle = pRatio > 0.35 ? "#65d455" : "#f59e0b";
-        if (pRatio > 0) {
-          roundRectPath(ctx, 76, 49, Math.max(8, (barW - 4) * pRatio), barH - 4, 5);
-          ctx.fill();
-        }
+        if (pRatio > 0) { roundRectPath(ctx, 76, 49, Math.max(8, (barW - 4) * pRatio), barH - 4, 5); ctx.fill(); }
 
-        // Enemy HP Bar
         const eRatio = Math.max(0, state.enemyHp / stg.maxHp);
         const eBarX = W - 74 - barW;
-        ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
-        roundRectPath(ctx, eBarX, 47, barW, barH, 7);
-        ctx.fill();
+        ctx.fillStyle = "rgba(15,23,42,0.65)"; roundRectPath(ctx, eBarX, 47, barW, barH, 7); ctx.fill();
         ctx.fillStyle = "#ef5350";
         if (eRatio > 0) {
-          const fillW = Math.max(8, (barW - 4) * eRatio);
-          roundRectPath(ctx, eBarX + (barW - 2) - fillW, 49, fillW, barH - 4, 5);
-          ctx.fill();
+          const fw = Math.max(8, (barW - 4) * eRatio);
+          roundRectPath(ctx, eBarX + (barW - 2) - fw, 49, fw, barH - 4, 5); ctx.fill();
         }
 
-        // HP numbers subtle below bars
-        ctx.fillStyle = "rgba(255,255,255,0.88)";
-        ctx.font = "600 11px system-ui, sans-serif";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.72)";
+        ctx.fillStyle = "#ffffff";
         ctx.textAlign = "left";
+        ctx.strokeText(`${state.playerHp}/${PLAYER_MAX_HP}`, 78, 72);
         ctx.fillText(`${state.playerHp}/${PLAYER_MAX_HP}`, 78, 72);
         ctx.textAlign = "right";
+        ctx.strokeText(`${state.enemyHp}/${stg.maxHp}`, W - 78, 72);
         ctx.fillText(`${state.enemyHp}/${stg.maxHp}`, W - 78, 72);
 
-        // Combo Pill (连精准 0/3 + 3 dots)
-        ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-        roundRectPath(ctx, W / 2 - 86, 84, 172, 28, 14);
-        ctx.fill();
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "600 12.5px system-ui, sans-serif";
-        ctx.textAlign = "left";
+        ctx.fillStyle = "rgba(15,23,42,0.72)"; roundRectPath(ctx, W / 2 - 86, 84, 172, 28, 14); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "600 12.5px system-ui, sans-serif"; ctx.textAlign = "left";
         ctx.fillText(`连精准 ${state.combo}/3`, W / 2 - 70, 98);
-
         for (let i = 0; i < 3; i++) {
           const dx = W / 2 + 18 + i * 22;
+          ctx.beginPath(); ctx.arc(dx, 98, 6.5, 0, Math.PI * 2);
+          if (i < state.combo) { ctx.fillStyle = "#fde047"; ctx.fill(); }
+          else { ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.5; ctx.stroke(); }
+        }
+
+        if (state.bannerText && state.mode !== "INTRO") {
+          ctx.fillStyle = "rgba(15,23,42,0.56)"; roundRectPath(ctx, W / 2 - 110, 122, 220, 26, 13); ctx.fill();
+          ctx.fillStyle = "#fef08a"; ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(state.bannerText, W / 2, 135);
+        }
+        ctx.restore();
+      }
+
+      function drawProjectileBody(style, x, y, spin, scale = 1, reflected = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        if (reflected) ctx.scale(-1, 1);
+        ctx.scale(scale, scale);
+
+        if (style === "rock") {
+          // Spinning faceted basalt boulder with glowing dust rim
+          ctx.rotate(spin);
+          ctx.fillStyle = "#57534e";
+          ctx.strokeStyle = "#292524";
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(dx, 98, 6.5, 0, Math.PI * 2);
-          if (i < state.combo) {
-            ctx.fillStyle = "#fde047";
-            ctx.fill();
-          } else {
-            ctx.fillStyle = "rgba(255,255,255,0.16)";
-            ctx.fill();
-            ctx.strokeStyle = "rgba(255,255,255,0.45)";
-            ctx.lineWidth = 1.5;
+          ctx.moveTo(-18, -6); ctx.lineTo(-8, -18); ctx.lineTo(12, -14);
+          ctx.lineTo(19, 2); ctx.lineTo(8, 17); ctx.lineTo(-12, 14);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#78716c";
+          ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(8, -10); ctx.lineTo(2, 2); ctx.lineTo(-12, 0); ctx.closePath(); ctx.fill();
+        } else if (style === "feather") {
+          // Glowing cyan-white crescent wind blade
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = "#e0f2fe";
+          ctx.beginPath();
+          ctx.moveTo(-26, 0);
+          ctx.quadraticCurveTo(0, -22, 18, -16);
+          ctx.quadraticCurveTo(-2, 0, 18, 16);
+          ctx.quadraticCurveTo(0, 22, -26, 0);
+          ctx.fill();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        } else if (style === "beam") {
+          // Blazing twilight purple shadow orb + trailing plasma tail
+          ctx.shadowColor = "#c084fc";
+          ctx.shadowBlur = 18;
+          const tail = ctx.createLinearGradient(-16, 0, 56, 0);
+          tail.addColorStop(0, "rgba(233, 213, 255, 0.95)");
+          tail.addColorStop(0.5, "rgba(168, 85, 247, 0.72)");
+          tail.addColorStop(1, "rgba(168, 85, 247, 0)");
+          ctx.fillStyle = tail;
+          ctx.beginPath();
+          ctx.moveTo(-16, -11); ctx.lineTo(56, -4); ctx.lineTo(56, 4); ctx.lineTo(-16, 11); ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(-10, 0, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 3.5; ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawActiveProjectiles() {
+        // 1) Incoming enemy projectile or close-range sweep/slam VFX during ENEMY_RING
+        if (state.mode === "ENEMY_RING" && state.ring.active) {
+          const r = state.ring;
+          const style = r.attackStyle;
+          const prog = Math.max(0, Math.min(1.18, r.visualProgress));
+
+          if (style === "sweep") {
+            // Glowing orange-gold low horizontal sweep arc slashing across the grass!
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, prog * 1.4);
+            ctx.strokeStyle = "#fb923c";
+            ctx.shadowColor = "#f97316"; ctx.shadowBlur = 14;
+            ctx.lineWidth = 7; ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.ellipse(CLASH_X + 6, CLASH_Y + 22, 58 * Math.min(1, prog * 1.15), 14, 0, Math.PI * 0.15, Math.PI * 0.92);
             ctx.stroke();
+            ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(CLASH_X + 6, CLASH_Y + 22, 54 * Math.min(1, prog * 1.15), 11, 0, Math.PI * 0.2, Math.PI * 0.88);
+            ctx.stroke();
+            ctx.restore();
+          } else if (style === "slam") {
+            // Growing crimson-amber landing danger shadow & vertical drop streaks under leaping beetle!
+            const p = Math.min(1, prog);
+            ctx.save();
+            ctx.fillStyle = `rgba(239, 68, 68, ${0.18 + p * 0.35})`;
+            ctx.beginPath();
+            ctx.ellipse(CLASH_X - 4, CLASH_Y + 34, 22 + p * 34, 8 + p * 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            if (p >= 0.62) {
+              ctx.strokeStyle = "rgba(253, 224, 71, 0.72)";
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(CLASH_X - 18, CLASH_Y - 90); ctx.lineTo(CLASH_X - 18, CLASH_Y + 18);
+              ctx.moveTo(CLASH_X + 12, CLASH_Y - 90); ctx.lineTo(CLASH_X + 12, CLASH_Y + 18);
+              ctx.stroke();
+            }
+            ctx.restore();
+          } else if (style === "rock" || style === "feather" || style === "beam") {
+            const cy = r.laneY || CLASH_Y;
+            const sx = state.enemy.x - 24;
+            const sy = style === "rock" ? state.enemy.y + 18 : style === "feather" || style === "beam" ? state.enemy.y - 26 : state.enemy.y - 10;
+
+            if (style === "beam" && prog < 0.55) {
+              const cp = prog / 0.55;
+              ctx.save();
+              ctx.strokeStyle = `rgba(192, 132, 252, ${0.25 + cp * 0.55})`;
+              ctx.lineWidth = 1.5 + cp * 3.5;
+              ctx.setLineDash([8, 6]);
+              ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(CLASH_X, cy); ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.fillStyle = "#e879f9";
+              ctx.shadowColor = "#c084fc"; ctx.shadowBlur = 16;
+              ctx.beginPath(); ctx.arc(sx, sy, 6 + cp * 12, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.beginPath(); ctx.arc(sx, sy, 3 + cp * 5, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            } else {
+              const travelP = style === "beam" ? Math.max(0, (prog - 0.55) / 0.45) : prog;
+              const px = sx + (CLASH_X - sx) * travelP;
+              const py = sy + (cy - sy) * travelP + (style === "rock" ? Math.abs(Math.sin(travelP * Math.PI * 4)) * -5 : 0);
+              drawProjectileBody(style, px, py, -state.clockMs * 0.018, 1, false);
+            }
           }
         }
 
-        // Dynamic turn banner
-        if (state.bannerText && state.mode !== "INTRO") {
-          ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
-          roundRectPath(ctx, W / 2 - 110, 122, 220, 26, 13);
-          ctx.fill();
-          ctx.fillStyle = "#fef08a";
-          ctx.font = "600 13px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(state.bannerText, W / 2, 135);
+        // 2) Deflected projectiles flying back into enemy's face!
+        for (const rp of state.reflectedProjs) {
+          const p = Math.min(1, rp.t);
+          const rx = rp.x + (rp.targetX - rp.x) * p;
+          const ry = rp.y + (rp.targetY - rp.y) * p - Math.sin(p * Math.PI) * 26;
+          drawProjectileBody(rp.style, rx, ry, state.clockMs * 0.025, 1.12, true);
         }
-
-        ctx.restore();
       }
 
-      function drawTargetSun(cx, cy, label = "") {
-        const pulse = 1 + Math.sin(state.clockMs * 0.006) * 0.05;
+      function drawClashRing() {
+        const r = state.ring;
+        if (!r.active) return;
+        const cy = r.laneY || CLASH_Y;
+        const prog = Math.max(0, Math.min(1.22, r.visualProgress));
+        const curR = Math.max(10, RING_START_R - (RING_START_R - RING_TARGET_R) * prog);
+        const nearPerfect = Math.abs(r.elapsedMs - r.durationMs) <= config.perfectMs;
+        const dirGlyph = r.expectedDir === "up" ? "↑" : r.expectedDir === "down" ? "↓" : "→";
+
         ctx.save();
-        ctx.translate(cx, cy);
+        ctx.strokeStyle = nearPerfect ? "rgba(255,255,255,0.92)" : "rgba(254,240,138,0.48)";
+        ctx.lineWidth = nearPerfect ? 3.5 : 2;
+        ctx.beginPath(); ctx.arc(CLASH_X, cy, RING_TARGET_R, 0, Math.PI * 2); ctx.stroke();
 
-        // Outer warm glow
-        const glow = ctx.createRadialGradient(0, 0, 12, 0, 0, 56 * pulse);
-        glow.addColorStop(0, "rgba(254, 240, 138, 0.95)");
-        glow.addColorStop(0.55, "rgba(250, 204, 21, 0.45)");
-        glow.addColorStop(1, "rgba(250, 204, 21, 0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(0, 0, 56 * pulse, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Target ring
-        ctx.strokeStyle = "#fef08a";
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, 34, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Inner core
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath();
-        ctx.arc(0, 0, 22, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Sun rays
-        ctx.strokeStyle = "rgba(254, 240, 138, 0.72)";
-        ctx.lineWidth = 2.5;
-        for (let i = 0; i < 8; i++) {
-          const a = (Math.PI * 2 * i) / 8 + state.clockMs * 0.0005;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * 38, Math.sin(a) * 38);
-          ctx.lineTo(Math.cos(a) * 46, Math.sin(a) * 46);
-          ctx.stroke();
-        }
-
-        if (label) {
-          ctx.font = "800 22px system-ui, sans-serif";
+        // Subtle directional counter cue inside the clash ring (hidden when hideArrows is checked!)
+        if (!config.hideArrows) {
+          ctx.fillStyle = nearPerfect ? "#ffffff" : "rgba(254, 240, 138, 0.85)";
+          ctx.font = "800 18px system-ui, sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.lineWidth = 5;
-          ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
-          ctx.strokeText(label, 0, 56);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillText(label, 0, 56);
+          ctx.fillText(dirGlyph, CLASH_X, cy + 1);
         }
-        ctx.restore();
-      }
 
-      function drawActiveRing() {
-        const r = state.ring;
-        const cx = W / 2;
-        const cy = 418;
-        const targetR = RING_OUTER_R;
-        const startR = RING_START_R;
+        let color = r.expectedDir === "up" ? "#fb923c" : r.expectedDir === "down" ? "#38bdf8" : "#facc15";
+        if (r.variableSpeed && prog < 0.55) color = "#c084fc";
+        if (r.feintFlashMs > 0) color = "#f97316";
+        if (nearPerfect) color = "#ffffff";
 
-        drawTargetSun(cx, cy, r.isPlayerTurn ? "蓄力点击" : "重合反击");
+        ctx.strokeStyle = color;
+        ctx.lineWidth = nearPerfect ? 5.5 : 3.4;
+        ctx.globalAlpha = nearPerfect ? 0.96 : 0.78;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = nearPerfect ? 16 : 6;
+        ctx.beginPath(); ctx.arc(CLASH_X, cy, curR, 0, Math.PI * 2); ctx.stroke();
 
-        if (!r.active) return;
-
-        const prog = Math.max(0, Math.min(1.25, r.visualProgress));
-        const curR = Math.max(10, startR - (startR - targetR) * prog);
-        const nearPerfect = Math.abs(r.elapsedMs - r.durationMs) <= config.perfectMs;
-
-        ctx.save();
-        let strokeColor = r.isPlayerTurn ? "#86efac" : "#facc15";
-        if (r.variableSpeed && prog < 0.55) strokeColor = "#c084fc";
-        if (r.feintFlashMs > 0) strokeColor = "#f97316";
-        if (nearPerfect) strokeColor = "#ffffff";
-
-        ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = nearPerfect ? 6.5 : 4.5;
-        ctx.shadowColor = strokeColor;
-        ctx.shadowBlur = nearPerfect ? 16 : 8;
-        ctx.beginPath();
-        ctx.arc(cx, cy, curR, 0, Math.PI * 2);
-        ctx.stroke();
+        if (nearPerfect) {
+          ctx.globalAlpha = 1;
+          ctx.shadowColor = color; ctx.shadowBlur = 22;
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4.2; ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(CLASH_X - 36, cy); ctx.lineTo(CLASH_X + 36, cy);
+          ctx.moveTo(CLASH_X, cy - 36); ctx.lineTo(CLASH_X, cy + 36);
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
       function drawUltimateTrack() {
         const u = state.ult;
-        const trackX = 55;
-        const trackW = 300;
-        const trackY = 422;
+        const trackX = 55, trackW = 300, trackY = 422;
         const themeColor = config.ultId === 1 ? "#38bdf8" : config.ultId === 2 ? "#fb923c" : "#fde047";
 
         ctx.save();
-        // Subtle aura around chick scaling with hits during QTE
-        const auraR = 46 + u.hits * 14 + Math.sin(state.clockMs * 0.02) * 5;
-        const aura = ctx.createRadialGradient(state.chick.x, state.chick.y, 10, state.chick.x, state.chick.y, auraR);
-        aura.addColorStop(0, "rgba(254, 240, 138, 0.55)");
-        aura.addColorStop(0.6, config.ultId === 1 ? "rgba(56, 189, 248, 0.25)" : "rgba(251, 146, 60, 0.25)");
-        aura.addColorStop(1, "rgba(250, 204, 21, 0)");
-        ctx.fillStyle = aura;
-        ctx.beginPath();
-        ctx.arc(state.chick.x, state.chick.y, auraR, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = "rgba(15,23,42,0.88)";
+        roundRectPath(ctx, 26, 366, W - 52, 112, 22); ctx.fill();
+        ctx.strokeStyle = themeColor; ctx.lineWidth = 2.2; ctx.stroke();
 
-        // Backdrop dim card at bottom
-        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-        roundRectPath(ctx, 26, 366, W - 52, 112, 22);
-        ctx.fill();
-        ctx.strokeStyle = themeColor;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
+        ctx.fillStyle = "#fef08a"; ctx.font = "700 13.5px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(state.mode === "ULT_LEADIN" ? "预备拍… 准备三连点击！" : `${ULTS[config.ultId].shortName} · 命中 ${u.hits}/3`, W / 2, 389);
 
-        // Title inside track box
-        ctx.fillStyle = "#fef08a";
-        ctx.font = "700 13.5px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        if (state.mode === "ULT_LEADIN") {
-          ctx.fillText("预备拍… 准备三连点击！", W / 2, 389);
-        } else {
-          ctx.fillText(`${ULTS[config.ultId].shortName} · 命中 ${u.hits}/3`, W / 2, 389);
-        }
-
-        // Rail background
         ctx.fillStyle = "rgba(255,255,255,0.14)";
-        roundRectPath(ctx, trackX, trackY - 6, trackW, 12, 6);
-        ctx.fill();
+        roundRectPath(ctx, trackX, trackY - 6, trackW, 12, 6); ctx.fill();
 
-        // Sweeping progress glow trail
         const ratio = state.mode === "ULT_LEADIN" ? 0 : Math.min(1, u.elapsedMs / u.durationMs);
         if (ratio > 0) {
-          const trailW = Math.max(8, ratio * trackW);
-          const trailGrad = ctx.createLinearGradient(trackX, trackY, trackX + trailW, trackY);
-          trailGrad.addColorStop(0, "rgba(253, 224, 71, 0.12)");
-          trailGrad.addColorStop(1, themeColor);
-          ctx.fillStyle = trailGrad;
-          roundRectPath(ctx, trackX, trackY - 6, trailW, 12, 6);
-          ctx.fill();
+          const tw = Math.max(8, ratio * trackW);
+          const g = ctx.createLinearGradient(trackX, trackY, trackX + tw, trackY);
+          g.addColorStop(0, "rgba(253,224,71,0.12)"); g.addColorStop(1, themeColor);
+          ctx.fillStyle = g; roundRectPath(ctx, trackX, trackY - 6, tw, 12, 6); ctx.fill();
         }
 
-        // 3 target dots + tolerance zones
         const tolPx = (config.ultTolPct / 100) * trackW;
         u.dots.forEach((d, i) => {
           const dx = trackX + d * trackW;
-          ctx.fillStyle = u.dotStates[i] === "hit" ? "rgba(74, 222, 128, 0.26)" : "rgba(250, 204, 21, 0.20)";
-          roundRectPath(ctx, dx - tolPx, trackY - 13, tolPx * 2, 26, 8);
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(dx, trackY, u.dotStates[i] === "hit" ? 12 : 10, 0, Math.PI * 2);
-          if (u.dotStates[i] === "hit") {
-            ctx.fillStyle = "#4ade80";
-            ctx.shadowColor = "#4ade80";
-            ctx.shadowBlur = 12;
-          } else if (u.dotStates[i] === "miss") {
-            ctx.fillStyle = "#ef4444";
-            ctx.shadowBlur = 0;
-          } else {
-            ctx.fillStyle = "#fde047";
-            ctx.shadowColor = "#fde047";
-            ctx.shadowBlur = 8;
-          }
-          ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 2;
-          ctx.stroke();
+          ctx.fillStyle = u.dotStates[i] === "hit" ? "rgba(74,222,128,0.26)" : "rgba(250,204,21,0.20)";
+          roundRectPath(ctx, dx - tolPx, trackY - 13, tolPx * 2, 26, 8); ctx.fill();
+          ctx.beginPath(); ctx.arc(dx, trackY, u.dotStates[i] === "hit" ? 12 : 10, 0, Math.PI * 2);
+          ctx.fillStyle = u.dotStates[i] === "hit" ? "#4ade80" : u.dotStates[i] === "miss" ? "#ef4444" : "#fde047";
+          ctx.fill(); ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; ctx.stroke();
         });
 
-        // Lead-in countdown pulse at start of rail
-        if (state.mode === "ULT_LEADIN") {
-          const lp = u.leadInLeftMs / ULT_LEADIN_MS;
-          ctx.strokeStyle = themeColor;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(trackX, trackY, 10 + lp * 26, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-
-        // Sweeping cursor
         const cx = trackX + ratio * trackW;
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = themeColor;
-        ctx.shadowBlur = 16;
-        roundRectPath(ctx, cx - 4.5, trackY - 21, 9, 42, 4.5);
-        ctx.fill();
-
+        ctx.fillStyle = "#ffffff"; ctx.shadowColor = themeColor; ctx.shadowBlur = 16;
+        roundRectPath(ctx, cx - 4.5, trackY - 21, 9, 42, 4.5); ctx.fill();
         ctx.restore();
       }
 
       function drawIntroOverlay() {
         ctx.save();
         ctx.fillStyle = "rgba(18, 28, 22, 0.84)";
-        roundRectPath(ctx, 36, 152, W - 72, 188, 22);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        roundRectPath(ctx, 36, 152, W - 72, 188, 22); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1.5; ctx.stroke();
 
         ctx.textAlign = "center";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 24px system-ui, sans-serif";
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 24px system-ui, sans-serif";
         ctx.fillText("三关对战挑战", W / 2, 194);
-
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "500 14.5px system-ui, sans-serif";
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "500 14.5px system-ui, sans-serif";
         ctx.fillText("岩石甲虫 → 疾风麻雀 → 幽灵乌鸦", W / 2, 228);
-        ctx.fillText("金圈缩到目标圈时点屏幕或按空格", W / 2, 252);
+        ctx.fillText("敌人扑到身前重合瞬间点屏幕或按空格", W / 2, 252);
         ctx.fillText("连续 3 次精准 → 超级必杀", W / 2, 276);
-
-        ctx.fillStyle = "#fde047";
-        ctx.font = "700 16px system-ui, sans-serif";
+        ctx.fillStyle = "#fde047"; ctx.font = "700 16px system-ui, sans-serif";
         ctx.fillText("点击手表开始", W / 2, 314);
         ctx.restore();
-
-        drawTargetSun(W / 2, 418, "点击开始");
       }
 
       function drawEndOverlay() {
@@ -2337,26 +2327,17 @@
         const isClear = state.mode === "STAGE_CLEAR";
         ctx.save();
         ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
-        roundRectPath(ctx, 36, 162, W - 72, 196, 22);
-        ctx.fill();
-        ctx.strokeStyle = isWin || isClear ? "rgba(250, 204, 21, 0.6)" : "rgba(248, 113, 113, 0.6)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        roundRectPath(ctx, 36, 162, W - 72, 196, 22); ctx.fill();
+        ctx.strokeStyle = isWin || isClear ? "rgba(250,204,21,0.6)" : "rgba(248,113,113,0.6)";
+        ctx.lineWidth = 2; ctx.stroke();
 
         ctx.textAlign = "center";
         ctx.fillStyle = isWin || isClear ? "#fde047" : "#f87171";
         ctx.font = "800 24px system-ui, sans-serif";
-        ctx.fillText(
-          isClear ? `击退 ${currentStage().name}！` : isWin ? "三关全部制霸！" : "挑战失败",
-          W / 2,
-          206
-        );
+        ctx.fillText(isClear ? `击退 ${currentStage().name}！` : isWin ? "三关全部制霸！" : "挑战失败", W / 2, 206);
 
-        const acc = state.totalJudgements > 0
-          ? Math.round((state.perfectCount / state.totalJudgements) * 100)
-          : 0;
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "500 14px system-ui, sans-serif";
+        const acc = state.totalJudgements > 0 ? Math.round((state.perfectCount / state.totalJudgements) * 100) : 0;
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "500 14px system-ui, sans-serif";
         if (isClear) {
           ctx.fillText(`过关回复 ${STAGE_HEAL_PCT}% 体力`, W / 2, 244);
           ctx.fillText(`下一关：${STAGES[state.stageIndex + 1].name}`, W / 2, 270);
@@ -2364,284 +2345,346 @@
           ctx.fillText(`精准率：${acc}%（${state.perfectCount}/${state.totalJudgements}）`, W / 2, 244);
           ctx.fillText(`最高连精准：${state.maxCombo}`, W / 2, 270);
         }
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 15.5px system-ui, sans-serif";
+        ctx.fillStyle = "#ffffff"; ctx.font = "700 15.5px system-ui, sans-serif";
         ctx.fillText(isClear ? "点击继续下一关" : "点击重新闯关", W / 2, 322);
         ctx.restore();
       }
 
       function render() {
         ctx.save();
-
-        // Screen shake
+        if (state.camZoom > 1.001) {
+          ctx.translate(CLASH_X, CLASH_Y);
+          ctx.scale(state.camZoom, state.camZoom);
+          ctx.translate(-CLASH_X, -CLASH_Y);
+        }
         if (state.shakeMs > 0 && state.shakeMag > 0) {
-          const damp = state.shakeMs / 210;
-          const sx = (Math.random() - 0.5) * 2 * state.shakeMag * damp;
-          const sy = (Math.random() - 0.5) * 2 * state.shakeMag * damp;
-          ctx.translate(sx, sy);
+          const damp = state.shakeMs / 220;
+          ctx.translate((Math.random() - 0.5) * 2 * state.shakeMag * damp, (Math.random() - 0.5) * 2 * state.shakeMag * damp);
         }
 
         drawBackground();
 
-        // Actors & Ultimate Cinematic Choreography
-        let ultChickX = state.chick.x;
-        let ultChickY = state.chick.y;
-        let ultScale = 1;
-        let ultAfterimages = [];
+        let ultChickX = state.chick.x, ultChickY = state.chick.y, ultScale = 1;
+        const ultAfterimages = [];
 
         if (state.mode === "ULT_ANIM") {
           const u = state.ult;
-          const p = 1 - Math.max(0, u.animLeftMs / u.animDurationMs); // 0 -> 1
-          const ex = state.enemy.x;
-          const ey = state.enemy.y;
-          const sx = state.chick.x;
-          const sy = state.chick.y;
+          const p = 1 - Math.max(0, u.animLeftMs / u.animDurationMs);
+          const ex = state.enemy.x, ey = state.enemy.y, sx = state.chick.x, sy = state.chick.y;
 
-          // Cinematic spotlight dim + anime radial speed lines
           ctx.save();
-          ctx.fillStyle = "rgba(10, 14, 28, 0.48)";
-          ctx.fillRect(0, 0, W, H);
-
-          const speedColor = config.ultId === 1 ? "rgba(56, 189, 248, 0.35)" : config.ultId === 2 ? "rgba(251, 146, 60, 0.35)" : "rgba(253, 224, 71, 0.32)";
-          ctx.strokeStyle = speedColor;
+          ctx.fillStyle = "rgba(10,14,28,0.46)"; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = config.ultId === 1 ? "rgba(56,189,248,0.34)" : "rgba(253,224,71,0.32)";
           ctx.lineWidth = 2.5;
           for (let i = 0; i < 16; i++) {
             const ang = (Math.PI * 2 * i) / 16 + state.clockMs * 0.002;
             const r1 = 105 + ((i * 23 + state.clockMs * 0.25) % 45);
-            const r2 = 290;
-            ctx.beginPath();
-            ctx.moveTo(ex + Math.cos(ang) * r1, ey + Math.sin(ang) * r1);
-            ctx.lineTo(ex + Math.cos(ang) * r2, ey + Math.sin(ang) * r2);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(ex + Math.cos(ang) * r1, ey + Math.sin(ang) * r1); ctx.lineTo(ex + Math.cos(ang) * 290, ey + Math.sin(ang) * 290); ctx.stroke();
           }
 
           if (config.ultId === 0) {
-            // ① 幼雏·三连冲：3 distinct dash passes across enemy!
-            if (p < 0.24) {
-              const t = p / 0.24;
-              ultChickX = sx + (ex + 30 - sx) * t;
-              ultChickY = sy - Math.sin(t * Math.PI) * 28;
-            } else if (p < 0.48) {
-              const t = (p - 0.24) / 0.24;
-              ultChickX = (ex + 30) - (ex + 30 - (sx + 20)) * t;
-              ultChickY = sy - 10 + Math.sin(t * Math.PI) * 32;
-            } else if (p < 0.76) {
-              const t = (p - 0.48) / 0.28;
-              ultChickX = (sx + 20) + (ex - 16 - (sx + 20)) * Math.min(1, t * 1.25);
-              ultChickY = sy - Math.sin(t * Math.PI) * 24;
-              ultScale = 1.22;
-            } else {
-              const t = (p - 0.76) / 0.24;
-              ultChickX = (ex - 16) + (sx - (ex - 16)) * t;
-              ultChickY = sy - Math.sin(t * Math.PI) * 34;
-            }
-            // Trail ribbons
-            for (let k = 1; k <= 4; k++) {
-              ultAfterimages.push({
-                x: ultChickX - k * (p >= 0.24 && p < 0.48 ? -16 : 16),
-                y: ultChickY,
-                alpha: 0.42 - k * 0.08,
-                scale: ultScale * (1 - k * 0.05)
-              });
-            }
+            if (p < 0.24) { const t = p / 0.24; ultChickX = sx + (ex + 30 - sx) * t; ultChickY = sy - Math.sin(t * Math.PI) * 28; }
+            else if (p < 0.48) { const t = (p - 0.24) / 0.24; ultChickX = (ex + 30) - (ex + 10 - sx) * t; ultChickY = sy - 10 + Math.sin(t * Math.PI) * 32; }
+            else if (p < 0.76) { const t = (p - 0.48) / 0.28; ultChickX = (sx + 20) + (ex - 36 - sx) * Math.min(1, t * 1.25); ultChickY = sy - Math.sin(t * Math.PI) * 24; ultScale = 1.22; }
+            else { const t = (p - 0.76) / 0.24; ultChickX = (ex - 16) + (sx - (ex - 16)) * t; ultChickY = sy - Math.sin(t * Math.PI) * 34; }
+            for (let k = 1; k <= 3; k++) ultAfterimages.push({ x: ultChickX - k * 16, y: ultChickY, alpha: 0.38 - k * 0.09, scale: ultScale });
           } else if (config.ultId === 1) {
-            // ② 探险鸡·疾风切分：X-slash blitz + gale tornado finish
-            if (p < 0.20) {
-              const t = p / 0.20;
-              ultChickX = sx + (ex + 22 - sx) * t;
-              ultChickY = sy + 24 - 92 * t;
-            } else if (p < 0.36) {
-              const t = (p - 0.20) / 0.16;
-              ultChickX = (ex + 22) - 96 * t;
-              ultChickY = (sy - 68) + 92 * t;
-            } else if (p < 0.56) {
-              // Brief poise gather
-              ultChickX = sx - 12;
-              ultChickY = sy - 16;
-              ultScale = 1.12;
-            } else if (p < 0.78) {
-              const t = (p - 0.56) / 0.22;
-              ultChickX = (sx - 12) + (ex + 18 - (sx - 12)) * t;
-              ultChickY = sy - 16;
-              ultScale = 1.24;
-              // Horizontal gale cyclone rings
-              ctx.strokeStyle = "rgba(125, 211, 252, 0.85)";
-              ctx.lineWidth = 4;
-              for (let r = 0; r < 3; r++) {
-                ctx.beginPath();
-                ctx.ellipse(ultChickX - r * 26, ultChickY, 14, 34 - r * 6, 0, 0, Math.PI * 2);
-                ctx.stroke();
-              }
-            } else {
-              const t = (p - 0.78) / 0.22;
-              ultChickX = (ex + 18) + (sx - (ex + 18)) * t;
-              ultChickY = sy - Math.sin(t * Math.PI) * 30;
-            }
-            for (let k = 1; k <= 3; k++) {
-              ultAfterimages.push({
-                x: ultChickX - k * 14,
-                y: ultChickY,
-                alpha: 0.38 - k * 0.09,
-                scale: ultScale
-              });
-            }
+            if (p < 0.20) { const t = p / 0.20; ultChickX = sx + (ex + 22 - sx) * t; ultChickY = sy + 24 - 92 * t; }
+            else if (p < 0.36) { const t = (p - 0.20) / 0.16; ultChickX = (ex + 22) - 96 * t; ultChickY = (sy - 68) + 92 * t; }
+            else if (p < 0.56) { ultChickX = sx - 12; ultChickY = sy - 16; ultScale = 1.12; }
+            else if (p < 0.78) { const t = (p - 0.56) / 0.22; ultChickX = (sx - 12) + (ex + 30 - sx) * t; ultChickY = sy - 16; ultScale = 1.24; }
+            else { const t = (p - 0.78) / 0.22; ultChickX = (ex + 18) + (sx - (ex + 18)) * t; ultChickY = sy - Math.sin(t * Math.PI) * 30; }
+            for (let k = 1; k <= 3; k++) ultAfterimages.push({ x: ultChickX - k * 14, y: ultChickY, alpha: 0.36 - k * 0.09, scale: ultScale });
           } else {
-            // ③ 霸王鸡·蓄力重砸：grow huge -> sky leap -> meteor slam!
-            if (p < 0.42) {
-              const t = p / 0.42;
-              ultChickX = sx + (Math.random() - 0.5) * 4 * t;
-              ultChickY = sy + t * 6;
-              ultScale = 1 + t * 0.58;
-              // Charge flame aura
-              const cg = ctx.createRadialGradient(ultChickX, ultChickY, 12, ultChickX, ultChickY, 55 + t * 38);
-              cg.addColorStop(0, "rgba(254, 240, 138, 0.78)");
-              cg.addColorStop(0.55, "rgba(251, 146, 60, 0.42)");
-              cg.addColorStop(1, "rgba(251, 146, 60, 0)");
-              ctx.fillStyle = cg;
-              ctx.beginPath();
-              ctx.arc(ultChickX, ultChickY, 55 + t * 38, 0, Math.PI * 2);
-              ctx.fill();
-            } else if (p < 0.58) {
-              const t = (p - 0.42) / 0.16;
-              ultChickX = sx + (ex - sx) * t;
-              ultChickY = sy - Math.sin(t * Math.PI) * 185 - (1 - t) * 15;
-              ultScale = 1.58;
-              // Meteor fire tail
-              ctx.strokeStyle = "rgba(251, 146, 60, 0.85)";
-              ctx.lineWidth = 18;
-              ctx.lineCap = "round";
-              ctx.beginPath();
-              ctx.moveTo(ultChickX, ultChickY - 52);
-              ctx.lineTo(ultChickX, ultChickY);
-              ctx.stroke();
-            } else if (p < 0.82) {
-              // Ground slam impact + radial ground cracks + dual shockwave
-              const t = (p - 0.58) / 0.24;
-              ultChickX = ex - 6;
-              ultChickY = ey - 10;
-              ultScale = 1.48 - t * 0.2;
-              // Ground crater cracks
-              ctx.strokeStyle = `rgba(254, 240, 138, ${Math.max(0, 1 - t)})`;
-              ctx.lineWidth = 3.5;
-              for (let c = 0; c < 6; c++) {
-                const a = (Math.PI * c) / 5;
-                ctx.beginPath();
-                ctx.moveTo(ex, ey + 28);
-                ctx.lineTo(ex + Math.cos(a) * (34 + t * 66), ey + 28 + Math.sin(a) * (12 + t * 24));
-                ctx.stroke();
-              }
-              // Dual shockwaves
-              ctx.strokeStyle = `rgba(253, 224, 71, ${Math.max(0, 1 - t)})`;
-              ctx.lineWidth = 6 * (1 - t * 0.5);
-              ctx.beginPath();
-              ctx.ellipse(ex, ey + 18, 28 + t * 98, 12 + t * 38, 0, 0, Math.PI * 2);
-              ctx.stroke();
-              ctx.strokeStyle = `rgba(251, 146, 60, ${Math.max(0, 0.85 - t)})`;
-              ctx.lineWidth = 4;
-              ctx.beginPath();
-              ctx.arc(ex, ey, 22 + t * 88, 0, Math.PI * 2);
-              ctx.stroke();
-            } else {
-              const t = (p - 0.82) / 0.18;
-              ultChickX = (ex - 6) + (sx - (ex - 6)) * t;
-              ultChickY = ey - Math.sin(t * Math.PI) * 54;
-              ultScale = 1.28 - t * 0.28;
-            }
+            if (p < 0.42) { const t = p / 0.42; ultChickX = sx; ultChickY = sy + t * 6; ultScale = 1 + t * 0.55; }
+            else if (p < 0.58) { const t = (p - 0.42) / 0.16; ultChickX = sx + (ex - sx) * t; ultChickY = sy - Math.sin(t * Math.PI) * 185; ultScale = 1.55; }
+            else if (p < 0.82) { ultChickX = ex - 6; ultChickY = ey - 10; ultScale = 1.38; }
+            else { const t = (p - 0.82) / 0.18; ultChickX = (ex - 6) + (sx - (ex - 6)) * t; ultChickY = ey - Math.sin(t * Math.PI) * 54; ultScale = 1.38 - t * 0.38; }
           }
 
-          // Render luminous slash arcs on hits
           for (const sl of u.slashes) {
-            ctx.save();
-            ctx.translate(sl.x, sl.y);
-            ctx.rotate(sl.angle);
-            ctx.globalAlpha = Math.max(0, sl.life);
+            ctx.save(); ctx.translate(sl.x, sl.y); ctx.rotate(sl.angle); ctx.globalAlpha = Math.max(0, sl.life);
             const len = sl.isFinal ? 132 : 84;
-            const grd = ctx.createLinearGradient(-len, 0, len, 0);
-            grd.addColorStop(0, "rgba(255,255,255,0)");
-            grd.addColorStop(0.5, config.ultId === 1 ? "#7dd3fc" : "#fef08a");
-            grd.addColorStop(1, "rgba(255,255,255,0)");
-            ctx.strokeStyle = grd;
-            ctx.lineWidth = sl.isFinal ? 12 : 7;
-            ctx.beginPath();
-            ctx.moveTo(-len, 0);
-            ctx.lineTo(len, 0);
-            ctx.stroke();
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = sl.isFinal ? 4 : 2.5;
-            ctx.beginPath();
-            ctx.moveTo(-len * 0.8, 0);
-            ctx.lineTo(len * 0.8, 0);
-            ctx.stroke();
+            ctx.strokeStyle = config.ultId === 1 ? "#7dd3fc" : "#fef08a"; ctx.lineWidth = sl.isFinal ? 10 : 6;
+            ctx.beginPath(); ctx.moveTo(-len, 0); ctx.lineTo(len, 0); ctx.stroke();
+            ctx.strokeStyle = "#ffffff"; ctx.lineWidth = sl.isFinal ? 3.5 : 2;
+            ctx.beginPath(); ctx.moveTo(-len * 0.8, 0); ctx.lineTo(len * 0.8, 0); ctx.stroke();
             ctx.restore();
           }
           ctx.restore();
         }
 
-        // Draw golden afterimages behind chick
-        for (const af of ultAfterimages) {
+        // Combo charge aura around chick (1/3 soft glow, 2/3 warm rising embers, 3/3 radiant ready!)
+        if (state.combo > 0 && state.mode !== "INTRO") {
+          const pulse = 1 + Math.sin(state.clockMs * 0.012) * 0.08;
+          const auraR = (36 + state.combo * 10) * pulse;
           ctx.save();
-          ctx.globalAlpha = Math.max(0, af.alpha);
-          drawChick(af.x, af.y, af.scale, false);
+          const ag = ctx.createRadialGradient(ultChickX, ultChickY + 6, 8, ultChickX, ultChickY + 6, auraR);
+          ag.addColorStop(0, `rgba(254, 240, 138, ${0.14 + state.combo * 0.10})`);
+          ag.addColorStop(0.65, `rgba(250, 204, 21, ${0.08 + state.combo * 0.07})`);
+          ag.addColorStop(1, "rgba(250, 204, 21, 0)");
+          ctx.fillStyle = ag;
+          ctx.beginPath(); ctx.arc(ultChickX, ultChickY + 6, auraR, 0, Math.PI * 2); ctx.fill();
+          // Ground energy ring under feet when combo >= 2
+          if (state.combo >= 2) {
+            ctx.strokeStyle = `rgba(253, 224, 71, ${0.35 + state.combo * 0.15})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(ultChickX, ultChickY + 32, 34 * pulse, 10 * pulse, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
           ctx.restore();
         }
 
-        drawChick(ultChickX, ultChickY, ultScale, false);
-        drawEnemy(state.enemy.x, state.enemy.y, state.stageIndex, 1, false);
+        // Dynamic lunge speed streaks behind enemy while charging in (lunge mode only)
+        if (state.mode === "ENEMY_RING" && state.ring.active && state.ring.attackStyle === "lunge" && state.ring.visualProgress > 0.2) {
+          const prog = Math.min(1, state.ring.visualProgress);
+          const curEx = state.enemy.x - (state.enemy.x - (CLASH_X + 16)) * prog;
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.34)";
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = "round";
+          for (let s = 0; s < 3; s++) {
+            const sy = state.enemy.y - 16 + s * 16;
+            const len = 26 + s * 12;
+            ctx.beginPath(); ctx.moveTo(curEx + 28, sy); ctx.lineTo(curEx + 28 + len, sy); ctx.stroke();
+          }
+          ctx.restore();
+        }
 
-        // HUD
+        // Compute smooth continuous chick position & rotation during AIR_FOLLOWUP rock-stomp vault!
+        let airRot = 0;
+        if (state.mode === "AIR_FOLLOWUP" && state.airFollow.active) {
+          const af = state.airFollow;
+          if (!af.struck && !af.missed) {
+            const p = Math.min(1, af.elapsedMs / af.targetMs);
+            const ease = 1 - Math.pow(1 - p, 2);
+            ultChickX = af.startX + (af.strikeX - af.startX) * ease;
+            ultChickY = af.startY + (af.strikeY - af.startY) * ease - Math.sin(p * Math.PI) * 86;
+            airRot = p < 0.7 ? -0.25 + p * 0.65 : 0.28;
+            // Flowing golden aerial afterimages
+            for (let k = 1; k <= 3; k++) {
+              const tp = Math.max(0, p - k * 0.09);
+              const te = 1 - Math.pow(1 - tp, 2);
+              ultAfterimages.push({
+                x: af.startX + (af.strikeX - af.startX) * te,
+                y: af.startY + (af.strikeY - af.startY) * te - Math.sin(tp * Math.PI) * 86,
+                alpha: 0.34 - k * 0.08,
+                scale: 1 - k * 0.04
+              });
+            }
+          } else {
+            // Smooth graceful backflip arc landing back to left home spot (112, 316)
+            const rp = Math.min(1, af.returnMs / af.returnTotalMs);
+            const ease = 1 - Math.pow(1 - rp, 2);
+            ultChickX = af.fromX + (state.chick.x - af.fromX) * ease;
+            ultChickY = af.fromY + (state.chick.y - af.fromY) * ease - Math.sin(rp * Math.PI) * 58;
+            airRot = -rp * Math.PI * 0.5 * (af.struck ? 1 : 0.2);
+          }
+        }
+
+        for (const g of state.dodgeGhosts) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, g.life * 0.58); ctx.shadowColor = "#7dd3fc"; ctx.shadowBlur = 16; drawChick(g.x, g.y, 1.02, true); ctx.restore();
+        }
+        for (const af of ultAfterimages) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, af.alpha); drawChick(af.x, af.y, af.scale, false); ctx.restore();
+        }
+        if (airRot !== 0) {
+          ctx.save();
+          ctx.translate(ultChickX, ultChickY);
+          ctx.rotate(airRot);
+          drawChick(0, 0, ultScale, false);
+          ctx.restore();
+        } else {
+          drawChick(ultChickX, ultChickY, ultScale, false);
+        }
+        drawEnemy(state.enemy.x, state.enemy.y, state.stageIndex, 1, false);
+        drawActiveProjectiles();
         drawHUD();
 
-        // Mode-specific interactive layer
-        if (state.mode === "INTRO") {
-          drawIntroOverlay();
-        } else if (state.mode === "ENEMY_RING" || state.mode === "PLAYER_RING") {
-          drawActiveRing();
-        } else if (state.mode === "READY_GAP") {
-          drawTargetSun(W / 2, 418, "");
-        } else if (state.mode === "ULT_LEADIN" || state.mode === "ULT_SWEEP") {
-          drawUltimateTrack();
-        } else if (state.mode === "STAGE_CLEAR" || state.mode === "VICTORY" || state.mode === "DEFEAT") {
-          drawEndOverlay();
+        if (state.mode === "INTRO") drawIntroOverlay();
+        else if (state.mode === "AIR_FOLLOWUP" && state.airFollow.active && !state.airFollow.struck && !state.airFollow.missed) {
+          // Aerial follow-up timing ring right in front of the enemy's head!
+          const af = state.airFollow;
+          const p = Math.min(1.25, af.elapsedMs / af.targetMs);
+          const tx = af.strikeX + 24;
+          const ty = af.strikeY + 8;
+          const curR = Math.max(10, 74 - (74 - 24) * p);
+          const near = Math.abs(af.elapsedMs - af.targetMs) <= config.perfectMs + 20;
+          ctx.save();
+          ctx.strokeStyle = near ? "#ffffff" : "rgba(253, 224, 71, 0.55)";
+          ctx.lineWidth = near ? 3.5 : 2;
+          ctx.beginPath(); ctx.arc(tx, ty, 24, 0, Math.PI * 2); ctx.stroke();
+          if (!config.hideArrows) {
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "800 16px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("→", tx, ty + 1);
+          }
+          ctx.strokeStyle = near ? "#ffffff" : "#fde047";
+          ctx.lineWidth = near ? 5 : 3.2;
+          ctx.shadowColor = "#fde047"; ctx.shadowBlur = near ? 18 : 8;
+          ctx.beginPath(); ctx.arc(tx, ty, curR, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        else if (state.mode === "ENEMY_TELL") {
+          // Preview target lane & direction arrow gently during wind-up breath so player can read & prepare!
+          const r = state.ring;
+          const cy = r.laneY || CLASH_Y;
+          const dirGlyph = r.expectedDir === "up" ? "↑" : r.expectedDir === "down" ? "↓" : "→";
+          const tp = Math.min(1, r.tellElapsedMs / Math.max(1, r.tellDurationMs));
+          ctx.save();
+          ctx.globalAlpha = 0.35 + tp * 0.45;
+          ctx.strokeStyle = r.expectedDir === "up" ? "#fb923c" : r.expectedDir === "down" ? "#38bdf8" : "#fde047";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.arc(CLASH_X, cy, RING_TARGET_R, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          if (!config.hideArrows) {
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "800 18px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(dirGlyph, CLASH_X, cy + 1);
+          }
+          ctx.restore();
+        }
+        else if (state.mode === "ENEMY_RING") drawClashRing();
+        else if (state.mode === "ULT_LEADIN" || state.mode === "ULT_SWEEP") drawUltimateTrack();
+        else if (state.mode === "STAGE_CLEAR" || state.mode === "VICTORY" || state.mode === "DEFEAT") drawEndOverlay();
+
+        if (state.impactFrameMs > 0) {
+          ctx.fillStyle = "rgba(10,14,28,0.32)"; ctx.fillRect(0, 0, W, H);
         }
 
-        // Particles
-        for (const p of state.particles) {
+        // Layered Clash VFX: dual shockwaves + ground ellipse wave + curved crescent slash + 8-point starburst
+        for (const w of state.impactWaves) {
+          const prog = 1 - w.life;
           ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.fillStyle = p.color;
+          ctx.translate(w.x, w.y);
+          ctx.globalAlpha = Math.max(0, w.life);
+
+          // Ground perspective shockwave
+          ctx.strokeStyle = w.color;
+          ctx.lineWidth = 2.5 * w.life;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.ellipse(0, 26, 18 + prog * w.maxR * 0.9, 6 + prog * 18, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Dual expanding clash rings
+          ctx.strokeStyle = w.color;
+          ctx.lineWidth = (w.heavy ? 6.5 : 4.5) * w.life;
+          ctx.beginPath(); ctx.arc(0, 0, 12 + prog * w.maxR, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2.2 * w.life;
+          ctx.beginPath(); ctx.arc(0, 0, 8 + prog * w.maxR * 0.72, 0, Math.PI * 2); ctx.stroke();
+
+          // 8-point crisp clash starburst at impact core
+          if (w.life > 0.45) {
+            const starA = (w.life - 0.45) / 0.55;
+            const rMain = (w.heavy ? 48 : 34) * (1.2 - starA * 0.4);
+            ctx.save();
+            ctx.globalAlpha = starA;
+            ctx.strokeStyle = "#ffffff";
+            ctx.shadowColor = w.color;
+            ctx.shadowBlur = 14;
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(-rMain, 0); ctx.lineTo(rMain, 0);
+            ctx.moveTo(0, -rMain); ctx.lineTo(0, rMain);
+            ctx.stroke();
+            ctx.strokeStyle = w.color;
+            ctx.lineWidth = 2.2;
+            const rDiag = rMain * 0.62;
+            ctx.beginPath();
+            ctx.moveTo(-rDiag, -rDiag); ctx.lineTo(rDiag, rDiag);
+            ctx.moveTo(rDiag, -rDiag); ctx.lineTo(-rDiag, rDiag);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Curved crescent slash arc
+          ctx.rotate(w.slashAngle);
+          const len = (w.heavy ? 94 : 68) * (0.65 + prog * 0.5);
+          ctx.strokeStyle = w.color;
+          ctx.lineWidth = (w.heavy ? 8 : 5.5) * w.life;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-len, 8);
+          ctx.quadraticCurveTo(0, -14, len, 8);
+          ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = (w.heavy ? 3.5 : 2.5) * w.life;
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.85, 6);
+          ctx.quadraticCurveTo(0, -10, len * 0.85, 6);
+          ctx.stroke();
           ctx.restore();
         }
 
-        // Floating popups
-        for (const pop of state.popups) {
+        // Luminous Guard Shield Arc (Good block)
+        for (const gs of state.guardShields) {
+          const prog = 1 - gs.life;
           ctx.save();
-          ctx.globalAlpha = Math.max(0, pop.life);
-          ctx.font = `800 ${pop.size}px system-ui, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
-          ctx.strokeText(pop.text, pop.x, pop.y);
-          ctx.fillStyle = pop.color;
-          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.translate(gs.x, gs.y);
+          ctx.globalAlpha = Math.max(0, gs.life);
+          ctx.strokeStyle = "#38bdf8";
+          ctx.shadowColor = "#7dd3fc";
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 7 * gs.life;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(-10, 0, 42 + prog * 12, -0.95, 0.95);
+          ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2.8 * gs.life;
+          ctx.beginPath();
+          ctx.arc(-10, 0, 42 + prog * 12, -0.82, 0.82);
+          ctx.stroke();
           ctx.restore();
         }
 
-        // Screen flash
-        if (state.flashAlpha > 0 && state.flashColor) {
-          ctx.fillStyle = state.flashColor;
-          ctx.globalAlpha = state.flashAlpha;
-          ctx.fillRect(0, 0, W, H);
+        for (const p of state.particles) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
+          if (p.streak) {
+            ctx.strokeStyle = p.color; ctx.lineWidth = p.r; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 2.6, p.y - p.vy * 2.6); ctx.stroke();
+          } else if (p.dust) {
+            ctx.globalAlpha = Math.max(0, p.life * 0.45);
+            ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.4 - p.life * 0.5), 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
         }
 
+        for (const pop of state.popups) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, pop.life);
+          ctx.font = `800 ${pop.size}px system-ui, sans-serif`; ctx.textAlign = "center";
+          ctx.lineWidth = 4; ctx.strokeStyle = "rgba(15,23,42,0.85)";
+          ctx.strokeText(pop.text, pop.x, pop.y); ctx.fillStyle = pop.color; ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        // Edge crimson hurt vignette (refined damage feedback instead of flat red wash)
+        if (state.hurtVignetteAlpha > 0) {
+          ctx.save();
+          const hv = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 310);
+          hv.addColorStop(0, "rgba(239,68,68,0)");
+          hv.addColorStop(1, `rgba(220,38,38,${state.hurtVignetteAlpha * 0.65})`);
+          ctx.fillStyle = hv;
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+
+        if (state.flashAlpha > 0 && state.flashColor) {
+          ctx.fillStyle = state.flashColor; ctx.globalAlpha = state.flashAlpha; ctx.fillRect(0, 0, W, H);
+        }
         ctx.restore();
       }
 
       /* =====================================================================
-       * 6. Panel Bindings, Theme Toggle & C Header Exporter
+       * Panel Bindings & C Header Export
        * ===================================================================== */
       const el = {
         watchTapArea: document.getElementById("watchTapArea"),
@@ -2660,7 +2703,7 @@
         ultShortName: document.getElementById("ultShortName"),
         cExportBox: document.getElementById("cExportBox"),
         chkFeint: document.getElementById("chkFeint"),
-        quickTestGroup: document.getElementById("quickTestGroup"),
+        chkHideArrows: document.getElementById("chkHideArrows"),
         rngRingMs: document.getElementById("rngRingMs"),
         rngPerfectMs: document.getElementById("rngPerfectMs"),
         rngGoodMs: document.getElementById("rngGoodMs"),
@@ -2679,12 +2722,6 @@
 
       function generateCExport() {
         const ult = ULTS[config.ultId];
-        const s2RingMs = Math.round(config.ringMs * 0.80);
-        const s3RingMs = computeStage3TotalMs(config.ringMs);
-        const dotsPermille = ult.dots.map((d) => Math.round(d * 1000)).join(", ");
-        const notesStr = ult.notesHz.join(", ");
-        const tolTenths = Math.round(config.ultTolPct * 10);
-
         return [
           `/* Watch Battle Feel Params (410x502) */`,
           `#define CHICK_BATTLE_RING_MS          ${config.ringMs}`,
@@ -2694,26 +2731,22 @@
           `#define CHICK_BATTLE_SHAKE_PX         ${config.shakePx}`,
           `#define CHICK_BATTLE_ULT_SWEEP_MS     ${config.ultSweepMs}`,
           `#define CHICK_BATTLE_ULT_LEADIN_MS    ${ULT_LEADIN_MS}`,
-          `#define CHICK_BATTLE_ULT_TOL_TENTHS   ${tolTenths}  /* ±${config.ultTolPct.toFixed(1)}% */`,
+          `#define CHICK_BATTLE_ULT_TOL_TENTHS   ${Math.round(config.ultTolPct * 10)}  /* ±${config.ultTolPct.toFixed(1)}% */`,
           `#define CHICK_BATTLE_STAGE_HEAL_PCT   ${STAGE_HEAL_PCT}`,
           ``,
-          `/* Stage 1: Rock Beetle (HP 100) */`,
+          `/* Stage 1..3 Rhythm */`,
           `#define CHICK_BATTLE_S1_FEINT_EN      ${config.feintEnabled ? 1 : 0}`,
-          `#define CHICK_BATTLE_S1_FEINT_MS      140`,
-          ``,
-          `/* Stage 2: Gale Sparrow (HP 100) */`,
+          `#define CHICK_BATTLE_S1_FEINT_MS      180`,
           `#define CHICK_BATTLE_S2_PECKS         2`,
           `#define CHICK_BATTLE_S2_GAP_MS        260`,
-          `#define CHICK_BATTLE_S2_RING_PCT      80  /* ${s2RingMs} ms */`,
-          ``,
-          `/* Stage 3: Phantom Crow (HP 145) */`,
+          `#define CHICK_BATTLE_S2_RING_PCT      80  /* ${Math.round(config.ringMs * 0.8)} ms */`,
           `#define CHICK_BATTLE_S3_SPLIT_PCT     55`,
           `#define CHICK_BATTLE_S3_SLOW_PCT      50`,
-          `#define CHICK_BATTLE_S3_FAST_PCT      195 /* ${s3RingMs} ms */`,
+          `#define CHICK_BATTLE_S3_FAST_PCT      195 /* ${computeStage3TotalMs(config.ringMs)} ms */`,
           ``,
           `/* Ultimate: ${ult.shortName} */`,
-          `static const uint16_t CHICK_ULT_DOTS[3]     = { ${dotsPermille} };`,
-          `static const uint16_t CHICK_ULT_NOTES_HZ[3] = { ${notesStr} };`
+          `static const uint16_t CHICK_ULT_DOTS[3]     = { ${ult.dots.map((d) => Math.round(d * 1000)).join(", ")} };`,
+          `static const uint16_t CHICK_ULT_NOTES_HZ[3] = { ${ult.notesHz.join(", ")} };`
         ].join("\n");
       }
 
@@ -2726,6 +2759,7 @@
         el.rngUltSweepMs.value = config.ultSweepMs;
         el.rngUltTol.value = config.ultTolPct;
         el.chkFeint.checked = config.feintEnabled;
+        el.chkHideArrows.checked = config.hideArrows;
 
         el.valRingMs.textContent = `${config.ringMs} ms`;
         el.valPerfectMs.textContent = `±${config.perfectMs} ms`;
@@ -2735,10 +2769,8 @@
         el.valUltSweepMs.textContent = `${config.ultSweepMs} ms`;
         el.valUltTol.textContent = `±${config.ultTolPct.toFixed(1)} %`;
 
-        const ult = ULTS[config.ultId];
-        el.ultDesc.textContent = ult.desc;
-        el.ultShortName.textContent = ult.shortName;
-
+        el.ultDesc.textContent = ULTS[config.ultId].desc;
+        el.ultShortName.textContent = ULTS[config.ultId].shortName;
         el.cExportBox.textContent = generateCExport();
       }
 
@@ -2752,30 +2784,27 @@
       function syncPresetHighlight() {
         el.presetGroup.querySelectorAll(".seg-btn").forEach((btn) => {
           const p = PRESETS[btn.dataset.preset];
-          const match =
-            p.ringMs === config.ringMs &&
-            p.perfectMs === config.perfectMs &&
-            p.goodMs === config.goodMs &&
-            p.hitstopMs === config.hitstopMs &&
-            p.shakePx === config.shakePx &&
-            p.ultSweepMs === config.ultSweepMs &&
-            p.ultTolPct === config.ultTolPct;
+          const match = p.ringMs === config.ringMs && p.perfectMs === config.perfectMs && p.goodMs === config.goodMs &&
+            p.hitstopMs === config.hitstopMs && p.shakePx === config.shakePx && p.ultSweepMs === config.ultSweepMs && p.ultTolPct === config.ultTolPct;
           btn.classList.toggle("active", match);
         });
       }
 
-      // Stage switching
+      function setUltOnlyMode(enabled) {
+        config.ultOnlyMode = enabled;
+        el.btnUltOnly.textContent = enabled ? "只测大招：开" : "只测大招：关";
+        el.btnUltOnly.setAttribute("aria-pressed", String(enabled));
+        el.btnUltOnly.classList.toggle("primary", enabled);
+      }
+
       el.stageGroup.addEventListener("click", (e) => {
         const btn = e.target.closest(".seg-btn");
         if (!btn) return;
         sfx.click();
         resetStage(Number(btn.dataset.stage), false);
-        if (config.ultOnlyMode) {
-          startUltimate(true);
-        }
+        if (config.ultOnlyMode) startUltimate(true);
       });
 
-      // Preset switching
       el.presetGroup.addEventListener("click", (e) => {
         const btn = e.target.closest(".seg-btn");
         if (!btn) return;
@@ -2785,60 +2814,31 @@
         syncPresetHighlight();
       });
 
-      // Ultimate rhythm switching (restarts sweep if currently in ultimate!)
       el.ultGroup.addEventListener("click", (e) => {
         const btn = e.target.closest(".seg-btn");
         if (!btn) return;
         sfx.click();
         config.ultId = Number(btn.dataset.ult);
-        el.ultGroup.querySelectorAll(".seg-btn").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-        });
+        el.ultGroup.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
         syncUI();
-        if (state.mode === "ULT_LEADIN" || state.mode === "ULT_SWEEP") {
-          startUltimate(false);
-        }
+        if (state.mode === "ULT_LEADIN" || state.mode === "ULT_SWEEP") startUltimate(false);
       });
 
-      // Direct ultimate test
-      el.btnTestUlt.addEventListener("click", () => {
-        el.btnTestUlt.blur();
-        sfx.click();
-        startUltimate(true);
-      });
-
-      // Toggle ult-only continuous practice mode
-      function setUltOnlyMode(enabled) {
-        config.ultOnlyMode = enabled;
-        el.btnUltOnly.textContent = enabled ? "只测大招：开" : "只测大招：关";
-        el.btnUltOnly.setAttribute("aria-pressed", String(enabled));
-        el.btnUltOnly.classList.toggle("primary", enabled);
-      }
-
+      el.btnTestUlt.addEventListener("click", () => { sfx.click(); startUltimate(true); });
       el.btnUltOnly.addEventListener("click", () => {
-        el.btnUltOnly.blur();
         sfx.click();
         const next = !config.ultOnlyMode;
         setUltOnlyMode(next);
-        if (next) {
-          startUltimate(true);
-        } else if (state.mode === "ULT_LEADIN" || state.mode === "ULT_SWEEP" || state.mode === "READY_GAP") {
-          scheduleGap(450, () => startEnemyAttackSequence(1), "恢复正常对战");
-        }
+        if (next) startUltimate(true);
+        else if (state.mode === "ULT_LEADIN" || state.mode === "ULT_SWEEP" || state.mode === "READY_GAP") scheduleGap(450, () => startEnemyAttack(1), "恢复正常对战");
       });
 
-      // Prevent right-panel buttons from keeping keyboard focus and hijacking Space
-      document.querySelectorAll("button").forEach((btn) => {
-        btn.addEventListener("click", () => btn.blur());
-      });
+      document.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => btn.blur()));
 
-      // Sliders
       function bindSlider(input, key, parseFn) {
         input.addEventListener("input", () => {
           config[key] = parseFn(input.value);
-          if (config.goodMs < config.perfectMs + 20) {
-            config.goodMs = Math.min(240, config.perfectMs + 20);
-          }
+          if (config.goodMs < config.perfectMs + 20) config.goodMs = Math.min(240, config.perfectMs + 20);
           syncUI();
           syncPresetHighlight();
         });
@@ -2851,65 +2851,25 @@
       bindSlider(el.rngUltSweepMs, "ultSweepMs", Number);
       bindSlider(el.rngUltTol, "ultTolPct", parseFloat);
 
-      el.chkFeint.addEventListener("change", () => {
-        config.feintEnabled = el.chkFeint.checked;
-        syncUI();
-      });
-
-      // Unified quick test triggers for all combat mechanics
-      el.quickTestGroup.addEventListener("click", (e) => {
-        const btn = e.target.closest(".seg-btn");
-        if (!btn) return;
-        btn.blur();
-        sfx.click();
-        setUltOnlyMode(false);
-        const action = btn.dataset.test;
-
-        if (action === "feint") {
-          state.stageIndex = 0;
-          state.playerHp = PLAYER_MAX_HP;
-          state.enemyHp = Math.round(STAGES[0].maxHp * 0.45);
-          state.combo = 0;
-          state.forceFeintNext = true;
-          syncStageButtons();
-          scheduleGap(260, () => startEnemyAttackSequence(1), "测试：甲虫半血假动作！");
-        } else if (action === "double") {
-          state.stageIndex = 1;
-          state.playerHp = PLAYER_MAX_HP;
-          state.enemyHp = STAGES[1].maxHp;
-          state.combo = 0;
-          syncStageButtons();
-          scheduleGap(260, () => startEnemyAttackSequence(1), "测试：疾风麻雀双连啄！");
-        } else if (action === "varspeed") {
-          state.stageIndex = 2;
-          state.playerHp = PLAYER_MAX_HP;
-          state.enemyHp = STAGES[2].maxHp;
-          state.combo = 0;
-          syncStageButtons();
-          scheduleGap(260, () => startEnemyAttackSequence(1), "测试：幽灵乌鸦变速环！");
-        } else if (action === "playeratk") {
-          if (state.mode === "INTRO" || state.mode === "VICTORY" || state.mode === "DEFEAT") {
-            state.playerHp = PLAYER_MAX_HP;
-            state.enemyHp = currentStage().maxHp;
+      el.chkFeint.addEventListener("change", () => { config.feintEnabled = el.chkFeint.checked; syncUI(); });
+      el.chkHideArrows.addEventListener("change", () => {
+        config.hideArrows = el.chkHideArrows.checked;
+        if (state.ring.pattern && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING")) {
+          const p = state.ring.pattern, si = state.ring.stepIdx;
+          if (config.hideArrows) {
+            state.bannerText = `${p.name} (${si + 1}/${p.steps.length})`;
+          } else {
+            const m = { up: "↑", down: "↓", right: "→" };
+            state.bannerText = `${p.name} · ${p.steps.map((k, i) => (i < si ? `✓${m[stepKeyToDir(k)]}` : i === si ? `[${m[stepKeyToDir(k)]}]` : m[stepKeyToDir(k)])).join(" → ")}`;
           }
-          scheduleGap(260, () => startPlayerAttackRing(), "测试：小鸡蓄力反攻！");
         }
       });
-
-      // Watch controls
-      el.btnRestart.addEventListener("click", () => {
-        sfx.click();
-        setUltOnlyMode(false);
-        resetStage(0, false);
-      });
-
+      el.btnRestart.addEventListener("click", () => { sfx.click(); setUltOnlyMode(false); resetStage(0, false); });
       el.btnSound.addEventListener("click", () => {
         config.soundEnabled = !config.soundEnabled;
         el.btnSound.textContent = config.soundEnabled ? "音效开" : "音效关";
         if (config.soundEnabled) sfx.click();
       });
-
-      // Theme toggle
       el.btnTheme.addEventListener("click", () => {
         const html = document.documentElement;
         const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -2917,53 +2877,71 @@
         el.btnTheme.textContent = next === "dark" ? "☀️ 浅色" : "🌙 深色";
       });
 
-      // Copy C params
       async function copyExport(btn) {
         const text = generateCExport();
         const prev = btn.textContent;
-        try {
-          await navigator.clipboard.writeText(text);
-          btn.textContent = "已复制 ✓";
-        } catch {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          btn.textContent = "已复制 ✓";
+        try { await navigator.clipboard.writeText(text); } catch {
+          const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
         }
+        btn.textContent = "已复制 ✓";
         setTimeout(() => { btn.textContent = prev; }, 1400);
       }
       el.btnCopyExport.addEventListener("click", () => copyExport(el.btnCopyExport));
       el.btnCopyExportTop.addEventListener("click", () => copyExport(el.btnCopyExportTop));
 
-      // Pointer & keyboard input
-      el.watchTapArea.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        onPrimaryInput();
+      // Unlock Web Audio reliably across Chrome / Safari / embedded Webviews
+      ["pointerdown", "pointerup", "click", "keydown"].forEach((evt) => {
+        window.addEventListener(evt, () => sfx.unlock(), { capture: true, passive: true });
       });
+
+      // 4-direction single-finger swipe gesture (≥20px fires immediately; plain tap defaults to → forward parry)
+      const swipe = { active: false, sx: 0, sy: 0, fired: false };
+      el.watchTapArea.addEventListener("pointerdown", (e) => {
+        if (state.mode !== "ENEMY_RING") { onPrimaryInput("right"); return; }
+        swipe.active = true; swipe.sx = e.clientX; swipe.sy = e.clientY; swipe.fired = false;
+      });
+      el.watchTapArea.addEventListener("pointermove", (e) => {
+        if (!swipe.active || swipe.fired) return;
+        const dx = e.clientX - swipe.sx, dy = e.clientY - swipe.sy;
+        if (Math.hypot(dx, dy) >= 20) {
+          swipe.fired = true; swipe.active = false;
+          const dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy < 0 ? "up" : "down");
+          onPrimaryInput(dir);
+        }
+      });
+      const finishSwipe = () => {
+        if (!swipe.active) return;
+        const wasFired = swipe.fired;
+        swipe.active = false; swipe.fired = false;
+        if (!wasFired) onPrimaryInput("right");
+      };
+      el.watchTapArea.addEventListener("pointerup", finishSwipe);
+      el.watchTapArea.addEventListener("pointercancel", () => { swipe.active = false; });
 
       window.addEventListener("keydown", (e) => {
         if (e.code === "Space" || e.key === " " || e.keyCode === 32) {
-          e.preventDefault();
-          e.stopPropagation();
+          e.preventDefault(); e.stopPropagation();
           if (e.repeat) return;
-          onPrimaryInput();
+          onPrimaryInput("right");
+        } else if (e.code === "ArrowUp" || e.code === "KeyW") {
+          e.preventDefault(); if (!e.repeat) onPrimaryInput("up");
+        } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+          e.preventDefault(); if (!e.repeat) onPrimaryInput("down");
+        } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
+          e.preventDefault(); if (!e.repeat) onPrimaryInput("left");
+        } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+          e.preventDefault(); if (!e.repeat) onPrimaryInput("right");
         } else if (e.code === "KeyR" && !e.metaKey && !e.ctrlKey) {
           if (e.repeat) return;
           e.preventDefault();
+          setUltOnlyMode(false);
           resetStage(0, false);
         }
       }, { capture: true, passive: false });
-
       window.addEventListener("keyup", (e) => {
-        if (e.code === "Space" || e.key === " " || e.keyCode === 32) {
-          e.preventDefault();
-        }
+        if (e.code === "Space" || e.key === " " || e.keyCode === 32) e.preventDefault();
       }, { capture: true, passive: false });
 
-      // Main RAF Loop
       let lastTs = performance.now();
       function loop(ts) {
         const dt = Math.min(50, Math.max(0, ts - lastTs));
