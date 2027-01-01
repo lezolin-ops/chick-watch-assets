@@ -280,7 +280,7 @@
     <section class="hero">
       <h1>手表对战手感原型 · 四向见招拆招</h1>
       <p>
-        410×502 表盘。卡点同时配合<b>四向滑动 / 方向键(WASD)</b>拆招：中段冲锋用 <b>→ 前(点按)平A</b>，下段滚岩用 <b>↑ 上跳踩</b>，上段风刃/射线用 <b>↓ 下潜闪反击</b>，拿不准用 <b>← 后万能完美回避</b>！连精准 3 次触发必杀。
+        410×502 表盘。先看敌人身体和场地预警再拆招：地面橙红危险带用 <b>↑ 跳</b>，头顶坠落区用 <b>↓ 潜</b>，正面金白冲锋线用 <b>→ 点按对撞</b>，红色 <b>「危」</b> 必须 <b>← 闪避</b>。正确方向精准弹反会削 Boss 架势；架势打空后进入破防反击回合。← 后撤能保命，但不能攒连精准或削架势。连精准 3 次触发必杀。
       </p>
     </section>
 
@@ -294,7 +294,7 @@
         <div class="watch-controls">
           <button class="pill-btn" id="btnRestart" type="button">重新闯关</button>
           <button class="pill-btn" id="btnSound" type="button">音效开</button>
-          <span class="kbd-hint">↑跳踩 / ↓潜反 / →平A / ←回避 (支持划动或 WASD)</span>
+          <span class="kbd-hint">↑跳 / ↓潜 / →点按对撞 / ←闪避危招 (划动或 WASD，点按以下手瞬间判定)</span>
         </div>
       </div>
 
@@ -306,7 +306,7 @@
             <button class="seg-btn" data-stage="1" type="button">2 疾风野麻雀</button>
             <button class="seg-btn" data-stage="2" type="button">3 幽灵乌鸦</button>
           </div>
-          <p class="helper-text" id="stageDesc">稳定金圈 1.0×；半血以下可能中途停顿 180ms 使出假动作。</p>
+          <p class="helper-text" id="stageDesc">近身三连「冲锋横扫重砸」+ 滚岩追击；半血以下可能使出假动作或红色「危」破甲重冲，血量 150。</p>
         </div>
 
         <div class="section">
@@ -376,12 +376,29 @@
           <span>隐藏方向箭头（纯看敌人动作与高度拆招）</span>
         </label>
 
+        <label class="checkbox-row" style="margin-top: 8px;">
+          <input type="checkbox" id="chkMoveHints" />
+          <span>招式文字提示（新手）</span>
+        </label>
+
+        <div class="section" style="margin-top: 16px;">
+          <h2 class="section-label">快速试招</h2>
+          <div class="seg-group" id="quickTestGroup">
+            <button class="seg-btn" data-quick="opening" type="button">甲虫·开场三连</button>
+            <button class="seg-btn" data-quick="unblockable" type="button">危·破甲重冲</button>
+            <button class="seg-btn" data-quick="stagger" type="button">破防硬直反击</button>
+            <button class="seg-btn" data-quick="sparrow" type="button">麻雀连招</button>
+            <button class="seg-btn" data-quick="crow" type="button">乌鸦连招</button>
+          </div>
+          <p class="helper-text">危招需半血以下；点「危·破甲重冲」会把当前 Boss 血量压到 50% 并立刻出招。</p>
+        </div>
+
         <div class="export-section">
           <h2 class="section-label" style="margin:0;">给嵌入式工程师的参数</h2>
           <pre class="code-box" id="cExportBox"></pre>
           <div class="export-footer">
             <button class="pill-btn" id="btnCopyExport" type="button">复制参数</button>
-            <p class="export-note">极简收口版：单指点击弹反 + 三关差异节奏 + 3 拍必杀。过关自动回复 45% 体力。</p>
+            <p class="export-note">四向拆招 + 3 格架势破防 + 半血「危」左闪 + 3 拍必杀。过关自动回复 35% 体力。</p>
           </div>
         </div>
       </div>
@@ -402,14 +419,21 @@
       const STAGE_HEAL_PCT = 35;
       const ULT_LEADIN_MS = 450;
       const ULT_DAMAGE_TABLE = [12, 28, 46, 68];
+      const POSTURE_MAX = 3;
+      const COMBO_MID_DMG_SCALE = 0.7;
+      const TELL_MS_MIN = 140;
+      const SWIPE_PX = 20;
+      const DIAGONAL_AMBIGUITY = 0.30;
+      const POSTURE_BREAK_CRIT = 1.5;
+      const GROUND_Y = 348;
 
       const STAGES = [
         {
           id: 0,
           name: "岩石甲虫",
           maxHp: 150,
-          desc: "近身三连「冲锋横扫重砸」+ 滚岩追击；半血以下可能使出假动作，血量 150。",
-          enemyAtkDmg: 20,
+          desc: "近身三连「冲锋横扫重砸」+ 滚岩追击；半血以下可能使出假动作或红色「危」破甲重冲，血量 150。",
+          enemyAtkDmg: 18,
           counterDmg: 20,
           pecks: 1,
           ringMult: 1.0,
@@ -423,8 +447,8 @@
           id: 1,
           name: "疾风野麻雀",
           maxHp: 170,
-          desc: "双连风刃 + 俯冲切分节奏更紧，血量 170。",
-          enemyAtkDmg: 18,
+          desc: "双连风刃 + 俯冲切分节奏更紧；半血以下可能使出红色「危」破甲重冲，血量 170。",
+          enemyAtkDmg: 16,
           counterDmg: 15,
           pecks: 2,
           ringMult: 0.8,
@@ -438,8 +462,8 @@
           id: 2,
           name: "幽灵乌鸦",
           maxHp: 220,
-          desc: "月夜三段舞 + 滚石接变速暗影射线，血量 220。",
-          enemyAtkDmg: 22,
+          desc: "月夜三段舞 + 滚石接变速暗影射线；半血以下可能使出红色「危」破甲重冲，血量 220。",
+          enemyAtkDmg: 20,
           counterDmg: 21,
           pecks: 1,
           ringMult: 1.0,
@@ -467,6 +491,7 @@
         ...PRESETS.arcade,
         feintEnabled: true,
         hideArrows: false,
+        showMoveHints: false,
         ultId: 0,
         ultOnlyMode: false,
         soundEnabled: true
@@ -582,6 +607,17 @@
           this.tone(880, 0.07, "square", 0.13, 0, 620);
           this.tone(620, 0.08, "square", 0.11, 0.065, 940);
         }
+        dangerChime() {
+          this.tone(980, 0.09, "square", 0.20, 0, 1480);
+          this.tone(1480, 0.12, "sawtooth", 0.16, 0.07, 720);
+          this.tone(220, 0.18, "square", 0.14, 0.02, 90);
+        }
+        staggerShatter() {
+          this.tone(180, 0.22, "sawtooth", 0.26, 0, 60);
+          this.tone(720, 0.10, "triangle", 0.20, 0.02, 240);
+          this.noiseBurst(0.08, 1400, 0.28);
+          this.tone(420, 0.16, "sine", 0.14, 0.08, 180);
+        }
         leadInTick(step) { this.tone(step === 0 ? 440 : 520, 0.07, "sine", 0.16); }
         ultNote(hz) {
           this.tone(hz, 0.15, "triangle", 0.28, 0);
@@ -605,7 +641,7 @@
        * State Machine (Minimal Crisp Parry + 3-Beat Ultimate Loop)
        * ===================================================================== */
       const state = {
-        mode: "INTRO", // INTRO | READY_GAP | ENEMY_RING | ULT_LEADIN | ULT_SWEEP | ULT_ANIM | STAGE_CLEAR | VICTORY | DEFEAT
+        mode: "INTRO", // INTRO | READY_GAP | ENEMY_TELL | ENEMY_RING | PLAYER_RING | STAGGER | AIR_FOLLOWUP | ULT_LEADIN | ULT_SWEEP | ULT_ANIM | STAGE_CLEAR | VICTORY | DEFEAT
         stageIndex: 0,
         playerHp: PLAYER_MAX_HP,
         enemyHp: STAGES[0].maxHp,
@@ -614,6 +650,11 @@
         perfectCount: 0,
         totalJudgements: 0,
         turnCount: 0,
+        posture: POSTURE_MAX,
+        staggerMs: 0,
+        forcePatternNext: null,
+        forceUnblockableNext: false,
+        ambigCueMs: 0,
 
         clockMs: 0,
         hitstopMs: 0,
@@ -634,7 +675,11 @@
           attackStyle: "lunge", // lunge | rock | feather | beam
           pecksRemaining: 0, peckIndex: 1, peckTotal: 1,
           willFeint: false, feintTriggered: false, feintPauseLeftMs: 0, feintFlashMs: 0,
-          variableSpeed: false, visualProgress: 0, judged: false
+          variableSpeed: false, visualProgress: 0, judged: false,
+          unblockable: false, expectedDir: "right", tempo: "normal"
+        },
+        playerRing: {
+          active: false, elapsedMs: 0, durationMs: 820, visualProgress: 0, judged: false
         },
 
         gapMs: 0,
@@ -753,6 +798,12 @@
         state.perfectCount = 0;
         state.totalJudgements = 0;
         state.turnCount = 0;
+        state.posture = POSTURE_MAX;
+        state.staggerMs = 0;
+        state.forcePatternNext = null;
+        state.forceUnblockableNext = false;
+        state.ambigCueMs = 0;
+        state.playerRing.active = false;
         state.hitstopMs = 0;
         state.shakeMs = 0;
         state.camZoom = 1;
@@ -792,17 +843,28 @@
           { name: "慢蓄重冲·快二连",   steps: ["lunge_slow", "sweep_fast", "slam_fast"] },
           { name: "快岩接慢重冲",      steps: ["rock_fast", "lunge_slow"] },
           { name: "慢岩接快突刺",      steps: ["rock_slow", "lunge_fast"] },
-          { name: "假动作慢扫快砸",    steps: ["lunge_feint", "sweep_slow", "slam_fast"], halfHpOnly: true }
+          { name: "假动作慢扫快砸",    steps: ["lunge_feint", "sweep_slow", "slam_fast"], halfHpOnly: true },
+          { name: "危·破甲重冲",      steps: ["unblockable"], halfHpOnly: true, unblockable: true }
         ],
         [
           { name: "疾风三连舞", steps: ["feather", "feather", "lunge"] },
-          { name: "俯冲接风刃", steps: ["lunge", "feather"] }
+          { name: "俯冲接风刃", steps: ["lunge", "feather"] },
+          { name: "危·破甲重冲", steps: ["unblockable"], halfHpOnly: true, unblockable: true }
         ],
         [
           { name: "月夜三段舞", steps: ["beam", "rock", "lunge"] },
-          { name: "滚石接射线", steps: ["rock", "beam"] }
+          { name: "滚石接射线", steps: ["rock", "beam"] },
+          { name: "危·破甲重冲", steps: ["unblockable"], halfHpOnly: true, unblockable: true }
         ]
       ];
+
+      const MOVE_HINT_NAMES = {
+        lunge: "冲锋", lunge_fast: "快冲锋", lunge_slow: "慢重冲", lunge_feint: "假动作冲锋",
+        sweep: "横扫", sweep_fast: "快横扫", sweep_slow: "慢横扫",
+        slam: "重砸", slam_fast: "快重砸", slam_slow: "慢重砸",
+        rock: "滚岩", rock_fast: "快滚岩", rock_slow: "慢滚岩",
+        feather: "风刃", beam: "射线", unblockable: "危·破甲重冲"
+      };
 
       // Snappy da-da-da chained rhythm profiles with Fast / Slow variants for Beetle!
       const ATTACK_PROFILES = {
@@ -810,17 +872,18 @@
         lunge_fast:  { style: "lunge",   tempo: "fast",   tellMs: 170, ringMult: 0.64, curve: "easeOut",   chainGapMs: 85,  feint: false, closeRange: false },
         lunge_slow:  { style: "lunge",   tempo: "slow",   tellMs: 340, ringMult: 1.32, curve: "slowHeavy", chainGapMs: 110, feint: false, closeRange: false },
         lunge_feint: { style: "lunge",   tempo: "slow",   tellMs: 260, ringMult: 0.92, curve: "linear",    chainGapMs: 90,  feint: true,  closeRange: false },
-        sweep:       { style: "sweep",   tempo: "normal", tellMs: 90,  ringMult: 0.68, curve: "easeOut",   chainGapMs: 90,  feint: false, closeRange: true  },
-        sweep_fast:  { style: "sweep",   tempo: "fast",   tellMs: 70,  ringMult: 0.58, curve: "easeOut",   chainGapMs: 80,  feint: false, closeRange: true  },
+        sweep:       { style: "sweep",   tempo: "normal", tellMs: 170, ringMult: 0.68, curve: "easeOut",   chainGapMs: 90,  feint: false, closeRange: true  },
+        sweep_fast:  { style: "sweep",   tempo: "fast",   tellMs: 150, ringMult: 0.58, curve: "easeOut",   chainGapMs: 80,  feint: false, closeRange: true  },
         sweep_slow:  { style: "sweep",   tempo: "slow",   tellMs: 210, ringMult: 1.24, curve: "slowHeavy", chainGapMs: 100, feint: false, closeRange: true  },
-        slam:        { style: "slam",    tempo: "normal", tellMs: 100, ringMult: 0.82, curve: "easeIn",    chainGapMs: 90,  feint: false, closeRange: true  },
-        slam_fast:   { style: "slam",    tempo: "fast",   tellMs: 75,  ringMult: 0.66, curve: "easeIn",    chainGapMs: 80,  feint: false, closeRange: true  },
-        slam_slow:   { style: "slam",    tempo: "slow",   tellMs: 170, ringMult: 1.36, curve: "hangSlam",  chainGapMs: 100, feint: false, closeRange: true  },
+        slam:        { style: "slam",    tempo: "normal", tellMs: 170, ringMult: 0.82, curve: "easeIn",    chainGapMs: 90,  feint: false, closeRange: true  },
+        slam_fast:   { style: "slam",    tempo: "fast",   tellMs: 150, ringMult: 0.66, curve: "easeIn",    chainGapMs: 80,  feint: false, closeRange: true  },
+        slam_slow:   { style: "slam",    tempo: "slow",   tellMs: 180, ringMult: 1.36, curve: "hangSlam",  chainGapMs: 100, feint: false, closeRange: true  },
         rock:        { style: "rock",    tempo: "normal", tellMs: 320, ringMult: 1.18, curve: "easeIn",    chainGapMs: 220, feint: false, closeRange: false },
         rock_fast:   { style: "rock",    tempo: "fast",   tellMs: 200, ringMult: 0.78, curve: "easeOut",   chainGapMs: 170, feint: false, closeRange: false },
         rock_slow:   { style: "rock",    tempo: "slow",   tellMs: 380, ringMult: 1.42, curve: "slowHeavy", chainGapMs: 220, feint: false, closeRange: false },
         feather:     { style: "feather", tempo: "normal", tellMs: 260, ringMult: 0.84, curve: "easeOut",   chainGapMs: 160, feint: false, closeRange: false },
-        beam:        { style: "beam",    tempo: "normal", tellMs: 360, ringMult: 0.96, curve: "varBeam",   chainGapMs: 200, feint: false, closeRange: false }
+        beam:        { style: "beam",    tempo: "normal", tellMs: 360, ringMult: 0.96, curve: "varBeam",   chainGapMs: 200, feint: false, closeRange: false },
+        unblockable: { style: "unblockable", tempo: "slow", tellMs: 420, ringMult: 1.12, curve: "slowHeavy", chainGapMs: 160, feint: false, closeRange: false, unblockable: true }
       };
 
       function evalAttackProgress(elapsedMs, durationMs, curve) {
@@ -853,30 +916,56 @@
         return t;
       }
 
-      function launchEnemyRing(peckIndex) {
+      function launchEnemyRing() {
         const r = state.ring;
-        const stg = currentStage();
         state.mode = "ENEMY_RING";
         r.active = true;
         r.elapsedMs = 0;
         r.visualProgress = 0;
         r.judged = false;
-        r.peckIndex = peckIndex;
-        r.pecksRemaining = r.peckTotal - peckIndex;
-        sfx.attackCue(r.attackStyle, r.tempo);
+        if (r.unblockable) sfx.dangerChime();
+        else sfx.attackCue(r.attackStyle, r.tempo);
+        restampHeldPointer();
       }
 
       function stepKeyToDir(stepKey) {
-        const s = ATTACK_PROFILES[stepKey].style;
+        const prof = ATTACK_PROFILES[stepKey];
+        const s = prof.style;
+        if (prof.unblockable || s === "unblockable") return "left";
         if (s === "rock" || s === "sweep") return "up";
         if (s === "feather" || s === "beam" || s === "slam") return "down";
         return "right";
       }
 
+      function comboBannerText(pattern, stepIdx) {
+        const stg = currentStage();
+        if (config.showMoveHints && pattern) {
+          const key = pattern.steps[stepIdx];
+          const hint = MOVE_HINT_NAMES[key] || key;
+          return `${stg.name} · ${hint}`;
+        }
+        if (pattern && pattern.steps.length > 1) return `${stg.name}发动连招！`;
+        return `${stg.name}发动进攻！`;
+      }
+
       function pickStagePattern(stg) {
+        if (state.forceUnblockableNext) {
+          state.forceUnblockableNext = false;
+          return { name: "危·破甲重冲", steps: ["unblockable"], halfHpOnly: true, unblockable: true };
+        }
+        if (state.forcePatternNext) {
+          const forced = state.forcePatternNext;
+          state.forcePatternNext = null;
+          return forced;
+        }
         const list = STAGE_PATTERNS[stg.id] || STAGE_PATTERNS[0];
         const halfHp = state.enemyHp <= stg.maxHp * 0.5;
-        const pool = list.filter((p) => !(p.halfHpOnly && (!config.feintEnabled || !halfHp)));
+        const pool = list.filter((p) => {
+          if (!p.halfHpOnly) return true;
+          if (!halfHp) return false;
+          if (p.unblockable) return true;
+          return config.feintEnabled;
+        });
         return pool[state.turnCount % pool.length];
       }
 
@@ -886,6 +975,7 @@
         const prof = ATTACK_PROFILES[stepKey];
         const attackStyle = prof.style;
         const expectedDir = stepKeyToDir(stepKey);
+        const unblockable = Boolean(prof.unblockable || attackStyle === "unblockable");
         const laneY = (attackStyle === "rock" || attackStyle === "sweep")
           ? CLASH_Y + 22
           : (attackStyle === "feather" || attackStyle === "beam" || attackStyle === "slam")
@@ -903,9 +993,9 @@
           state.enemy.x = state.enemy.homeX;
         }
 
-        // Slow/heavy moves keep their deliberate wind-up even mid-combo; fast chained moves snap back-to-back!
+        // Mid-combo tells stay readable: never drop below TELL_MS_MIN so direction shifts can be seen.
         const tempo = prof.tempo || "normal";
-        const tellMs = (stepIdx === 0 || tempo === "slow") ? prof.tellMs : Math.min(prof.tellMs, 95);
+        const tellMs = Math.max(TELL_MS_MIN, prof.tellMs);
 
         state.mode = "ENEMY_TELL";
         state.ring = {
@@ -920,6 +1010,7 @@
           curve: prof.curve,
           expectedDir,
           laneY,
+          unblockable,
           pecksRemaining: pattern.steps.length - 1 - stepIdx,
           peckIndex: stepIdx + 1,
           peckTotal: pattern.steps.length,
@@ -927,17 +1018,10 @@
           variableSpeed: prof.curve === "varBeam", visualProgress: 0, judged: false
         };
 
-        if (config.hideArrows) {
-          state.bannerText = `${pattern.name} (${stepIdx + 1}/${pattern.steps.length})`;
-        } else {
-          const arrowMap = { up: "↑", down: "↓", right: "→" };
-          const seqText = pattern.steps.map((k, idx) => {
-            const g = arrowMap[stepKeyToDir(k)];
-            const tp = ATTACK_PROFILES[k].tempo;
-            const tag = tp === "fast" ? "快" : tp === "slow" ? "慢" : "";
-            return idx < stepIdx ? `✓${g}` : idx === stepIdx ? `[${g}${tag}]` : `${g}${tag}`;
-          }).join(" → ");
-          state.bannerText = `${pattern.name} · ${seqText}`;
+        state.bannerText = comboBannerText(pattern, stepIdx);
+        if (unblockable) {
+          sfx.dangerChime();
+          state.enemy.glowMs = 420;
         }
       }
 
@@ -970,24 +1054,167 @@
         sfx.leadInTick(0);
       }
 
-      function handleRingAction(dir = "right") {
+      function handleRingAction(dir = "right", elapsedOverride = null) {
         const r = state.ring;
         if (!r.active || r.judged) return;
         if (r.feintPauseLeftMs > 0) { resolveRing("EARLY", dir); return; }
 
-        const dt = r.elapsedMs - r.durationMs;
+        const elapsed = elapsedOverride == null ? r.elapsedMs : elapsedOverride;
+        const dt = elapsed - r.durationMs;
         const absDt = Math.abs(dt);
         if (absDt > config.goodMs) {
           resolveRing(dt < -config.goodMs ? "EARLY" : "MISS", dir);
           return;
         }
 
-        // Direction check: "left" is universal safe evade; otherwise must match expectedDir!
+        if (r.unblockable) {
+          if (dir !== "left") {
+            resolveRing("UNBLOCKABLE_HIT", dir);
+            return;
+          }
+          resolveRing(absDt <= config.perfectMs ? "PERFECT" : "GOOD", dir);
+          return;
+        }
+
+        // Direction check: "left" is universal safe evade on normal moves; otherwise must match expectedDir!
         if (dir !== "left" && dir !== r.expectedDir) {
           resolveRing("WRONG_DIR", dir);
           return;
         }
         resolveRing(absDt <= config.perfectMs ? "PERFECT" : "GOOD", dir);
+      }
+
+      function handleTellOrGapInput(dir = "right") {
+        if (state.mode === "ENEMY_TELL") {
+          resolveRing("EARLY", dir);
+        }
+      }
+
+      function shredPosture() {
+        state.posture = Math.max(0, state.posture - 1);
+        spawnPopup(state.enemy.x, state.enemy.y - 78, "架势 -1", "#fbbf24", 16);
+      }
+
+      function startPlayerAttackTurn() {
+        state.mode = "PLAYER_RING";
+        state.ring.active = false;
+        state.playerRing = {
+          active: true,
+          elapsedMs: 0,
+          durationMs: Math.round(config.ringMs * 0.92),
+          visualProgress: 0,
+          judged: false
+        };
+        state.bannerText = "破防硬直！轮到你进攻！";
+        restampHeldPointer();
+      }
+
+      function triggerStagger() {
+        state.mode = "STAGGER";
+        state.ring.active = false;
+        state.staggerMs = 780;
+        state.bannerText = "破防硬直！(STAGGERED)";
+        state.enemy.hurtMs = 780;
+        state.enemy.hurtHeavy = true;
+        sfx.staggerShatter();
+        triggerJuice(Math.round(config.hitstopMs * 1.2), Math.round(config.shakePx * 1.5), "#fde047", 0.28, 0.05, 28);
+        spawnImpactWave(state.enemy.x, state.enemy.y - 8, "#fbbf24", true);
+        spawnPopup(state.enemy.x, state.enemy.y - 70, "破防硬直！", "#fde047", 24);
+      }
+
+      function resolvePlayerRing(grade) {
+        const pr = state.playerRing;
+        if (!pr.active || pr.judged) return;
+        pr.judged = true;
+        pr.active = false;
+        const stg = currentStage();
+        if (grade === "PERFECT" || grade === "GOOD") {
+          const base = Math.round(stg.counterDmg * 0.72) + 8;
+          const dmg = Math.round(base * (grade === "PERFECT" ? POSTURE_BREAK_CRIT : 1.15));
+          state.enemyHp = Math.max(0, state.enemyHp - dmg);
+          state.chick.attackMs = 320;
+          state.chick.actionDir = "right";
+          state.chick.actionMs = 340;
+          state.enemy.hurtMs = 420;
+          state.enemy.hurtHeavy = true;
+          sfx.perfect();
+          triggerJuice(
+            Math.round(config.hitstopMs * (grade === "PERFECT" ? 1.45 : 0.8)),
+            Math.round(config.shakePx * (grade === "PERFECT" ? 1.55 : 0.9)),
+            "#fde047",
+            grade === "PERFECT" ? 0.36 : 0.18,
+            grade === "PERFECT" ? 0.07 : 0.03,
+            grade === "PERFECT" ? 40 : 18
+          );
+          spawnHitSparks(state.enemy.x - 10, state.enemy.y - 8, "#fde047", grade === "PERFECT" ? 26 : 14);
+          spawnPopup(CLASH_X, CLASH_Y - 48, grade === "PERFECT" ? "破防暴击!!" : "破防追打!", "#ffffff", 24);
+          spawnPopup(state.enemy.x, state.enemy.y - 50, `-${dmg}`, "#fef08a", 26);
+        } else {
+          sfx.miss();
+          spawnPopup(CLASH_X, CLASH_Y - 44, grade === "EARLY" ? "太早了!" : "空挥!", "#f87171", 20);
+        }
+        state.posture = POSTURE_MAX;
+        if (checkBattleEnd()) return;
+        if (state.combo >= 3) {
+          scheduleGap(420, () => startUltimate(false), "连精准 3/3！触发大招！");
+          return;
+        }
+        state.turnCount += 1;
+        scheduleGap(680, () => startEnemyAttack(), `${stg.name}重整架势…`);
+      }
+
+      function handlePlayerRingAction(elapsedOverride = null) {
+        const pr = state.playerRing;
+        if (!pr.active || pr.judged) return;
+        const elapsed = elapsedOverride == null ? pr.elapsedMs : elapsedOverride;
+        const dt = elapsed - pr.durationMs;
+        const absDt = Math.abs(dt);
+        if (absDt > config.goodMs) {
+          resolvePlayerRing(dt < -config.goodMs ? "EARLY" : "MISS");
+          return;
+        }
+        resolvePlayerRing(absDt <= config.perfectMs ? "PERFECT" : "GOOD");
+      }
+
+      function enemyHitDamage(r, heavyUnblockable = false) {
+        const stg = currentStage();
+        let dmg = stg.enemyAtkDmg + (r.tempo === "slow" ? 4 : r.tempo === "fast" ? -2 : 0);
+        if (heavyUnblockable || r.unblockable) dmg = Math.round(stg.enemyAtkDmg * 1.55);
+        const multi = r.pattern && r.stepTotal > 1;
+        const finisher = !r.pattern || r.pecksRemaining === 0;
+        if (multi && !finisher && !heavyUnblockable) dmg = Math.max(1, Math.round(dmg * COMBO_MID_DMG_SCALE));
+        return dmg;
+      }
+
+      function afterDefenseResolved(r, nextPerfectCount) {
+        if (checkBattleEnd()) return;
+        if (state.posture <= 0) {
+          triggerStagger();
+          return;
+        }
+        if (r.pattern && r.stepIdx + 1 < r.pattern.steps.length) {
+          const nextStepKey = r.pattern.steps[r.stepIdx + 1];
+          const nextProf = ATTACK_PROFILES[nextStepKey];
+          if (nextProf && nextProf.closeRange) {
+            state.enemy.closeEngaged = true;
+            state.enemy.x = CLASH_X + 26;
+          }
+          const chainGap = (nextProf && nextProf.chainGapMs) || 340;
+          scheduleGap(chainGap, () => launchPatternStep(r.pattern, r.stepIdx + 1, nextPerfectCount));
+          return;
+        }
+        if (state.enemy.closeEngaged || Math.abs(state.enemy.x - state.enemy.homeX) > 10) {
+          state.enemy.closeEngaged = false;
+          state.enemy.retreatFromX = state.enemy.x;
+          state.enemy.retreatMs = state.enemy.retreatTotalMs;
+          spawnDust(state.enemy.x, state.enemy.y + 28, -1, 4);
+        }
+        if (state.combo >= 3) {
+          scheduleGap(420, () => startUltimate(false), "连精准 3/3！触发大招！");
+          return;
+        }
+        state.turnCount += 1;
+        scheduleGap(680, () => startEnemyAttack(), `${currentStage().name}跳回准备下一套…`);
       }
 
       function startAirFollowup(pattern, stepIdx, nextPerfectCount) {
@@ -1081,23 +1308,12 @@
         af.active = false;
         const stg = currentStage();
         if (checkBattleEnd()) return;
-        if (af.pendingPattern && af.pendingStepIdx + 1 < af.pendingPattern.steps.length) {
-          const nextStepKey = af.pendingPattern.steps[af.pendingStepIdx + 1];
-          const nextProf = ATTACK_PROFILES[nextStepKey];
-          if (nextProf && nextProf.closeRange) {
-            state.enemy.closeEngaged = true;
-            state.enemy.x = CLASH_X + 26;
-          }
-          scheduleGap((nextProf && nextProf.chainGapMs) || 320, () => launchPatternStep(af.pendingPattern, af.pendingStepIdx + 1, af.pendingPerfectCount));
-          return;
-        }
-        state.enemy.closeEngaged = false;
-        if (state.combo >= 3) {
-          scheduleGap(460, () => startUltimate(false), "连精准 3/3！触发大招！");
-          return;
-        }
-        state.turnCount += 1;
-        scheduleGap(820, () => startEnemyAttack(), `${stg.name}回气准备下一套路…`);
+        afterDefenseResolved({
+          pattern: af.pendingPattern,
+          stepIdx: af.pendingStepIdx,
+          pecksRemaining: af.pendingPattern ? af.pendingPattern.steps.length - 1 - af.pendingStepIdx : 0,
+          stepTotal: af.pendingPattern ? af.pendingPattern.steps.length : 1
+        }, af.pendingPerfectCount);
       }
 
       function resolveRing(grade, dir = "right") {
@@ -1111,10 +1327,30 @@
         const dirArrow = { up: "↑", down: "↓", left: "←", right: "→" };
 
         let nextPerfectCount = r.perfectInPattern || 0;
-        if (grade === "PERFECT" && dir === "left") {
-          nextPerfectCount += 1;
-          // ← Back: Universal Perfect Evade! Zero damage, keeps combo alive, leaves glowing ghost
-          state.perfectCount += 1;
+        if ((grade === "PERFECT" || grade === "GOOD") && dir === "left" && r.unblockable) {
+          if (grade === "PERFECT") {
+            nextPerfectCount += 1;
+            state.combo = Math.min(3, state.combo + 1);
+            state.maxCombo = Math.max(state.maxCombo, state.combo);
+            state.perfectCount += 1;
+          } else {
+            state.combo = 0;
+          }
+          shredPosture();
+          const counter = grade === "PERFECT" ? 12 : 7;
+          state.enemyHp = Math.max(0, state.enemyHp - counter);
+          state.chick.actionDir = "left";
+          state.chick.actionMs = 320;
+          state.dodgeGhosts.push({ x: state.chick.x, y: state.chick.y, life: 1 });
+          state.dodgeGhosts.push({ x: state.chick.x + 10, y: state.chick.y - 4, life: 0.72 });
+          sfx.tone(587, 0.14, "sine", 0.20, 0, 880);
+          sfx.noiseBurst(0.05, 1600, 0.18);
+          spawnParticles(state.chick.x, state.chick.y, "#fca5a5", 16, 3.2);
+          spawnDust(state.chick.x, state.chick.y + 28, 1, 6);
+          spawnPopup(CLASH_X, cy - 46, grade === "PERFECT" ? "← 危招闪避!" : "← 惊险躲开危招", "#fecaca", 23);
+          spawnPopup(state.enemy.x, state.enemy.y - 52, `-${counter}`, "#fef08a", 20);
+        } else if (grade === "PERFECT" && dir === "left") {
+          // Normal ← Perfect: safe evade, never gains streak, never shreds posture.
           state.chick.actionDir = "left";
           state.chick.actionMs = 300;
           state.dodgeGhosts.push({ x: state.chick.x, y: state.chick.y, life: 1 });
@@ -1124,15 +1360,15 @@
           spawnDust(state.chick.x, state.chick.y + 28, 1, 5);
           spawnPopup(CLASH_X, cy - 46, "← 完美回避!", "#7dd3fc", 24);
         } else if (grade === "PERFECT" && r.attackStyle === "rock" && dir === "up") {
-          // Stomp the rolling boulder and vault smoothly into an aerial follow-up strike!
           nextPerfectCount += 1;
           state.combo = Math.min(3, state.combo + 1);
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
+          shredPosture();
           startAirFollowup(r.pattern, r.stepIdx, nextPerfectCount);
           return;
         } else if (grade === "GOOD" && r.attackStyle === "rock" && dir === "up") {
-          // Good timing on boulder stomp also vaults into aerial follow-up (keeps flow!)
+          state.combo = 0;
           startAirFollowup(r.pattern, r.stepIdx, nextPerfectCount);
           return;
         } else if (grade === "PERFECT") {
@@ -1140,6 +1376,7 @@
           state.combo = Math.min(3, state.combo + 1);
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
+          shredPosture();
           const isPatternFinisher = r.pecksRemaining === 0 && nextPerfectCount >= r.stepTotal;
           const bonusByDir = dir === "up" ? 5 : dir === "down" ? 4 : 2;
           const slowBonus = r.tempo === "slow" ? 4 : 0;
@@ -1152,7 +1389,6 @@
           state.enemy.hurtMs = isPatternFinisher ? 400 : 240;
           state.enemy.hurtHeavy = isPatternFinisher;
           sfx.perfect();
-          // Keep mid-pattern hitstop light so the Boss dance flows seamlessly; unleash heavy hitstop on final step!
           const hs = isPatternFinisher ? Math.round(config.hitstopMs * 1.35) : Math.round(config.hitstopMs * 0.45);
           const sh = isPatternFinisher ? Math.round(config.shakePx * 1.45) : Math.round(config.shakePx * 0.75);
           triggerJuice(hs, sh, "#fde047", isPatternFinisher ? 0.34 : 0.20, isPatternFinisher ? 0.07 : 0.035, isPatternFinisher ? 42 : 20);
@@ -1176,6 +1412,7 @@
           spawnPopup(state.enemy.x, state.enemy.y - 52, `-${dmg}`, "#fef08a", isPatternFinisher ? 28 : 22);
         } else if (grade === "GOOD") {
           if (dir === "left") {
+            state.combo = 0;
             state.chick.actionDir = "left";
             state.chick.actionMs = 260;
             sfx.good();
@@ -1184,7 +1421,6 @@
             state.combo = 0;
             const dmgToEnemy = 10;
             state.enemyHp = Math.max(0, state.enemyHp - dmgToEnemy);
-            state.playerHp = Math.max(0, state.playerHp - 6);
             state.chick.actionDir = dir;
             state.chick.actionMs = 260;
             state.chick.guardMs = 260;
@@ -1199,7 +1435,8 @@
           }
         } else {
           state.combo = 0;
-          const dmg = stg.enemyAtkDmg + (r.tempo === "slow" ? 4 : r.tempo === "fast" ? -2 : 0);
+          const heavy = grade === "UNBLOCKABLE_HIT";
+          const dmg = enemyHitDamage(r, heavy);
           state.playerHp = Math.max(0, state.playerHp - dmg);
           state.enemy.attackMs = 260;
           state.chick.hurtMs = 320;
@@ -1208,7 +1445,9 @@
           triggerJuice(Math.round(config.hitstopMs * 0.6), Math.round(config.shakePx * 0.95), null, 0, 0.03);
           spawnParticles(state.chick.x, state.chick.y - 6, "#fca5a5", 14, 3.0);
           spawnDust(state.chick.x, state.chick.y + 28, -1, 5);
-          const failText = grade === "WRONG_DIR"
+          const failText = grade === "UNBLOCKABLE_HIT"
+            ? "危招不可硬接! 需 ←"
+            : grade === "WRONG_DIR"
             ? `方向错了! 需 ${dirArrow[r.expectedDir]}`
             : grade === "EARLY"
             ? "太早了!"
@@ -1217,33 +1456,7 @@
           spawnPopup(state.chick.x, state.chick.y - 50, `-${dmg}`, "#fca5a5", 21);
         }
 
-        if (checkBattleEnd()) return;
-        // Flow smoothly to the next step in the Boss combo pattern before checking Ultimate or resting!
-        if (r.pattern && r.stepIdx + 1 < r.pattern.steps.length) {
-          const nextStepKey = r.pattern.steps[r.stepIdx + 1];
-          const nextProf = ATTACK_PROFILES[nextStepKey];
-          if (nextProf && nextProf.closeRange) {
-            state.enemy.closeEngaged = true;
-            state.enemy.x = CLASH_X + 26;
-          }
-          const chainGap = (nextProf && nextProf.chainGapMs) || 340;
-          scheduleGap(chainGap, () => launchPatternStep(r.pattern, r.stepIdx + 1, nextPerfectCount));
-          return;
-        }
-        // Full pattern ended: crisp hop-back arc to right home position!
-        if (state.enemy.closeEngaged || Math.abs(state.enemy.x - state.enemy.homeX) > 10) {
-          state.enemy.closeEngaged = false;
-          state.enemy.retreatFromX = state.enemy.x;
-          state.enemy.retreatMs = state.enemy.retreatTotalMs;
-          spawnDust(state.enemy.x, state.enemy.y + 28, -1, 4);
-        }
-        if (state.combo >= 3) {
-          scheduleGap(420, () => startUltimate(false), "连精准 3/3！触发大招！");
-          return;
-        }
-        state.turnCount += 1;
-        // Crisp 680ms breath between full Boss combo patterns
-        scheduleGap(680, () => startEnemyAttack(), `${stg.name}跳回准备下一套…`);
+        afterDefenseResolved(r, nextPerfectCount);
       }
 
       function handleUltTap() {
@@ -1339,20 +1552,23 @@
         state.enemyHp = currentStage().maxHp;
         state.combo = 0;
         state.turnCount = 0;
+        state.posture = POSTURE_MAX;
         resetActors();
         syncStageButtons();
         spawnPopup(state.chick.x, state.chick.y - 54, `+${heal} HP`, "#86efac", 20);
         scheduleGap(520, () => startEnemyAttack(1), `第 ${state.stageIndex + 1}/3 关 · ${currentStage().name}`);
       }
 
-      function onPrimaryInput(dir = "right") {
+      function onPrimaryInput(dir = "right", elapsedOverride = null) {
         sfx.ensure();
         if (state.mode === "INTRO") { sfx.click(); scheduleGap(400, () => startEnemyAttack(), "战斗开始！"); return; }
         if (state.mode === "AIR_FOLLOWUP") {
           if (dir === "right") handleAirFollowupTap();
           return;
         }
-        if (state.mode === "ENEMY_RING") { handleRingAction(dir); return; }
+        if (state.mode === "ENEMY_TELL" || state.mode === "READY_GAP") { handleTellOrGapInput(dir); return; }
+        if (state.mode === "ENEMY_RING") { handleRingAction(dir, elapsedOverride); return; }
+        if (state.mode === "PLAYER_RING") { handlePlayerRingAction(elapsedOverride); return; }
         if (state.mode === "ULT_SWEEP") { handleUltTap(); return; }
         if (state.mode === "STAGE_CLEAR") { sfx.click(); proceedNextStage(); return; }
         if (state.mode === "VICTORY" || state.mode === "DEFEAT") { sfx.click(); resetStage(0, false); }
@@ -1418,11 +1634,22 @@
           if (state.dodgeGhosts[i].life <= 0) state.dodgeGhosts.splice(i, 1);
         }
 
+        if (state.ambigCueMs > 0) state.ambigCueMs = Math.max(0, state.ambigCueMs - dtMs);
+
         if (state.mode === "READY_GAP") {
           state.gapMs -= dtMs;
           if (state.gapMs <= 0 && state.gapNextAction) {
             const fn = state.gapNextAction; state.gapNextAction = null; fn();
           }
+        } else if (state.mode === "STAGGER") {
+          state.staggerMs -= dtMs;
+          if (state.staggerMs <= 0) startPlayerAttackTurn();
+        } else if (state.mode === "PLAYER_RING") {
+          const pr = state.playerRing;
+          if (!pr.active) return;
+          pr.elapsedMs += dtMs;
+          pr.visualProgress = Math.max(0, pr.elapsedMs / pr.durationMs);
+          if (pr.elapsedMs > pr.durationMs + config.goodMs) resolvePlayerRing("MISS");
         } else if (state.mode === "AIR_FOLLOWUP") {
           const af = state.airFollow;
           if (!af.active) return;
@@ -1445,7 +1672,7 @@
           const r = state.ring;
           r.tellElapsedMs += dtMs;
           if (r.tellElapsedMs >= r.tellDurationMs) {
-            launchEnemyRing(1);
+            launchEnemyRing();
           }
         } else if (state.mode === "ENEMY_RING") {
           const r = state.ring;
@@ -1839,30 +2066,37 @@
             dy -= Math.sin(rp * Math.PI) * 58;
             rot += Math.sin(rp * Math.PI) * 0.22;
           }
+          if (state.mode === "STAGGER") {
+            dy += 8;
+            rot += Math.sin(state.clockMs * 0.02) * 0.18;
+            scaleX *= 1.08; scaleY *= 0.86;
+          }
           if (state.mode === "ENEMY_TELL") {
             const tp = Math.min(1, state.ring.tellElapsedMs / Math.max(1, state.ring.tellDurationMs));
             const s = state.ring.attackStyle;
             if (s === "sweep") {
-              // Close-range low horizontal sweep wind-up: crouch flat & twist right ready to whip left!
               dx += Math.sin(tp * Math.PI) * 14;
-              dy += 10 * tp;
-              scaleX *= 1.14; scaleY *= 0.82;
+              dy += 16 * tp;
+              scaleX *= 1.22; scaleY *= 0.70;
               rot += 0.22 * tp;
             } else if (s === "slam") {
-              // Close-range leap-slam wind-up: squat deep before launching skyward!
-              dy += Math.sin(tp * Math.PI) * 12;
-              scaleX *= 1.18; scaleY *= 0.78;
+              dy -= 22 + 78 * tp;
+              scaleX *= 0.90; scaleY *= 1.18;
             } else if (s === "rock") {
-              dy += Math.sin(tp * Math.PI * 4) * 3 + 5;
-              scaleX *= 1.08; scaleY *= 0.90;
+              dy += 12 * tp + Math.sin(tp * Math.PI * 4) * 3;
+              scaleX *= 1.16; scaleY *= 0.74;
             } else if (s === "feather") {
-              dy -= Math.sin(tp * Math.PI) * 14;
+              dy -= 18 + 48 * tp;
               rot -= Math.sin(tp * Math.PI) * 0.16;
             } else if (s === "beam") {
-              dy -= tp * 22;
+              dy -= 16 + tp * 52;
+            } else if (s === "unblockable") {
+              dx += Math.sin(tp * Math.PI * 6) * 6;
+              dy += 4;
+              scaleX *= 1.10; scaleY *= 0.92;
             } else {
-              dx += Math.sin(tp * Math.PI) * 14;
-              rot += Math.sin(tp * Math.PI) * 0.15;
+              dx -= 10 * tp;
+              rot -= 0.18 * tp;
             }
           }
           if (state.mode === "ENEMY_RING" && state.ring.active) {
@@ -1873,11 +2107,14 @@
               dy -= Math.sin(Math.min(1, prog) * Math.PI) * 18;
               rot -= 0.14 * Math.min(1, prog);
             } else if (s === "sweep") {
-              // Rapid side-to-side low horizontal sweep right in front of the chick!
               dx -= Math.sin(Math.min(1, prog) * Math.PI) * 46;
-              dy += 10;
-              scaleX *= 1.18; scaleY *= 0.80;
+              dy += 16;
+              scaleX *= 1.24; scaleY *= 0.70;
               rot -= Math.sin(prog * Math.PI * 2) * 0.25;
+            } else if (s === "unblockable") {
+              dx -= (x - (CLASH_X + 18)) * Math.min(1, prog);
+              dy += 2;
+              rot -= 0.2 * Math.min(1, prog);
             } else if (s === "slam") {
               // Leap high into the air (0..0.65) then crash straight down onto the chick (0.65..1.0)!
               const p = Math.min(1, prog);
@@ -1930,8 +2167,14 @@
           ctx.fillStyle = "rgba(0,0,0,0.24)";
           ctx.beginPath(); ctx.ellipse(0, 34, 34, 9, 0, 0, Math.PI * 2); ctx.fill();
           if (state.enemy.glowMs > 0) {
-            ctx.fillStyle = `rgba(245,158,11,${0.42 * (state.enemy.glowMs / 300)})`;
-            ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
+            const glowCol = state.ring.unblockable ? "239,68,68" : "245,158,11";
+            ctx.fillStyle = `rgba(${glowCol},${0.50 * (state.enemy.glowMs / 300)})`;
+            ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+          }
+          if (!isAvatar && state.ring.unblockable && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING")) {
+            const pulse = 0.55 + 0.45 * Math.sin(state.clockMs * 0.03);
+            ctx.fillStyle = `rgba(220, 38, 38, ${0.28 * pulse})`;
+            ctx.beginPath(); ctx.arc(0, 0, 64, 0, Math.PI * 2); ctx.fill();
           }
           // Readable Fast (electric cyan-white glint) vs Slow/Heavy (pulsing deep amber charge aura) telegraph!
           if ((state.mode === "ENEMY_TELL" || (state.mode === "ENEMY_RING" && state.ring.active && state.ring.visualProgress < 0.72)) && state.ring.tempo) {
@@ -1976,6 +2219,8 @@
           ctx.save();
           if (flashWhite) {
             ctx.filter = "brightness(2.2) contrast(1.1)";
+          } else if (state.ring.unblockable && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING")) {
+            ctx.filter = "sepia(1) saturate(8) hue-rotate(-40deg) brightness(1.15)";
           }
           ctx.drawImage(
             beetleSheet,
@@ -2071,20 +2316,41 @@
         ctx.strokeText(`${state.enemyHp}/${stg.maxHp}`, W - 78, 72);
         ctx.fillText(`${state.enemyHp}/${stg.maxHp}`, W - 78, 72);
 
-        ctx.fillStyle = "rgba(15,23,42,0.72)"; roundRectPath(ctx, W / 2 - 86, 84, 172, 28, 14); ctx.fill();
+        const pipW = 34, pipH = 7, pipGap = 4;
+        const pipTotal = POSTURE_MAX * pipW + (POSTURE_MAX - 1) * pipGap;
+        const pipX0 = W - 74 - pipTotal;
+        for (let i = 0; i < POSTURE_MAX; i++) {
+          const px = pipX0 + i * (pipW + pipGap);
+          ctx.fillStyle = "rgba(15,23,42,0.70)";
+          roundRectPath(ctx, px, 78, pipW, pipH, 3); ctx.fill();
+          if (i < state.posture) {
+            const pg = ctx.createLinearGradient(px, 78, px + pipW, 78);
+            pg.addColorStop(0, "#f59e0b"); pg.addColorStop(1, "#fde047");
+            ctx.fillStyle = pg;
+            roundRectPath(ctx, px + 1, 79, pipW - 2, pipH - 2, 2); ctx.fill();
+          }
+        }
+
+        ctx.fillStyle = "rgba(15,23,42,0.72)"; roundRectPath(ctx, W / 2 - 86, 90, 172, 28, 14); ctx.fill();
         ctx.fillStyle = "#f8fafc"; ctx.font = "600 12.5px system-ui, sans-serif"; ctx.textAlign = "left";
-        ctx.fillText(`连精准 ${state.combo}/3`, W / 2 - 70, 98);
+        ctx.fillText(`连精准 ${state.combo}/3`, W / 2 - 70, 104);
         for (let i = 0; i < 3; i++) {
           const dx = W / 2 + 18 + i * 22;
-          ctx.beginPath(); ctx.arc(dx, 98, 6.5, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(dx, 104, 6.5, 0, Math.PI * 2);
           if (i < state.combo) { ctx.fillStyle = "#fde047"; ctx.fill(); }
           else { ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.5; ctx.stroke(); }
         }
 
         if (state.bannerText && state.mode !== "INTRO") {
-          ctx.fillStyle = "rgba(15,23,42,0.56)"; roundRectPath(ctx, W / 2 - 110, 122, 220, 26, 13); ctx.fill();
-          ctx.fillStyle = "#fef08a"; ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(state.bannerText, W / 2, 135);
+          ctx.fillStyle = "rgba(15,23,42,0.56)"; roundRectPath(ctx, W / 2 - 118, 128, 236, 26, 13); ctx.fill();
+          ctx.fillStyle = state.ring.unblockable && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING") ? "#fecaca" : "#fef08a";
+          ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(state.bannerText, W / 2, 141);
+        }
+        if (state.ambigCueMs > 0) {
+          ctx.fillStyle = "rgba(15,23,42,0.62)"; roundRectPath(ctx, W / 2 - 52, 430, 104, 24, 12); ctx.fill();
+          ctx.fillStyle = "#e2e8f0"; ctx.font = "600 12px system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("方向模糊", W / 2, 443);
         }
         ctx.restore();
       }
@@ -2217,6 +2483,156 @@
         }
       }
 
+      function drawSpatialTelegraphs() {
+        if (state.mode === "STAGGER") {
+          ctx.save();
+          for (let i = 0; i < 3; i++) {
+            const ang = state.clockMs * 0.008 + i * 2.1;
+            const sx = state.enemy.x + Math.cos(ang) * 28;
+            const sy = state.enemy.y - 62 + Math.sin(ang) * 8;
+            ctx.fillStyle = "#fde047";
+            ctx.font = "800 16px system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("★", sx, sy);
+          }
+          ctx.restore();
+          return;
+        }
+        const telling = state.mode === "ENEMY_TELL" || (state.mode === "ENEMY_RING" && state.ring.active);
+        if (!telling) return;
+        const r = state.ring;
+        const style = r.attackStyle;
+        const tellP = state.mode === "ENEMY_TELL"
+          ? Math.min(1, r.tellElapsedMs / Math.max(1, r.tellDurationMs))
+          : 1;
+        const pulse = 0.55 + 0.45 * Math.sin(state.clockMs * 0.02);
+        ctx.save();
+
+        if (style === "sweep" || style === "rock") {
+          ctx.globalAlpha = 0.42 + tellP * 0.40;
+          const lane = ctx.createLinearGradient(70, GROUND_Y, 340, GROUND_Y);
+          lane.addColorStop(0, "rgba(249,115,22,0)");
+          lane.addColorStop(0.35, `rgba(239,68,68,${0.55 * pulse})`);
+          lane.addColorStop(0.7, `rgba(251,146,60,${0.70 * pulse})`);
+          lane.addColorStop(1, "rgba(249,115,22,0)");
+          ctx.fillStyle = lane;
+          ctx.beginPath();
+          ctx.ellipse(CLASH_X + 18, GROUND_Y, 128, 11 + tellP * 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `rgba(254, 215, 170, ${0.55 + tellP * 0.3})`;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(CLASH_X + 18, GROUND_Y, 118, 8, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let i = 0; i < 5; i++) {
+            const dx = ((state.clockMs * 0.08 + i * 28) % 150) - 20;
+            ctx.fillStyle = `rgba(214,211,196,${0.28 + tellP * 0.25})`;
+            ctx.beginPath();
+            ctx.ellipse(CLASH_X - 40 + dx, GROUND_Y - 4, 8, 3.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (style === "slam" || style === "feather" || style === "beam") {
+          ctx.globalAlpha = 0.55 + tellP * 0.40;
+          const col = ctx.createLinearGradient(CLASH_X, 150, CLASH_X, GROUND_Y);
+          col.addColorStop(0, style === "beam" ? "rgba(168,85,247,0.18)" : "rgba(251,191,36,0.22)");
+          col.addColorStop(0.55, style === "beam" ? "rgba(192,132,252,0.62)" : "rgba(245,158,11,0.58)");
+          col.addColorStop(1, "rgba(15,23,42,0.16)");
+          ctx.fillStyle = col;
+          ctx.fillRect(CLASH_X - 26, 148, 52, GROUND_Y - 148);
+          ctx.strokeStyle = style === "beam" ? "rgba(216,180,254,0.75)" : "rgba(253,224,71,0.70)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([7, 6]);
+          ctx.beginPath();
+          ctx.moveTo(CLASH_X - 18, 168); ctx.lineTo(CLASH_X - 18, GROUND_Y - 8);
+          ctx.moveTo(CLASH_X + 18, 168); ctx.lineTo(CLASH_X + 18, GROUND_Y - 8);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const shadowR = 16 + tellP * 28 + pulse * 6;
+          ctx.fillStyle = `rgba(15, 10, 20, ${0.28 + tellP * 0.32})`;
+          ctx.beginPath();
+          ctx.ellipse(CLASH_X, GROUND_Y - 2, shadowR, 8 + tellP * 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (style === "lunge") {
+          ctx.globalAlpha = 0.50 + tellP * 0.40;
+          ctx.strokeStyle = "#fff7d6";
+          ctx.shadowColor = "#fde047";
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 4.2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(state.enemy.x - 28, state.enemy.y - 4);
+          ctx.lineTo(state.chick.x + 28, state.chick.y - 6);
+          ctx.stroke();
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(state.enemy.x - 28, state.enemy.y - 4);
+          ctx.lineTo(state.chick.x + 28, state.chick.y - 6);
+          ctx.stroke();
+          ctx.fillStyle = "#fffbeb";
+          ctx.beginPath();
+          ctx.moveTo(state.chick.x + 30, state.chick.y - 6);
+          ctx.lineTo(state.chick.x + 16, state.chick.y - 13);
+          ctx.lineTo(state.chick.x + 16, state.chick.y + 1);
+          ctx.closePath();
+          ctx.fill();
+        } else if (style === "unblockable" || r.unblockable) {
+          ctx.globalAlpha = 0.55 + pulse * 0.35;
+          ctx.strokeStyle = "#ef4444";
+          ctx.shadowColor = "#dc2626";
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(state.enemy.x, state.enemy.y - 4, 58 + pulse * 6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        if ((style === "unblockable" || r.unblockable) && telling) {
+          const bob = Math.sin(state.clockMs * 0.012) * 3;
+          ctx.save();
+          ctx.translate(state.enemy.x, state.enemy.y - 78 + bob);
+          ctx.shadowColor = "#ef4444";
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = "#7f1d1d";
+          roundRectPath(ctx, -18, -18, 36, 36, 8); ctx.fill();
+          ctx.strokeStyle = "#fecaca";
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.fillStyle = "#fee2e2";
+          ctx.font = "800 22px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("危", 0, 1);
+          ctx.restore();
+        }
+      }
+
+      function drawPlayerRing() {
+        const pr = state.playerRing;
+        if (!pr.active) return;
+        const prog = Math.max(0, Math.min(1.22, pr.visualProgress));
+        const curR = Math.max(10, RING_START_R - (RING_START_R - RING_TARGET_R) * prog);
+        const nearPerfect = Math.abs(pr.elapsedMs - pr.durationMs) <= config.perfectMs;
+        ctx.save();
+        ctx.strokeStyle = nearPerfect ? "rgba(255,255,255,0.95)" : "rgba(253,224,71,0.55)";
+        ctx.lineWidth = nearPerfect ? 3.5 : 2;
+        ctx.beginPath(); ctx.arc(CLASH_X, CLASH_Y, RING_TARGET_R, 0, Math.PI * 2); ctx.stroke();
+        if (!config.hideArrows) {
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 18px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("→", CLASH_X, CLASH_Y + 1);
+        }
+        ctx.strokeStyle = nearPerfect ? "#ffffff" : "#facc15";
+        ctx.lineWidth = nearPerfect ? 5.5 : 3.6;
+        ctx.shadowColor = "#fde047";
+        ctx.shadowBlur = nearPerfect ? 18 : 8;
+        ctx.beginPath(); ctx.arc(CLASH_X, CLASH_Y, curR, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
       function drawClashRing() {
         const r = state.ring;
         if (!r.active) return;
@@ -2224,12 +2640,17 @@
         const prog = Math.max(0, Math.min(1.22, r.visualProgress));
         const curR = Math.max(10, RING_START_R - (RING_START_R - RING_TARGET_R) * prog);
         const nearPerfect = Math.abs(r.elapsedMs - r.durationMs) <= config.perfectMs;
-        const dirGlyph = r.expectedDir === "up" ? "↑" : r.expectedDir === "down" ? "↓" : "→";
+        const dirGlyph = r.unblockable ? "←" : r.expectedDir === "up" ? "↑" : r.expectedDir === "down" ? "↓" : "→";
 
         ctx.save();
-        ctx.strokeStyle = nearPerfect ? "rgba(255,255,255,0.92)" : "rgba(254,240,138,0.48)";
-        ctx.lineWidth = nearPerfect ? 3.5 : 2;
+        ctx.strokeStyle = r.unblockable ? "rgba(248,113,113,0.95)" : nearPerfect ? "rgba(255,255,255,0.92)" : "rgba(254,240,138,0.48)";
+        ctx.lineWidth = r.unblockable ? 4.2 : nearPerfect ? 3.5 : 2;
         ctx.beginPath(); ctx.arc(CLASH_X, cy, RING_TARGET_R, 0, Math.PI * 2); ctx.stroke();
+        if (r.unblockable) {
+          ctx.strokeStyle = "rgba(220,38,38,0.85)";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(CLASH_X, cy, RING_TARGET_R + 10, 0, Math.PI * 2); ctx.stroke();
+        }
 
         // Subtle directional counter cue inside the clash ring (hidden when hideArrows is checked!)
         if (!config.hideArrows) {
@@ -2240,10 +2661,10 @@
           ctx.fillText(dirGlyph, CLASH_X, cy + 1);
         }
 
-        let color = r.expectedDir === "up" ? "#fb923c" : r.expectedDir === "down" ? "#38bdf8" : "#facc15";
+        let color = r.unblockable ? "#ef4444" : r.expectedDir === "up" ? "#fb923c" : r.expectedDir === "down" ? "#38bdf8" : "#facc15";
         if (r.variableSpeed && prog < 0.55) color = "#c084fc";
         if (r.feintFlashMs > 0) color = "#f97316";
-        if (nearPerfect) color = "#ffffff";
+        if (nearPerfect && !r.unblockable) color = "#ffffff";
 
         ctx.strokeStyle = color;
         ctx.lineWidth = nearPerfect ? 5.5 : 3.4;
@@ -2315,8 +2736,8 @@
         ctx.fillText("三关对战挑战", W / 2, 194);
         ctx.fillStyle = "#e2e8f0"; ctx.font = "500 14.5px system-ui, sans-serif";
         ctx.fillText("岩石甲虫 → 疾风麻雀 → 幽灵乌鸦", W / 2, 228);
-        ctx.fillText("敌人扑到身前重合瞬间点屏幕或按空格", W / 2, 252);
-        ctx.fillText("连续 3 次精准 → 超级必杀", W / 2, 276);
+        ctx.fillText("看地面/头顶/冲锋线拆招，危招向左闪", W / 2, 252);
+        ctx.fillText("精准削架势 · 连精准 3 次超级必杀", W / 2, 276);
         ctx.fillStyle = "#fde047"; ctx.font = "700 16px system-ui, sans-serif";
         ctx.fillText("点击手表开始", W / 2, 314);
         ctx.restore();
@@ -2498,6 +2919,7 @@
         } else {
           drawChick(ultChickX, ultChickY, ultScale, false);
         }
+        drawSpatialTelegraphs();
         drawEnemy(state.enemy.x, state.enemy.y, state.stageIndex, 1, false);
         drawActiveProjectiles();
         drawHUD();
@@ -2531,11 +2953,11 @@
           // Preview target lane & direction arrow gently during wind-up breath so player can read & prepare!
           const r = state.ring;
           const cy = r.laneY || CLASH_Y;
-          const dirGlyph = r.expectedDir === "up" ? "↑" : r.expectedDir === "down" ? "↓" : "→";
+          const dirGlyph = r.unblockable ? "←" : r.expectedDir === "up" ? "↑" : r.expectedDir === "down" ? "↓" : "→";
           const tp = Math.min(1, r.tellElapsedMs / Math.max(1, r.tellDurationMs));
           ctx.save();
           ctx.globalAlpha = 0.35 + tp * 0.45;
-          ctx.strokeStyle = r.expectedDir === "up" ? "#fb923c" : r.expectedDir === "down" ? "#38bdf8" : "#fde047";
+          ctx.strokeStyle = r.unblockable ? "#ef4444" : r.expectedDir === "up" ? "#fb923c" : r.expectedDir === "down" ? "#38bdf8" : "#fde047";
           ctx.lineWidth = 2;
           ctx.setLineDash([5, 5]);
           ctx.beginPath(); ctx.arc(CLASH_X, cy, RING_TARGET_R, 0, Math.PI * 2); ctx.stroke();
@@ -2549,6 +2971,7 @@
           ctx.restore();
         }
         else if (state.mode === "ENEMY_RING") drawClashRing();
+        else if (state.mode === "PLAYER_RING") drawPlayerRing();
         else if (state.mode === "ULT_LEADIN" || state.mode === "ULT_SWEEP") drawUltimateTrack();
         else if (state.mode === "STAGE_CLEAR" || state.mode === "VICTORY" || state.mode === "DEFEAT") drawEndOverlay();
 
@@ -2704,6 +3127,8 @@
         cExportBox: document.getElementById("cExportBox"),
         chkFeint: document.getElementById("chkFeint"),
         chkHideArrows: document.getElementById("chkHideArrows"),
+        chkMoveHints: document.getElementById("chkMoveHints"),
+        quickTestGroup: document.getElementById("quickTestGroup"),
         rngRingMs: document.getElementById("rngRingMs"),
         rngPerfectMs: document.getElementById("rngPerfectMs"),
         rngGoodMs: document.getElementById("rngGoodMs"),
@@ -2733,6 +3158,11 @@
           `#define CHICK_BATTLE_ULT_LEADIN_MS    ${ULT_LEADIN_MS}`,
           `#define CHICK_BATTLE_ULT_TOL_TENTHS   ${Math.round(config.ultTolPct * 10)}  /* ±${config.ultTolPct.toFixed(1)}% */`,
           `#define CHICK_BATTLE_STAGE_HEAL_PCT   ${STAGE_HEAL_PCT}`,
+          `#define CHICK_BATTLE_POSTURE_PIPS     ${POSTURE_MAX}`,
+          `#define CHICK_BATTLE_COMBO_MID_DMG_PCT ${Math.round(COMBO_MID_DMG_SCALE * 100)}`,
+          `#define CHICK_BATTLE_TELL_MS_MIN      ${TELL_MS_MIN}`,
+          `#define CHICK_BATTLE_POSTURE_CRIT_PCT ${Math.round(POSTURE_BREAK_CRIT * 100)}`,
+          `#define CHICK_BATTLE_SWIPE_PX         ${SWIPE_PX}`,
           ``,
           `/* Stage 1..3 Rhythm */`,
           `#define CHICK_BATTLE_S1_FEINT_EN      ${config.feintEnabled ? 1 : 0}`,
@@ -2760,6 +3190,7 @@
         el.rngUltTol.value = config.ultTolPct;
         el.chkFeint.checked = config.feintEnabled;
         el.chkHideArrows.checked = config.hideArrows;
+        el.chkMoveHints.checked = config.showMoveHints;
 
         el.valRingMs.textContent = `${config.ringMs} ms`;
         el.valPerfectMs.textContent = `±${config.perfectMs} ms`;
@@ -2854,14 +3285,33 @@
       el.chkFeint.addEventListener("change", () => { config.feintEnabled = el.chkFeint.checked; syncUI(); });
       el.chkHideArrows.addEventListener("change", () => {
         config.hideArrows = el.chkHideArrows.checked;
+      });
+      el.chkMoveHints.addEventListener("change", () => {
+        config.showMoveHints = el.chkMoveHints.checked;
         if (state.ring.pattern && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING")) {
-          const p = state.ring.pattern, si = state.ring.stepIdx;
-          if (config.hideArrows) {
-            state.bannerText = `${p.name} (${si + 1}/${p.steps.length})`;
-          } else {
-            const m = { up: "↑", down: "↓", right: "→" };
-            state.bannerText = `${p.name} · ${p.steps.map((k, i) => (i < si ? `✓${m[stepKeyToDir(k)]}` : i === si ? `[${m[stepKeyToDir(k)]}]` : m[stepKeyToDir(k)])).join(" → ")}`;
-          }
+          state.bannerText = comboBannerText(state.ring.pattern, state.ring.stepIdx);
+        }
+      });
+      el.quickTestGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        sfx.click();
+        setUltOnlyMode(false);
+        const kind = btn.dataset.quick;
+        if (kind === "sparrow") resetStage(1, false);
+        else if (kind === "crow") resetStage(2, false);
+        else resetStage(0, false);
+        if (kind === "opening") {
+          state.forcePatternNext = STAGE_PATTERNS[0][0];
+          scheduleGap(280, () => startEnemyAttack(), "岩石甲虫发动连招！");
+        } else if (kind === "unblockable") {
+          state.enemyHp = Math.max(1, Math.round(currentStage().maxHp * 0.5));
+          state.forceUnblockableNext = true;
+          scheduleGap(280, () => startEnemyAttack(), `${currentStage().name}发动进攻！`);
+        } else if (kind === "stagger") {
+          state.posture = 1;
+          state.forcePatternNext = { name: "破防试招", steps: ["lunge"] };
+          scheduleGap(280, () => startEnemyAttack(), "岩石甲虫发动进攻！");
         }
       });
       el.btnRestart.addEventListener("click", () => { sfx.click(); setUltOnlyMode(false); resetStage(0, false); });
@@ -2894,29 +3344,89 @@
         window.addEventListener(evt, () => sfx.unlock(), { capture: true, passive: true });
       });
 
-      // 4-direction single-finger swipe gesture (≥20px fires immediately; plain tap defaults to → forward parry)
-      const swipe = { active: false, sx: 0, sy: 0, fired: false };
+      const COMBAT_POINTER_MODES = { ENEMY_TELL: 1, READY_GAP: 1, ENEMY_RING: 1, PLAYER_RING: 1 };
+      const swipe = {
+        active: false, sx: 0, sy: 0, fired: false,
+        downMode: null, downRingElapsed: 0, ambigFlashed: false, pointerId: null
+      };
+
+      function currentRingElapsed() {
+        if (state.mode === "ENEMY_RING") return state.ring.elapsedMs;
+        if (state.mode === "PLAYER_RING") return state.playerRing.elapsedMs;
+        return 0;
+      }
+
+      function restampHeldPointer() {
+        if (!swipe.active || swipe.fired) return;
+        if (state.mode === "ENEMY_RING" || state.mode === "PLAYER_RING") {
+          swipe.downMode = state.mode;
+          swipe.downRingElapsed = currentRingElapsed();
+        }
+      }
+
+      function swipeDirection(dx, dy) {
+        const adx = Math.abs(dx), ady = Math.abs(dy);
+        const major = Math.max(adx, ady);
+        if (major <= 0) return "right";
+        if (Math.abs(adx - ady) / major < DIAGONAL_AMBIGUITY) return null;
+        return adx >= ady ? (dx > 0 ? "right" : "left") : (dy < 0 ? "up" : "down");
+      }
+
+      function commitSwipe(dir) {
+        swipe.fired = true;
+        swipe.active = false;
+        onPrimaryInput(dir);
+      }
+
       el.watchTapArea.addEventListener("pointerdown", (e) => {
-        if (state.mode !== "ENEMY_RING") { onPrimaryInput("right"); return; }
-        swipe.active = true; swipe.sx = e.clientX; swipe.sy = e.clientY; swipe.fired = false;
+        if (!COMBAT_POINTER_MODES[state.mode]) { onPrimaryInput("right"); return; }
+        swipe.active = true;
+        swipe.sx = e.clientX;
+        swipe.sy = e.clientY;
+        swipe.fired = false;
+        swipe.ambigFlashed = false;
+        swipe.downMode = state.mode;
+        swipe.downRingElapsed = currentRingElapsed();
+        swipe.pointerId = e.pointerId;
+        try { el.watchTapArea.setPointerCapture(e.pointerId); } catch (_) {}
       });
       el.watchTapArea.addEventListener("pointermove", (e) => {
         if (!swipe.active || swipe.fired) return;
         const dx = e.clientX - swipe.sx, dy = e.clientY - swipe.sy;
-        if (Math.hypot(dx, dy) >= 20) {
-          swipe.fired = true; swipe.active = false;
-          const dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy < 0 ? "up" : "down");
-          onPrimaryInput(dir);
+        if (Math.hypot(dx, dy) < SWIPE_PX) return;
+        const dir = swipeDirection(dx, dy);
+        if (!dir) {
+          if (!swipe.ambigFlashed) {
+            swipe.ambigFlashed = true;
+            state.ambigCueMs = 520;
+            spawnPopup(CLASH_X, CLASH_Y - 58, "方向模糊", "#e2e8f0", 16);
+          }
+          return;
         }
+        commitSwipe(dir);
       });
       const finishSwipe = () => {
         if (!swipe.active) return;
         const wasFired = swipe.fired;
-        swipe.active = false; swipe.fired = false;
-        if (!wasFired) onPrimaryInput("right");
+        const downElapsed = swipe.downRingElapsed;
+        const downMode = swipe.downMode;
+        swipe.active = false;
+        swipe.fired = false;
+        swipe.pointerId = null;
+        if (wasFired) return;
+        if (swipe.ambigFlashed) return;
+        if (state.mode === "ENEMY_RING" && downMode === "ENEMY_RING") {
+          onPrimaryInput("right", downElapsed);
+          return;
+        }
+        if (state.mode === "PLAYER_RING" && downMode === "PLAYER_RING") {
+          onPrimaryInput("right", downElapsed);
+          return;
+        }
+        onPrimaryInput("right");
       };
       el.watchTapArea.addEventListener("pointerup", finishSwipe);
-      el.watchTapArea.addEventListener("pointercancel", () => { swipe.active = false; });
+      el.watchTapArea.addEventListener("pointercancel", () => { swipe.active = false; swipe.fired = false; });
 
       window.addEventListener("keydown", (e) => {
         if (e.code === "Space" || e.key === " " || e.keyCode === 32) {
@@ -2950,6 +3460,54 @@
         render();
         requestAnimationFrame(loop);
       }
+
+      window.__CHICK_BATTLE__ = {
+        getState() {
+          return {
+            mode: state.mode,
+            stageIndex: state.stageIndex,
+            playerHp: state.playerHp,
+            enemyHp: state.enemyHp,
+            combo: state.combo,
+            posture: state.posture,
+            bannerText: state.bannerText,
+            expectedDir: state.ring.expectedDir,
+            attackStyle: state.ring.attackStyle,
+            unblockable: Boolean(state.ring.unblockable),
+            tellDurationMs: state.ring.tellDurationMs,
+            showMoveHints: config.showMoveHints,
+            hideArrows: config.hideArrows,
+            arenaBgReady,
+            chickSheetReady,
+            beetleSheetReady,
+            healPct: STAGE_HEAL_PCT
+          };
+        },
+        startBattle() {
+          if (state.mode === "INTRO") onPrimaryInput("right");
+        },
+        input(dir, elapsedOverride = null) { onPrimaryInput(dir, elapsedOverride); },
+        forceUnblockable() {
+          state.enemyHp = Math.max(1, Math.round(currentStage().maxHp * 0.5));
+          state.forceUnblockableNext = true;
+          startEnemyAttack();
+        },
+        forceStaggerSetup() {
+          state.posture = 1;
+          state.forcePatternNext = { name: "破防试招", steps: ["lunge"] };
+          startEnemyAttack();
+        },
+        perfectNow() {
+          if (state.mode === "ENEMY_RING") {
+            handleRingAction(state.ring.unblockable ? "left" : state.ring.expectedDir, state.ring.durationMs);
+          } else if (state.mode === "PLAYER_RING") {
+            handlePlayerRingAction(state.playerRing.durationMs);
+          }
+        },
+        config,
+        STAGE_PATTERNS,
+        ATTACK_PROFILES
+      };
 
       syncUI();
       syncStageButtons();
