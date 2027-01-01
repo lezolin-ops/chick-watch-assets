@@ -149,6 +149,113 @@
       touch-action: manipulation;
     }
 
+    .watch-loadout-btn {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      appearance: none;
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      background: rgba(15, 23, 42, 0.78);
+      color: #fde047;
+      border-radius: 999px;
+      height: 24px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .loadout-screen {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: #000;
+      color: #f8fafc;
+      padding: 18px 16px 14px;
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .loadout-screen.open { display: flex; }
+    .loadout-head {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin: 4px 0 12px;
+    }
+    .loadout-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .loadout-tab {
+      flex: 1;
+      appearance: none;
+      border: 1px solid #3f3f46;
+      background: #111;
+      color: #e4e4e7;
+      border-radius: 14px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .loadout-tab.active {
+      border-color: #fde047;
+      color: #fde047;
+      background: #1a1608;
+    }
+    .loadout-tab svg, .loadout-card svg, .hud-mini-icon { display: block; }
+    .loadout-cards { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+    .loadout-card {
+      appearance: none;
+      border: 1px solid #27272a;
+      background: #0a0a0a;
+      color: #f8fafc;
+      border-radius: 16px;
+      min-height: 92px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 10px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+    }
+    .loadout-card.active { border-color: #fde047; box-shadow: inset 0 0 0 1px rgba(253,224,71,0.35); }
+    .loadout-card-name { font-size: 16px; font-weight: 800; }
+    .loadout-card-tag { margin-top: 4px; font-size: 12px; color: #d4d4d8; }
+    .loadout-mini-bar { display: flex; gap: 6px; margin-top: 6px; }
+    .loadout-mini-bar i {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #3f3f46; display: inline-block;
+    }
+    .loadout-mini-bar i.on { background: #fde047; }
+    .loadout-foot {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .loadout-foot button {
+      flex: 1;
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      height: 40px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .loadout-preview { background: #27272a; color: #f4f4f5; }
+    .loadout-start { background: #fde047; color: #111; }
+
     canvas#watchCanvas { display: block; width: 410px; height: 502px; }
 
     .watch-controls {
@@ -289,6 +396,20 @@
         <div class="watch-bezel">
           <div class="watch-screen-wrap" id="watchTapArea" role="button" tabindex="0" aria-label="410x502 手表交互表盘">
             <canvas id="watchCanvas" width="410" height="502"></canvas>
+            <button class="watch-loadout-btn" id="btnLoadout" type="button">装配</button>
+            <div id="hudMiniIcons" style="position:absolute;left:16px;bottom:16px;z-index:3;display:flex;gap:4px;pointer-events:none;"></div>
+            <div class="loadout-screen" id="loadoutScreen" hidden>
+              <div class="loadout-head">装配</div>
+              <div class="loadout-tabs">
+                <button class="loadout-tab active" data-loadout-tab="chip" type="button" id="tabChip"></button>
+                <button class="loadout-tab" data-loadout-tab="ult" type="button" id="tabUlt"></button>
+              </div>
+              <div class="loadout-cards" id="loadoutCards"></div>
+              <div class="loadout-foot">
+                <button class="loadout-preview" id="btnPreviewRhythm" type="button">试听节奏</button>
+                <button class="loadout-start" id="btnLoadoutStart" type="button">开始对战</button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="watch-controls">
@@ -313,26 +434,26 @@
           <h2 class="section-label">手感调参</h2>
           <div class="seg-group" id="presetGroup">
             <button class="seg-btn" data-preset="easy" type="button">轻松上手</button>
-            <button class="seg-btn active" data-preset="arcade" type="button">街机标准 (推荐)</button>
+            <button class="seg-btn active" data-preset="arcade" type="button">街机标准</button>
             <button class="seg-btn" data-preset="hardcore" type="button">硬核暴龙机</button>
           </div>
         </div>
 
         <div class="section">
-          <h2 class="section-label">大招节奏</h2>
+          <h2 class="section-label">必杀技节奏</h2>
           <div class="seg-group" id="ultGroup">
-            <button class="seg-btn active" data-ult="0" type="button">① 幼雏·三连冲 (均匀三拍)</button>
-            <button class="seg-btn" data-ult="1" type="button">② 探险鸡·疾风切分 (前快后放)</button>
-            <button class="seg-btn" data-ult="2" type="button">③ 霸王鸡·蓄力重砸 (前憋后爆)</button>
+            <button class="seg-btn active" data-ult="0" type="button">① 三连急啄 (均匀三拍)</button>
+            <button class="seg-btn" data-ult="1" type="button">② 疾风翅闪 (前快后放)</button>
+            <button class="seg-btn" data-ult="2" type="button">③ 蓄力头槌 (前憋后爆)</button>
           </div>
-          <p class="helper-text" id="ultDesc">节奏 [哒 - 哒 - 哒] · 音符 C5 → E5 → G5。450ms 预备拍；滑动途中切换大招会重开滑槽。</p>
+          <p class="helper-text" id="ultDesc">节奏 [哒 - 哒 - 哒] · 3/3 裂甲易伤 +35%。450ms 预备拍。</p>
 
           <div class="ult-test-row">
-            <button class="pill-btn primary" id="btnTestUlt" type="button">直接测试大招</button>
-            <button class="pill-btn" id="btnUltOnly" type="button" aria-pressed="false">只测大招：关</button>
-            <span class="ult-tag" id="ultShortName">幼雏·三连冲</span>
+            <button class="pill-btn primary" id="btnTestUlt" type="button">直接测试必杀技</button>
+            <button class="pill-btn" id="btnUltOnly" type="button" aria-pressed="false">只测必杀技：关</button>
+            <span class="ult-tag" id="ultShortName">三连急啄</span>
           </div>
-          <p class="helper-text">大招滑槽共 3 次点击，命中 0 / 1 / 2 / 3 点分别造成 12 / 28 / 46 / 68 伤害。</p>
+          <p class="helper-text">必杀技共 3 次点击，命中 0 / 1 / 2 / 3 点分别造成 12 / 28 / 46 / 68 伤害。</p>
         </div>
 
         <div class="sliders">
@@ -357,7 +478,7 @@
             <input type="range" id="rngShakePx" min="0" max="18" step="1" value="8" />
           </div>
           <div class="slider-row">
-            <div class="slider-head"><span class="slider-name">大招滑槽单程速度</span><span class="slider-val" id="valUltSweepMs">1350 ms</span></div>
+            <div class="slider-head"><span class="slider-name">必杀技滑槽单程速度</span><span class="slider-val" id="valUltSweepMs">1350 ms</span></div>
             <input type="range" id="rngUltSweepMs" min="800" max="2200" step="10" value="1350" />
           </div>
           <div class="slider-row">
@@ -398,7 +519,7 @@
           <pre class="code-box" id="cExportBox"></pre>
           <div class="export-footer">
             <button class="pill-btn" id="btnCopyExport" type="button">复制参数</button>
-            <p class="export-note">四向拆招 + 3 格架势破防 + 半血「危」左闪 + 3 拍必杀。过关自动回复 35% 体力。</p>
+            <p class="export-note">四向拆招 + 技能勋章 + 必杀技 + 3 格架势破防 + 半血「危」左闪。过关自动回复 35% 体力。</p>
           </div>
         </div>
       </div>
@@ -486,9 +607,15 @@
       };
 
       const ULTS = [
-        { id: 0, shortName: "幼雏·三连冲",     dots: [0.24, 0.50, 0.76], notesHz: [523, 659, 784],  desc: "节奏 [哒 - 哒 - 哒] · 音符 C5 → E5 → G5。450ms 预备拍；滑动途中切换大招会重开滑槽。" },
-        { id: 1, shortName: "探险鸡·疾风切分", dots: [0.20, 0.36, 0.74], notesHz: [587, 740, 880],  desc: "节奏 [哒哒 - - 哒] · 音符 D5 → F#5 → A5。前两拍紧贴切分，第三拍拉长蓄力。" },
-        { id: 2, shortName: "霸王鸡·蓄力重砸", dots: [0.30, 0.64, 0.80], notesHz: [659, 784, 1046], desc: "节奏 [哒 - - 哒哒] · 音符 E5 → G5 → C6。前段蓄力压迫，尾段双连重砸爆发。" }
+        { id: 0, shortName: "三连急啄", dots: [0.24, 0.50, 0.76], notesHz: [523, 659, 784], effect: "3/3 裂甲易伤 +35%", desc: "节奏 [哒 - 哒 - 哒] · 均匀三拍。3/3 裂甲易伤 +35%。450ms 预备拍。" },
+        { id: 1, shortName: "疾风翅闪", dots: [0.20, 0.36, 0.74], notesHz: [587, 740, 880], effect: "3/3 顺风羽盾 ×1", desc: "节奏 [哒哒 - - 哒] · 前两拍紧贴切分。3/3 顺风羽盾 ×1。450ms 预备拍。" },
+        { id: 2, shortName: "蓄力头槌", dots: [0.30, 0.64, 0.80], notesHz: [659, 784, 1046], effect: "3/3 重锤破甲 -2", desc: "节奏 [哒 - - 哒哒] · 前段蓄力压迫。3/3 重锤破甲，架势 -2。450ms 预备拍。" }
+      ];
+
+      const CHIPS = [
+        { id: 0, shortName: "重头槌反击", tag: "Perfect 反击 +4" },
+        { id: 1, shortName: "滞空二连啄", tag: "跳闪后二连啄" },
+        { id: 2, shortName: "利爪连挠", tag: "破防追加 7 连" }
       ];
 
       const config = {
@@ -497,6 +624,7 @@
         hideArrows: false,
         showMoveHints: false,
         ultId: 0,
+        chipId: 0,
         ultOnlyMode: false,
         soundEnabled: true
       };
@@ -508,7 +636,6 @@
         constructor() {
           this.ctx = null;
           this.master = null;
-          this.highpass = null;
           this.limiter = null;
           this.noiseBuf = null;
         }
@@ -519,22 +646,16 @@
             if (!AC) return null;
             this.ctx = new AC();
             const master = this.ctx.createGain();
-            master.gain.value = 1.42;
-            const highpass = this.ctx.createBiquadFilter();
-            highpass.type = "highpass";
-            highpass.frequency.value = 180;
-            highpass.Q.value = 0.72;
+            master.gain.value = 1.28;
             const limiter = this.ctx.createDynamicsCompressor();
-            limiter.threshold.value = -10;
-            limiter.knee.value = 3;
-            limiter.ratio.value = 16;
-            limiter.attack.value = 0.002;
-            limiter.release.value = 0.08;
-            master.connect(highpass);
-            highpass.connect(limiter);
+            limiter.threshold.value = -12;
+            limiter.knee.value = 8;
+            limiter.ratio.value = 8;
+            limiter.attack.value = 0.004;
+            limiter.release.value = 0.12;
+            master.connect(limiter);
             limiter.connect(this.ctx.destination);
             this.master = master;
-            this.highpass = highpass;
             this.limiter = limiter;
             const noiseLen = Math.max(1, Math.floor(this.ctx.sampleRate * 0.5));
             const noiseBuf = this.ctx.createBuffer(1, noiseLen, this.ctx.sampleRate);
@@ -579,7 +700,7 @@
             osc.stop(now + duration + 0.02);
           });
         }
-        noiseBurst(duration = 0.045, freq = 2200, gainPeak = 0.24, delay = 0, type = "highpass", q = 0.85) {
+        noiseBurst(duration = 0.045, freq = 900, gainPeak = 0.16, delay = 0, type = "bandpass", q = 1.1, slideTo = null) {
           this.withReady((ctx, dst) => {
             if (!this.noiseBuf) return;
             const now = ctx.currentTime + delay;
@@ -588,6 +709,7 @@
             const filter = ctx.createBiquadFilter();
             filter.type = type;
             filter.frequency.setValueAtTime(freq, now);
+            if (slideTo) filter.frequency.exponentialRampToValueAtTime(Math.max(80, slideTo), now + duration);
             filter.Q.setValueAtTime(q, now);
             const g = ctx.createGain();
             g.gain.setValueAtTime(gainPeak, now);
@@ -600,80 +722,70 @@
           });
         }
         click() {
-          this.noiseBurst(0.012, 2800, 0.16, 0, "highpass");
-          this.tone(980, 0.045, "sine", 0.12, 0, 1320);
+          this.noiseBurst(0.028, 720, 0.10, 0, "bandpass", 1.0, 420);
+          this.tone(640, 0.04, "sine", 0.10, 0, 860);
         }
         attackCue() {
-          this.noiseBurst(0.016, 2000, 0.22, 0, "bandpass", 1.4);
-          this.tone(2000, 0.028, "square", 0.08);
+          this.noiseBurst(0.03, 880, 0.12, 0, "bandpass", 1.2, 520);
+          this.tone(740, 0.04, "triangle", 0.08);
         }
-        perfect(combo = 0) {
-          const climb = 1 + Math.min(3, combo) * 0.035;
-          this.noiseBurst(0.018, 3800, 0.30, 0, "highpass", 0.7);
-          this.tone(1480 * climb, 0.16, "sine", 0.20);
-          this.tone(2340 * climb, 0.18, "triangle", 0.16, 0.004);
-          this.tone(3560 * climb, 0.21, "sine", 0.13, 0.008);
+        wingBlock() {
+          this.noiseBurst(0.045, 650, 0.16, 0, "bandpass", 1.15, 350);
+          this.tone(200, 0.05, "sine", 0.14, 0, 100);
         }
-        good() {
-          this.noiseBurst(0.014, 2400, 0.24, 0, "bandpass", 1.6);
-          this.tone(760, 0.045, "triangle", 0.18, 0, 360);
+        wingParry() {
+          this.noiseBurst(0.036, 1100, 0.18, 0, "bandpass", 1.3, 550);
+          this.tone(1150, 0.048, "sine", 0.16, 0.006, 1750);
+          this.tone(880, 0.07, "triangle", 0.10, 0.01);
         }
+        peck() {
+          this.tone(1150, 0.024, "triangle", 0.18, 0, 480);
+          this.tone(2100, 0.014, "sine", 0.08, 0.004);
+        }
+        claw() {
+          this.noiseBurst(0.032, 1800, 0.14, 0, "bandpass", 1.5, 3200);
+          this.tone(980, 0.03, "sine", 0.10, 0, 1480);
+        }
+        headbutt() {
+          this.tone(220, 0.11, "sine", 0.22, 0, 58);
+          this.tone(1046, 0.09, "triangle", 0.14, 0.02, 1568);
+          this.tone(1318, 0.12, "sine", 0.08, 0.04);
+        }
+        perfect() { this.wingParry(); }
+        good() { this.wingBlock(); }
         miss() {
-          this.noiseBurst(0.035, 1600, 0.26, 0, "bandpass", 1.1);
-          this.tone(220, 0.08, "triangle", 0.16, 0, 95);
+          this.noiseBurst(0.04, 420, 0.12, 0, "bandpass", 0.9, 220);
+          this.tone(180, 0.08, "sine", 0.12, 0, 90);
         }
         feintFlash() {
-          this.noiseBurst(0.014, 2600, 0.18, 0, "highpass");
-          this.tone(1320, 0.05, "square", 0.10, 0, 1760);
+          this.noiseBurst(0.03, 980, 0.10, 0, "bandpass", 1.2, 640);
+          this.tone(1240, 0.045, "sine", 0.10, 0, 1560);
         }
         dangerChime() {
-          this.tone(1100, 0.07, "square", 0.18, 0);
-          this.tone(1680, 0.07, "triangle", 0.16, 0);
-          this.noiseBurst(0.016, 3200, 0.20, 0, "highpass");
-          this.tone(1100, 0.07, "square", 0.18, 0.085);
-          this.tone(1680, 0.07, "triangle", 0.16, 0.085);
-          this.noiseBurst(0.016, 3600, 0.18, 0.085, "highpass");
+          this.tone(740, 0.07, "triangle", 0.14, 0, 520);
+          this.tone(980, 0.06, "sine", 0.12, 0.08, 1320);
         }
-        staggerShatter() {
-          this.noiseBurst(0.022, 4200, 0.26, 0, "highpass");
-          this.noiseBurst(0.020, 5400, 0.22, 0.028, "highpass");
-          this.noiseBurst(0.024, 3200, 0.24, 0.056, "highpass");
-          this.tone(220, 0.07, "triangle", 0.16, 0, 75);
-          this.tone(880, 0.18, "sine", 0.16, 0.04);
-          this.tone(1320, 0.20, "triangle", 0.14, 0.05);
-        }
+        staggerShatter() { this.headbutt(); }
         staggerHit(step) {
-          const idx = Math.max(1, Math.min(4, step));
-          const chime = [523, 587, 659, 784][idx - 1];
-          this.noiseBurst(0.022, 3200 + idx * 350, 0.26, 0, "bandpass", 1.8);
-          this.tone(280, 0.038, "triangle", 0.16, 0, 115);
-          this.tone(chime, 0.11, "sine", 0.18);
-          this.tone(chime * 2, 0.09, "sine", 0.08, 0.006);
+          if (step % 2 === 0) this.claw();
+          else this.peck();
         }
-        staggerFinish() {
-          this.noiseBurst(0.032, 4000, 0.32, 0, "highpass");
-          this.tone(210, 0.095, "triangle", 0.18, 0, 58);
-          [1046, 1318, 1568, 2093].forEach((hz, i) => this.tone(hz, 0.28, i === 3 ? "sine" : "triangle", 0.14, i * 0.012));
-        }
+        staggerFinish() { this.headbutt(); }
         leadInTick(step) {
-          this.noiseBurst(0.012, 2400, 0.14, 0, "highpass");
-          this.tone(step === 0 ? 880 : 1175, 0.05, "sine", 0.12);
+          this.tone(step === 0 ? 660 : 784, 0.05, "sine", 0.11);
         }
         ultNote(hitIndex = 0) {
-          const triad = [659, 831, 988];
-          const hz = triad[Math.max(0, Math.min(2, hitIndex))];
-          this.noiseBurst(0.012, 3000, 0.16, 0, "highpass");
-          this.tone(hz, 0.12, "triangle", 0.22);
-          this.tone(hz * 2, 0.09, "sine", 0.08, 0.008);
-          if (hitIndex >= 2) this.tone(1318, 0.14, "sine", 0.12, 0.02);
+          if (hitIndex <= 0) this.peck();
+          else if (hitIndex === 1) this.claw();
+          else this.headbutt();
         }
         ultFinish(hits) {
-          this.noiseBurst(0.028, 3600, 0.24, 0, "highpass");
-          const chord = hits >= 3 ? [1046, 1318, 1568] : hits === 2 ? [880, 1175, 1397] : [784, 988];
-          chord.forEach((hz, i) => this.tone(hz, 0.22, "triangle", 0.16, i * 0.03));
+          if (hits >= 3) this.headbutt();
+          else if (hits === 2) this.claw();
+          else this.peck();
         }
         stageClear() {
-          [784, 988, 1175, 1568].forEach((hz, i) => this.tone(hz, 0.14, "triangle", 0.16, i * 0.07));
+          [784, 988, 1175].forEach((hz, i) => this.tone(hz, 0.12, "sine", 0.12, i * 0.07));
         }
       }
       const sfx = new SoundFX();
@@ -698,6 +810,14 @@
         forcePatternNext: null,
         forceUnblockableNext: false,
         ambigCueMs: 0,
+        loadoutOpen: false,
+        loadoutTab: "chip",
+        armorBreakTurns: 0,
+        featherShield: 0,
+        aerialPeckMs: 0,
+        aerialPeckPending: false,
+        ultMissJiggleMs: 0,
+        ultBeatFlash: ["", "", ""],
 
         clockMs: 0,
         hitstopMs: 0,
@@ -756,6 +876,71 @@
       };
 
       const currentStage = () => STAGES[state.stageIndex];
+      const currentUlt = () => ULTS[config.ultId];
+      const currentChip = () => CHIPS[config.chipId];
+
+      function staggerMaxHits() { return config.chipId === 2 ? 7 : STAGGER_MAX_HITS; }
+      function staggerHitTable() { return config.chipId === 2 ? [6, 6, 7, 7, 8, 9, 16] : STAGGER_HIT_DMG; }
+      function staggerHitCd() { return config.chipId === 2 ? 105 : STAGGER_HIT_CD_MS; }
+
+      function applyEnemyDamage(raw) {
+        let dmg = Math.max(0, raw);
+        if (state.armorBreakTurns > 0) dmg = Math.max(1, Math.round(dmg * 1.35));
+        state.enemyHp = Math.max(0, state.enemyHp - dmg);
+        return dmg;
+      }
+
+      function postureShredAmount() {
+        if (config.chipId === 0 && state.stageIndex === 0) return 2;
+        if (config.chipId === 2 && state.stageIndex === 1) return 2;
+        return 1;
+      }
+
+      function weaknessPopup() {
+        if (config.chipId === 0 && state.stageIndex === 0) return "克制！破甲+1";
+        if (config.chipId === 1 && state.stageIndex === 2) return "克制！二连截击";
+        if (config.chipId === 2 && state.stageIndex === 1) return "克制！连挠破势";
+        return "";
+      }
+
+      function shredPosture(times = 1) {
+        for (let i = 0; i < times; i++) {
+          state.posture = Math.max(0, state.posture - 1);
+        }
+        spawnPopup(state.enemy.x, state.enemy.y - 78, times > 1 ? `架势 -${times}` : "架势 -1", "#fbbf24", 16);
+        const tag = weaknessPopup();
+        if (tag && times > 1) spawnPopup(state.enemy.x, state.enemy.y - 96, tag, "#fde047", 15);
+      }
+
+      function queueAerialDoublePeck() {
+        if (config.chipId !== 1) return;
+        state.aerialPeckPending = true;
+        state.aerialPeckMs = 120;
+      }
+
+      function applyAerialSecondPeck() {
+        if (!state.aerialPeckPending) return;
+        state.aerialPeckPending = false;
+        sfx.peck();
+        flashBoss(55);
+        knockBoss(12, 140);
+        const extra = applyEnemyDamage(6);
+        spawnHitSparks(state.enemy.x - 10, state.enemy.y - 6, "#fde047", 12);
+        spawnPopup(state.enemy.x, state.enemy.y - 48, `-${extra}`, "#fef08a", 18);
+        if (state.stageIndex === 2) {
+          shredPosture(1);
+          spawnPopup(state.enemy.x, state.enemy.y - 96, "克制！二连截击", "#fde047", 15);
+        }
+        checkBattleEnd();
+      }
+
+      function tryAbsorbWithShield() {
+        if (state.featherShield <= 0) return false;
+        state.featherShield = 0;
+        sfx.wingBlock();
+        spawnPopup(state.chick.x, state.chick.y - 52, "顺风羽盾!", "#7dd3fc", 20);
+        return true;
+      }
 
       function computeStage3TotalMs(baseRingMs) {
         return Math.round(baseRingMs * (0.55 / 0.50 + 0.45 / 1.95));
@@ -873,6 +1058,10 @@
         state.staggerMs = 0;
         state.staggerHits = 0;
         state.staggerHitCdMs = 0;
+        state.armorBreakTurns = 0;
+        state.featherShield = 0;
+        state.aerialPeckMs = 0;
+        state.aerialPeckPending = false;
         state.forcePatternNext = null;
         state.forceUnblockableNext = false;
         state.ambigCueMs = 0;
@@ -1103,9 +1292,24 @@
       }
 
       function startEnemyAttack() {
+        if (state.armorBreakTurns > 0) state.armorBreakTurns -= 1;
         const stg = currentStage();
         const pattern = pickStagePattern(stg);
         launchPatternStep(pattern, 0, 0);
+      }
+
+      function applyUltBonusEffect() {
+        if (config.ultId === 0) {
+          state.armorBreakTurns = 2;
+          spawnPopup(W / 2, 214, "裂甲易伤 +35%", "#fde047", 20);
+        } else if (config.ultId === 1) {
+          state.featherShield = 1;
+          spawnPopup(W / 2, 214, "顺风羽盾 ×1", "#7dd3fc", 20);
+        } else {
+          state.posture = Math.max(0, state.posture - 2);
+          spawnPopup(W / 2, 214, "重锤破甲 -2", "#fb923c", 20);
+          if (state.posture <= 0 && state.enemyHp > 0) triggerStagger();
+        }
       }
 
       function startUltimate(fromTestBtn = false) {
@@ -1121,7 +1325,8 @@
         const ultDef = ULTS[config.ultId];
         state.mode = "ULT_LEADIN";
         state.ring.active = false;
-        state.bannerText = `超级必杀 · ${ultDef.shortName}`;
+        state.bannerText = `${ultDef.shortName} · ${ultDef.effect}`;
+        state.ultBeatFlash = ["", "", ""];
         state.ult = {
           leadInLeftMs: ULT_LEADIN_MS, leadInTickIndex: 0,
           elapsedMs: 0, durationMs: config.ultSweepMs,
@@ -1168,13 +1373,9 @@
         }
       }
 
-      function shredPosture() {
-        state.posture = Math.max(0, state.posture - 1);
-        spawnPopup(state.enemy.x, state.enemy.y - 78, "架势 -1", "#fbbf24", 16);
-      }
 
       function staggerPromptText() {
-        return `「破防！连点追加攻击！(${state.staggerHits}/${STAGGER_MAX_HITS})」`;
+        return `「破防！连点追加攻击！(${state.staggerHits}/${staggerMaxHits()})」`;
       }
 
       function finishStagger() {
@@ -1215,14 +1416,14 @@
 
       function handleStaggerHit() {
         if (state.mode !== "STAGGER") return;
-        if (state.staggerHits >= STAGGER_MAX_HITS) return;
+        if (state.staggerHits >= staggerMaxHits()) return;
         if (state.staggerHitCdMs > 0) return;
         state.staggerHits += 1;
-        state.staggerHitCdMs = STAGGER_HIT_CD_MS;
+        state.staggerHitCdMs = staggerHitCd();
         const hit = state.staggerHits;
-        const dmg = STAGGER_HIT_DMG[hit - 1];
-        const finisher = hit >= STAGGER_MAX_HITS;
-        state.enemyHp = Math.max(0, state.enemyHp - dmg);
+        const dmg = staggerHitTable()[hit - 1];
+        const finisher = hit >= staggerMaxHits();
+        applyEnemyDamage(dmg);
         state.chick.attackMs = finisher ? 340 : 220;
         state.chick.actionDir = "right";
         state.chick.actionMs = finisher ? 340 : 240;
@@ -1262,7 +1463,7 @@
         if (grade === "PERFECT" || grade === "GOOD") {
           const base = Math.round(stg.counterDmg * 0.72) + 8;
           const dmg = Math.round(base * (grade === "PERFECT" ? POSTURE_BREAK_CRIT : 1.15));
-          state.enemyHp = Math.max(0, state.enemyHp - dmg);
+          applyEnemyDamage(dmg);
           state.chick.attackMs = 320;
           state.chick.actionDir = "right";
           state.chick.actionMs = 340;
@@ -1288,7 +1489,7 @@
         state.posture = POSTURE_MAX;
         if (checkBattleEnd()) return;
         if (state.combo >= 3) {
-          scheduleGap(420, () => startUltimate(false), "连精准 3/3！触发大招！");
+          scheduleGap(420, () => startUltimate(false), "连精准 3/3！触发必杀技！");
           return;
         }
         state.turnCount += 1;
@@ -1342,7 +1543,7 @@
           spawnDust(state.enemy.x, state.enemy.y + 28, -1, 4);
         }
         if (state.combo >= 3) {
-          scheduleGap(420, () => startUltimate(false), "连精准 3/3！触发大招！");
+          scheduleGap(420, () => startUltimate(false), "连精准 3/3！触发必杀技！");
           return;
         }
         state.turnCount += 1;
@@ -1403,7 +1604,7 @@
           af.fromX = af.strikeX + 10;
           af.fromY = af.strikeY + 8;
           const dmg = isPerf ? 24 : 15;
-          state.enemyHp = Math.max(0, state.enemyHp - dmg);
+          applyEnemyDamage(dmg);
           if (isPerf) {
             state.combo = Math.min(3, state.combo + 1);
             state.maxCombo = Math.max(state.maxCombo, state.combo);
@@ -1469,15 +1670,14 @@
           } else {
             state.combo = 0;
           }
-          shredPosture();
-          const counter = grade === "PERFECT" ? 12 : 7;
-          state.enemyHp = Math.max(0, state.enemyHp - counter);
+          shredPosture(postureShredAmount());
+          const counter = applyEnemyDamage(grade === "PERFECT" ? 12 : 7);
           state.chick.actionDir = "left";
           state.chick.actionMs = 320;
           state.dodgeGhosts.push({ x: state.chick.x, y: state.chick.y, life: 1 });
           state.dodgeGhosts.push({ x: state.chick.x + 10, y: state.chick.y - 4, life: 0.72 });
-          sfx.tone(587, 0.14, "sine", 0.20, 0, 880);
-          sfx.noiseBurst(0.05, 1600, 0.18);
+          sfx.wingParry();
+          queueAerialDoublePeck();
           spawnParticles(state.chick.x, state.chick.y, "#fca5a5", 16, 3.2);
           spawnDust(state.chick.x, state.chick.y + 28, 1, 6);
           spawnPopup(CLASH_X, cy - 46, grade === "PERFECT" ? "← 危招闪避!" : "← 惊险躲开危招", "#fecaca", 23);
@@ -1487,8 +1687,8 @@
           state.chick.actionDir = "left";
           state.chick.actionMs = 300;
           state.dodgeGhosts.push({ x: state.chick.x, y: state.chick.y, life: 1 });
-          sfx.tone(587, 0.14, "sine", 0.20, 0, 880);
-          sfx.noiseBurst(0.05, 1600, 0.18);
+          sfx.wingParry();
+          queueAerialDoublePeck();
           spawnParticles(state.chick.x, state.chick.y, "#7dd3fc", 14, 3.0);
           spawnDust(state.chick.x, state.chick.y + 28, 1, 5);
           spawnPopup(CLASH_X, cy - 46, "← 完美回避!", "#7dd3fc", 24);
@@ -1497,7 +1697,8 @@
           state.combo = Math.min(3, state.combo + 1);
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
-          shredPosture();
+          shredPosture(postureShredAmount());
+          queueAerialDoublePeck();
           startAirFollowup(r.pattern, r.stepIdx, nextPerfectCount);
           return;
         } else if (grade === "GOOD" && r.attackStyle === "rock" && dir === "up") {
@@ -1509,13 +1710,15 @@
           state.combo = Math.min(3, state.combo + 1);
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
-          shredPosture();
+          shredPosture(postureShredAmount());
           const isPatternFinisher = r.pecksRemaining === 0 && nextPerfectCount >= r.stepTotal;
           const bonusByDir = dir === "up" ? 5 : dir === "down" ? 4 : 2;
           const slowBonus = r.tempo === "slow" ? 4 : 0;
           const finisherBonus = isPatternFinisher ? 12 : 0;
-          const dmg = Math.round(stg.counterDmg * 0.72) + bonusByDir + slowBonus + finisherBonus;
-          state.enemyHp = Math.max(0, state.enemyHp - dmg);
+          const chipBonus = config.chipId === 0 ? 4 : 0;
+          const dmg = applyEnemyDamage(Math.round(stg.counterDmg * 0.72) + bonusByDir + slowBonus + finisherBonus + chipBonus);
+          if (dir === "up") queueAerialDoublePeck();
+          else if (config.chipId === 1) queueAerialDoublePeck();
           state.chick.actionDir = dir;
           state.chick.actionMs = 340;
           state.chick.attackMs = 300;
@@ -1554,8 +1757,7 @@
             spawnPopup(CLASH_X, cy - 44, "← 惊险后撤", "#7dd3fc", 21);
           } else {
             state.combo = 0;
-            const dmgToEnemy = 10;
-            state.enemyHp = Math.max(0, state.enemyHp - dmgToEnemy);
+            const dmgToEnemy = applyEnemyDamage(10);
             state.chick.actionDir = dir;
             state.chick.actionMs = 260;
             state.chick.guardMs = 260;
@@ -1570,6 +1772,11 @@
             spawnPopup(state.enemy.x, state.enemy.y - 46, `-${dmgToEnemy}`, "#bae6fd", 18);
           }
         } else {
+          if (tryAbsorbWithShield()) {
+            spawnPopup(CLASH_X, cy - 44, "羽盾挡住了!", "#7dd3fc", 20);
+            afterDefenseResolved(r, nextPerfectCount);
+            return;
+          }
           state.combo = 0;
           const heavy = grade === "UNBLOCKABLE_HIT";
           const dmg = enemyHitDamage(r, heavy);
@@ -1616,12 +1823,18 @@
           u.dotStates[bestIdx] = "hit";
           u.hits += 1;
           sfx.ultNote(bestIdx);
-          triggerJuice(Math.round(config.hitstopMs * 0.35), Math.round(config.shakePx * 0.4), "#fde047", 0.18);
+          const perfectBeat = Math.abs(cursor - u.dots[bestIdx]) <= (config.ultTolPct / 200);
+          state.ultBeatFlash[bestIdx] = perfectBeat ? "PERFECT!" : "GOOD!";
+          state.chick.attackMs = 220;
+          flashBoss(bestIdx >= 2 ? 95 : 55);
+          knockBoss(bestIdx >= 2 ? 22 : 12, 150);
+          triggerJuice(bestIdx >= 2 ? 90 : Math.round(config.hitstopMs * 0.35), Math.round(config.shakePx * (bestIdx >= 2 ? 1.2 : 0.4)), "#fde047", 0.18);
           const dotX = trackX + u.dots[bestIdx] * trackW;
           spawnParticles(dotX, trackY, "#fde047", 14, 3.0);
-          spawnPopup(dotX, trackY - 34, "命中!", "#fde047", 20);
+          spawnPopup(dotX, trackY - 34, state.ultBeatFlash[bestIdx], "#fde047", 20);
         } else {
           sfx.miss();
+          state.ultMissJiggleMs = 180;
           spawnParticles(tapX, trackY, "#f87171", 7, 1.8);
           spawnPopup(tapX, trackY - 30, "偏了", "#f87171", 18);
         }
@@ -1638,7 +1851,10 @@
         u.animDurationMs = 1080;
         u.animLeftMs = u.animDurationMs;
         u.animStep = 0;
-        u.totalDmg = ULT_DAMAGE_TABLE[u.hits];
+        let ultDmg = ULT_DAMAGE_TABLE[u.hits];
+        const ultMatch = (config.ultId === 2 && state.stageIndex === 0) || (config.ultId === 0 && state.stageIndex === 1) || (config.ultId === 1 && state.stageIndex === 2);
+        if (ultMatch) ultDmg = Math.round(ultDmg * 1.15);
+        u.totalDmg = ultDmg;
         u.appliedDmg = 0;
         u.slashes = [];
         state.bannerText = `${ULTS[config.ultId].shortName} · 命中 ${u.hits}/3！`;
@@ -1709,13 +1925,23 @@
         if (state.mode === "ULT_SWEEP") { handleUltTap(); return; }
         if (state.mode === "STAGE_CLEAR") { sfx.click(); proceedNextStage(); return; }
         if (state.mode === "VICTORY" || state.mode === "DEFEAT") { sfx.click(); resetStage(0, false); }
+        if (state.mode === "LOADOUT") return;
       }
 
       /* =====================================================================
        * Update Loop
        * ===================================================================== */
       function update(dtMs) {
+        if (state.loadoutOpen) {
+          state.clockMs += dtMs;
+          return;
+        }
         state.clockMs += dtMs;
+        if (state.aerialPeckPending) {
+          state.aerialPeckMs -= dtMs;
+          if (state.aerialPeckMs <= 0) applyAerialSecondPeck();
+        }
+        if (state.ultMissJiggleMs > 0) state.ultMissJiggleMs = Math.max(0, state.ultMissJiggleMs - dtMs);
         if (state.mode === "STAGGER" && state.staggerHitCdMs > 0) {
           state.staggerHitCdMs = Math.max(0, state.staggerHitCdMs - dtMs);
         }
@@ -1874,7 +2100,7 @@
           const applyUltHit = (ratio, isFinal, slashAngle = 0) => {
             const segDmg = isFinal ? Math.max(1, u.totalDmg - u.appliedDmg) : Math.max(1, Math.round(u.totalDmg * ratio));
             u.appliedDmg += segDmg;
-            state.enemyHp = Math.max(0, state.enemyHp - segDmg);
+            applyEnemyDamage(segDmg);
             state.enemy.hurtMs = isFinal ? 460 : 210;
             state.enemy.hurtHeavy = true;
             if (isFinal) {
@@ -1913,9 +2139,12 @@
 
           if (u.animLeftMs <= 0) {
             if (config.ultOnlyMode) {
-              scheduleGap(650, () => startUltimate(true), "循环大招练习…");
+              scheduleGap(650, () => startUltimate(true), "循环必杀技练习…");
             } else if (!checkBattleEnd()) {
-              scheduleGap(540, () => startEnemyAttack(1), `${currentStage().name}准备进攻…`);
+              if (u.hits >= 3) applyUltBonusEffect();
+              if (state.mode !== "STAGGER" && !checkBattleEnd()) {
+                scheduleGap(540, () => startEnemyAttack(1), `${currentStage().name}准备进攻…`);
+              }
             }
           }
         }
@@ -2497,6 +2726,27 @@
           else { ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.5; ctx.stroke(); }
         }
 
+        if (state.armorBreakTurns > 0) {
+          ctx.fillStyle = "rgba(127,29,29,0.82)";
+          roundRectPath(ctx, W - 168, 90, 92, 18, 9); ctx.fill();
+          ctx.fillStyle = "#fecaca"; ctx.font = "700 10px system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(`裂甲 ${state.armorBreakTurns}`, W - 122, 100);
+        }
+        if (state.featherShield > 0) {
+          ctx.strokeStyle = "rgba(125,211,252,0.9)";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(state.chick.x, state.chick.y - 4, 46, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = "rgba(8,47,73,0.82)";
+          roundRectPath(ctx, 76, 90, 78, 18, 9); ctx.fill();
+          ctx.fillStyle = "#bae6fd"; ctx.font = "700 10px system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("羽盾 ×1", 115, 100);
+        }
+        ctx.fillStyle = "rgba(15,23,42,0.55)";
+        roundRectPath(ctx, 18, 456, 54, 28, 10); ctx.fill();
+        ctx.fillStyle = "#fde047"; ctx.font = "700 10px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(currentChip().shortName.slice(0, 2), 34, 474);
+        ctx.fillText(currentUlt().shortName.slice(0, 2), 56, 474);
+
         if (state.bannerText && state.mode !== "INTRO") {
           ctx.fillStyle = "rgba(15,23,42,0.56)"; roundRectPath(ctx, W / 2 - 118, 128, 236, 26, 13); ctx.fill();
           ctx.fillStyle = state.ring.unblockable && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING") ? "#fecaca" : "#fef08a";
@@ -2862,31 +3112,52 @@
 
       function drawUltimateTrack() {
         const u = state.ult;
+        const ultDef = currentUlt();
         const trackX = 55, trackW = 300, trackY = 422;
         const themeColor = config.ultId === 1 ? "#38bdf8" : config.ultId === 2 ? "#fb923c" : "#fde047";
+        const jiggle = state.ultMissJiggleMs > 0 ? Math.sin(state.clockMs * 0.08) * 4 : 0;
 
         ctx.save();
-        ctx.fillStyle = "rgba(15,23,42,0.88)";
-        roundRectPath(ctx, 26, 366, W - 52, 112, 22); ctx.fill();
-        ctx.strokeStyle = themeColor; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.translate(jiggle, 0);
+        ctx.fillStyle = "rgba(8,10,16,0.92)";
+        roundRectPath(ctx, 26, 358, W - 52, 124, 22); ctx.fill();
+        ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 2.4; ctx.stroke();
 
         ctx.fillStyle = "#fef08a"; ctx.font = "700 13.5px system-ui, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(state.mode === "ULT_LEADIN" ? "预备拍… 准备三连点击！" : `${ULTS[config.ultId].shortName} · 命中 ${u.hits}/3`, W / 2, 389);
+        ctx.fillText(state.mode === "ULT_LEADIN" ? `${ultDef.shortName} · ${ultDef.effect}` : `${ultDef.shortName} · 命中 ${u.hits}/3`, W / 2, 380);
+        if (state.mode === "ULT_LEADIN") {
+          const pulse = 10 + Math.sin(state.clockMs * 0.02) * 4;
+          ctx.strokeStyle = "rgba(253,224,71,0.7)";
+          ctx.beginPath(); ctx.arc(W / 2, 400, pulse, 0, Math.PI * 2); ctx.stroke();
+        }
 
-        ctx.fillStyle = "rgba(255,255,255,0.14)";
-        roundRectPath(ctx, trackX, trackY - 6, trackW, 12, 6); ctx.fill();
+        ctx.fillStyle = "#1c1917";
+        roundRectPath(ctx, trackX, trackY - 8, trackW, 16, 8); ctx.fill();
+        ctx.strokeStyle = "#a16207"; ctx.lineWidth = 1.4; ctx.stroke();
+        for (let t = 0; t <= 10; t++) {
+          const tx = trackX + (trackW * t) / 10;
+          ctx.strokeStyle = "rgba(253,224,71,0.28)";
+          ctx.beginPath(); ctx.moveTo(tx, trackY - 7); ctx.lineTo(tx, trackY + 7); ctx.stroke();
+        }
 
         const ratio = state.mode === "ULT_LEADIN" ? 0 : Math.min(1, u.elapsedMs / u.durationMs);
         if (ratio > 0) {
           const tw = Math.max(8, ratio * trackW);
           const g = ctx.createLinearGradient(trackX, trackY, trackX + tw, trackY);
-          g.addColorStop(0, "rgba(253,224,71,0.12)"); g.addColorStop(1, themeColor);
+          g.addColorStop(0, "rgba(253,224,71,0.08)"); g.addColorStop(1, "#fde047");
           ctx.fillStyle = g; roundRectPath(ctx, trackX, trackY - 6, tw, 12, 6); ctx.fill();
         }
 
         const tolPx = (config.ultTolPct / 100) * trackW;
         u.dots.forEach((d, i) => {
           const dx = trackX + d * trackW;
+          const approaching = state.mode === "ULT_SWEEP" && u.dotStates[i] === "pending";
+          const dist = Math.abs(ratio - d);
+          if (approaching) {
+            const halo = Math.max(8, 22 - dist * 80);
+            ctx.strokeStyle = `rgba(253,224,71,${Math.max(0.15, 0.7 - dist * 2)})`;
+            ctx.beginPath(); ctx.arc(dx, trackY, halo, 0, Math.PI * 2); ctx.stroke();
+          }
           ctx.fillStyle = u.dotStates[i] === "hit" ? "rgba(74,222,128,0.26)" : "rgba(250,204,21,0.20)";
           roundRectPath(ctx, dx - tolPx, trackY - 13, tolPx * 2, 26, 8); ctx.fill();
           ctx.beginPath(); ctx.arc(dx, trackY, u.dotStates[i] === "hit" ? 12 : 10, 0, Math.PI * 2);
@@ -2895,8 +3166,12 @@
         });
 
         const cx = trackX + ratio * trackW;
-        ctx.fillStyle = "#ffffff"; ctx.shadowColor = themeColor; ctx.shadowBlur = 16;
-        roundRectPath(ctx, cx - 4.5, trackY - 21, 9, 42, 4.5); ctx.fill();
+        ctx.save();
+        ctx.translate(cx, trackY);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = "#fff7d6"; ctx.shadowColor = "#fde047"; ctx.shadowBlur = 16;
+        ctx.fillRect(-6, -6, 12, 12);
+        ctx.restore();
         ctx.restore();
       }
 
@@ -2912,7 +3187,7 @@
         ctx.fillStyle = "#e2e8f0"; ctx.font = "500 14.5px system-ui, sans-serif";
         ctx.fillText("岩石甲虫 → 疾风麻雀 → 幽灵乌鸦", W / 2, 228);
         ctx.fillText("看地面/头顶/冲锋线拆招，危招向左闪", W / 2, 252);
-        ctx.fillText("精准削架势 · 连精准 3 次超级必杀", W / 2, 276);
+        ctx.fillText("精准削架势 · 连精准 3 次必杀技", W / 2, 276);
         ctx.fillStyle = "#fde047"; ctx.font = "700 16px system-ui, sans-serif";
         ctx.fillText("点击手表开始", W / 2, 314);
         ctx.restore();
@@ -2942,7 +3217,11 @@
           ctx.fillText(`最高连精准：${state.maxCombo}`, W / 2, 270);
         }
         ctx.fillStyle = "#ffffff"; ctx.font = "700 15.5px system-ui, sans-serif";
-        ctx.fillText(isClear ? "点击继续下一关" : "点击重新闯关", W / 2, 322);
+        ctx.fillText(isClear ? "点击继续下一关" : "再来一局", W / 2, 308);
+        if (!isClear) {
+          ctx.fillStyle = "#fde047"; ctx.font = "700 14px system-ui, sans-serif";
+          ctx.fillText("换装再战", W / 2, 334);
+        }
         ctx.restore();
       }
 
@@ -3384,6 +3663,12 @@
           `#define CHICK_BATTLE_STAGGER_MS       ${STAGGER_DURATION_MS}`,
           `#define CHICK_BATTLE_STAGGER_MAX_HITS ${STAGGER_MAX_HITS}`,
           `#define CHICK_BATTLE_STAGGER_HIT_CD_MS ${STAGGER_HIT_CD_MS}`,
+          `#define CHICK_BATTLE_CHIP_ID          ${config.chipId}`,
+          `#define CHICK_BATTLE_ULT_ID           ${config.ultId}`,
+          `#define CHICK_BATTLE_ARMOR_BREAK_PCT  135`,
+          `#define CHICK_BATTLE_ULT_MATCH_PCT    115`,
+          `#define CHICK_BATTLE_CLAW_STAGGER_HITS 7`,
+          `#define CHICK_BATTLE_CLAW_STAGGER_CD  105`,
           ``,
           `/* Stage 1..3 Rhythm */`,
           `#define CHICK_BATTLE_S1_FEINT_EN      ${config.feintEnabled ? 1 : 0}`,
@@ -3395,10 +3680,60 @@
           `#define CHICK_BATTLE_S3_SLOW_PCT      50`,
           `#define CHICK_BATTLE_S3_FAST_PCT      195 /* ${computeStage3TotalMs(config.ringMs)} ms */`,
           ``,
-          `/* Ultimate: ${ult.shortName} */`,
+          `/* 必杀技: ${ult.shortName} / 技能勋章: ${currentChip().shortName} */`,
           `static const uint16_t CHICK_ULT_DOTS[3]     = { ${ult.dots.map((d) => Math.round(d * 1000)).join(", ")} };`,
           `static const uint16_t CHICK_ULT_NOTES_HZ[3] = { ${ult.notesHz.join(", ")} };`
         ].join("\n");
+      }
+
+      const LOADOUT_SVGS = {
+        chipTab: `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><defs><linearGradient id="gChipTab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><polygon points="9,1 16,5 16,13 9,17 2,13 2,5" fill="url(#gChipTab)" stroke="#fff7d6" stroke-width="1.2"/></svg>`,
+        ultTab: `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><defs><radialGradient id="gUltTab" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff7d6"/><stop offset="1" stop-color="#d97706"/></radialGradient></defs><circle cx="9" cy="9" r="7.2" fill="url(#gUltTab)" stroke="#fde047" stroke-width="1.4"/><circle cx="9" cy="9" r="3.2" fill="#7c2d12"/></svg>`,
+        chip0: `<svg width="56" height="56" viewBox="0 0 56 56"><defs><linearGradient id="c0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><polygon points="28,4 50,16 50,40 28,52 6,40 6,16" fill="url(#c0)" stroke="#fff7d6" stroke-width="2"/><path d="M20 30 L28 16 L36 30 L28 36 Z" fill="#7c2d12"/><circle cx="28" cy="28" r="4" fill="#fde047"/></svg>`,
+        chip1: `<svg width="56" height="56" viewBox="0 0 56 56"><defs><linearGradient id="c1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><polygon points="28,4 50,16 50,40 28,52 6,40 6,16" fill="url(#c1)" stroke="#e0f2fe" stroke-width="2"/><path d="M16 34 Q28 12 40 34" fill="none" stroke="#f8fafc" stroke-width="3"/><circle cx="22" cy="30" r="2.4" fill="#fde047"/><circle cx="34" cy="30" r="2.4" fill="#fde047"/></svg>`,
+        chip2: `<svg width="56" height="56" viewBox="0 0 56 56"><defs><linearGradient id="c2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fecaca"/><stop offset="1" stop-color="#9f1239"/></linearGradient></defs><polygon points="28,4 50,16 50,40 28,52 6,40 6,16" fill="url(#c2)" stroke="#ffe4e6" stroke-width="2"/><path d="M18 20 L24 36 M28 18 L30 38 M38 20 L32 36" stroke="#fff1f2" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+        ult0: `<svg width="56" height="56" viewBox="0 0 56 56"><defs><radialGradient id="u0" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#fffbeb"/><stop offset="1" stop-color="#d97706"/></radialGradient></defs><circle cx="28" cy="28" r="24" fill="url(#u0)" stroke="#fde047" stroke-width="3"/><circle cx="20" cy="28" r="3" fill="#7c2d12"/><circle cx="28" cy="28" r="3" fill="#7c2d12"/><circle cx="36" cy="28" r="3" fill="#7c2d12"/></svg>`,
+        ult1: `<svg width="56" height="56" viewBox="0 0 56 56"><defs><radialGradient id="u1" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#ecfeff"/><stop offset="1" stop-color="#0284c7"/></radialGradient></defs><circle cx="28" cy="28" r="24" fill="url(#u1)" stroke="#fde047" stroke-width="3"/><path d="M14 32 Q28 10 42 30" fill="none" stroke="#f8fafc" stroke-width="3.2"/><path d="M18 36 Q30 22 40 34" fill="none" stroke="#bae6fd" stroke-width="2"/></svg>`,
+        ult2: `<svg width="56" height="56" viewBox="0 0 56 56"><defs><radialGradient id="u2" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#ffedd5"/><stop offset="1" stop-color="#c2410c"/></radialGradient></defs><circle cx="28" cy="28" r="24" fill="url(#u2)" stroke="#fde047" stroke-width="3"/><ellipse cx="28" cy="30" rx="10" ry="8" fill="#7c2d12"/><path d="M28 14 L32 24 L24 24 Z" fill="#fde047"/></svg>`
+      };
+
+      function renderLoadout() {
+        const tabChip = document.getElementById("tabChip");
+        const tabUlt = document.getElementById("tabUlt");
+        tabChip.innerHTML = `${LOADOUT_SVGS.chipTab}<span>技能勋章</span>`;
+        tabUlt.innerHTML = `${LOADOUT_SVGS.ultTab}<span>必杀技</span>`;
+        tabChip.classList.toggle("active", state.loadoutTab === "chip");
+        tabUlt.classList.toggle("active", state.loadoutTab === "ult");
+        const cards = document.getElementById("loadoutCards");
+        const list = state.loadoutTab === "chip" ? CHIPS : ULTS;
+        cards.innerHTML = list.map((item) => {
+          const active = state.loadoutTab === "chip" ? config.chipId === item.id : config.ultId === item.id;
+          const icon = LOADOUT_SVGS[(state.loadoutTab === "chip" ? "chip" : "ult") + item.id];
+          const tag = state.loadoutTab === "chip" ? item.tag : item.effect;
+          const dots = state.loadoutTab === "ult" ? `<div class="loadout-mini-bar"><i class="on"></i><i class="on"></i><i class="on"></i></div>` : "";
+          return `<button class="loadout-card${active ? " active" : ""}" data-loadout-id="${item.id}" type="button">${icon}<div><div class="loadout-card-name">${item.shortName}</div><div class="loadout-card-tag">${tag}</div>${dots}</div></button>`;
+        }).join("");
+      }
+
+      function openLoadout() {
+        state.loadoutOpen = true;
+        state.mode = state.mode === "INTRO" ? "INTRO" : state.mode;
+        const screen = document.getElementById("loadoutScreen");
+        screen.hidden = false;
+        screen.classList.add("open");
+        renderLoadout();
+      }
+
+      function closeLoadout(startFight) {
+        state.loadoutOpen = false;
+        const screen = document.getElementById("loadoutScreen");
+        screen.classList.remove("open");
+        screen.hidden = true;
+        syncUI();
+        if (startFight) {
+          setUltOnlyMode(false);
+          resetStage(state.stageIndex, false);
+        }
       }
 
       function syncUI() {
@@ -3424,6 +3759,8 @@
         el.ultDesc.textContent = ULTS[config.ultId].desc;
         el.ultShortName.textContent = ULTS[config.ultId].shortName;
         el.cExportBox.textContent = generateCExport();
+        const mini = document.getElementById("hudMiniIcons");
+        if (mini) mini.innerHTML = `${LOADOUT_SVGS["chip" + config.chipId].replace('width="56" height="56"', 'width="22" height="22"')}${LOADOUT_SVGS["ult" + config.ultId].replace('width="56" height="56"', 'width="22" height="22"')}`;
       }
 
       function syncStageButtons() {
@@ -3444,7 +3781,7 @@
 
       function setUltOnlyMode(enabled) {
         config.ultOnlyMode = enabled;
-        el.btnUltOnly.textContent = enabled ? "只测大招：开" : "只测大招：关";
+        el.btnUltOnly.textContent = enabled ? "只测必杀技：开" : "只测必杀技：关";
         el.btnUltOnly.setAttribute("aria-pressed", String(enabled));
         el.btnUltOnly.classList.toggle("primary", enabled);
       }
@@ -3535,6 +3872,42 @@
           triggerStagger();
         }
       });
+      document.getElementById("btnLoadout").addEventListener("pointerdown", (e) => e.stopPropagation());
+      document.getElementById("btnLoadout").addEventListener("click", (e) => {
+        e.stopPropagation();
+        sfx.click();
+        openLoadout();
+      });
+      document.getElementById("loadoutScreen").addEventListener("pointerdown", (e) => e.stopPropagation());
+      document.getElementById("loadoutScreen").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const tab = e.target.closest("[data-loadout-tab]");
+        if (tab) {
+          state.loadoutTab = tab.dataset.loadoutTab;
+          renderLoadout();
+          return;
+        }
+        const card = e.target.closest("[data-loadout-id]");
+        if (card) {
+          const id = Number(card.dataset.loadoutId);
+          if (state.loadoutTab === "chip") config.chipId = id;
+          else config.ultId = id;
+          renderLoadout();
+          syncUI();
+        }
+      });
+      document.getElementById("btnPreviewRhythm").addEventListener("click", (e) => {
+        e.stopPropagation();
+        sfx.leadInTick(0);
+        setTimeout(() => sfx.ultNote(0), 180);
+        setTimeout(() => sfx.ultNote(1), 360);
+        setTimeout(() => sfx.ultNote(2), 540);
+      });
+      document.getElementById("btnLoadoutStart").addEventListener("click", (e) => {
+        e.stopPropagation();
+        sfx.click();
+        closeLoadout(true);
+      });
       el.btnRestart.addEventListener("click", () => { sfx.click(); setUltOnlyMode(false); resetStage(0, false); });
       el.btnSound.addEventListener("click", () => {
         config.soundEnabled = !config.soundEnabled;
@@ -3600,6 +3973,12 @@
       }
 
       el.watchTapArea.addEventListener("pointerdown", (e) => {
+        if (state.loadoutOpen) return;
+        if ((state.mode === "VICTORY" || state.mode === "DEFEAT") && e.target === canvas) {
+          const rect = canvas.getBoundingClientRect();
+          const y = (e.clientY - rect.top) * (H / rect.height);
+          if (y > 320) { openLoadout(); return; }
+        }
         if (state.mode === "STAGGER") { onPrimaryInput("right"); return; }
         if (!COMBAT_POINTER_MODES[state.mode]) { onPrimaryInput("right"); return; }
         swipe.active = true;
@@ -3706,9 +4085,16 @@
             staggerMs: state.staggerMs,
             staggerHits: state.staggerHits,
             hitFlashMs: state.enemy.hitFlashMs,
+            chipId: config.chipId,
+            ultId: config.ultId,
+            loadoutOpen: state.loadoutOpen,
+            armorBreakTurns: state.armorBreakTurns,
+            featherShield: state.featherShield,
+            staggerMaxHits: staggerMaxHits(),
             audio: {
               ctx: sfx.ctx ? sfx.ctx.state : "none",
-              highpassHz: sfx.highpass ? sfx.highpass.frequency.value : 0,
+              highpassHz: 0,
+              hasHighpass: false,
               hasNoise: Boolean(sfx.noiseBuf),
               hasLimiter: Boolean(sfx.limiter)
             }
@@ -3738,7 +4124,12 @@
         },
         config,
         STAGE_PATTERNS,
-        ATTACK_PROFILES
+        ATTACK_PROFILES,
+        CHIPS,
+        ULTS,
+        openLoadout,
+        applyUltBonusEffect,
+        triggerStagger
       };
 
       syncUI();
