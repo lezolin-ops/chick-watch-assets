@@ -427,7 +427,7 @@
             <button class="seg-btn" data-stage="1" type="button">2 疾风野麻雀</button>
             <button class="seg-btn" data-stage="2" type="button">3 幽灵乌鸦</button>
           </div>
-          <p class="helper-text" id="stageDesc">近身三连「冲锋横扫重砸」+ 滚岩追击；半血以下可能使出假动作或红色「危」破甲重冲，血量 150。</p>
+          <p class="helper-text" id="stageDesc">近身三连「冲锋横扫重砸」+ 滚岩追击；半血以下可能使出假动作或红色「危」破甲重冲，血量 360。</p>
         </div>
 
         <div class="section">
@@ -453,7 +453,7 @@
             <button class="pill-btn" id="btnUltOnly" type="button" aria-pressed="false">只测必杀技：关</button>
             <span class="ult-tag" id="ultShortName">三连急啄</span>
           </div>
-          <p class="helper-text">必杀技共 3 次点击，命中 0 / 1 / 2 / 3 点分别造成 12 / 28 / 46 / 68 伤害。</p>
+          <p class="helper-text">必杀技共 3 次点击。3/3 伤害：三连急啄 48、疾风翅闪 52、蓄力头槌 60；对上弱点再 +15%。</p>
         </div>
 
         <div class="sliders">
@@ -536,11 +536,15 @@
       const CLASH_Y = 308;
       const RING_START_R = 92;
       const RING_TARGET_R = 30;
-      const PLAYER_MAX_HP = 60;
+      const PLAYER_MAX_HP = 80;
       const STAGE_HEAL_PCT = 35;
       const ULT_LEADIN_MS = 450;
       const ULT_DAMAGE_TABLE = [12, 28, 46, 68];
       const POSTURE_MAX = 3;
+      const WEI_DAMAGE = 22;
+      const PERFECT_COUNTER_DMG = 10;
+      const CHIP_HEADBUTT_COUNTER_DMG = 14;
+      const CHIP_AERIAL_PECK_DMG = 7;
       const COMBO_MID_DMG_SCALE = 0.7;
       const TELL_MS_MIN = 140;
       const SWIPE_PX = 20;
@@ -556,10 +560,11 @@
         {
           id: 0,
           name: "岩石甲虫",
-          maxHp: 150,
-          desc: "近身三连「冲锋横扫重砸」+ 滚岩追击；半血以下可能使出假动作或红色「危」破甲重冲，血量 150。",
-          enemyAtkDmg: 18,
-          counterDmg: 20,
+          maxHp: 360,
+          postureMax: 4,
+          desc: "近身三连「冲锋横扫重砸」+ 滚岩追击；半血以下可能使出假动作或红色「危」破甲重冲，血量 360。",
+          enemyAtkDmg: 15,
+          counterDmg: 10,
           pecks: 1,
           ringMult: 1.0,
           varSpeed: false,
@@ -571,10 +576,11 @@
         {
           id: 1,
           name: "疾风野麻雀",
-          maxHp: 170,
-          desc: "双连风刃 + 俯冲切分节奏更紧；半血以下可能使出红色「危」破甲重冲，血量 170。",
-          enemyAtkDmg: 16,
-          counterDmg: 15,
+          maxHp: 300,
+          postureMax: 3,
+          desc: "双连风刃 + 俯冲切分节奏更紧；半血以下可能使出红色「危」破甲重冲，血量 300。",
+          enemyAtkDmg: 14,
+          counterDmg: 10,
           pecks: 2,
           ringMult: 0.8,
           varSpeed: false,
@@ -586,10 +592,11 @@
         {
           id: 2,
           name: "幽灵乌鸦",
-          maxHp: 220,
-          desc: "月夜三段舞 + 滚石接变速暗影射线；半血以下可能使出红色「危」破甲重冲，血量 220。",
-          enemyAtkDmg: 20,
-          counterDmg: 21,
+          maxHp: 330,
+          postureMax: 3,
+          desc: "月夜三段舞 + 滚石接变速暗影射线；半血以下可能使出红色「危」破甲重冲，血量 330。",
+          enemyAtkDmg: 16,
+          counterDmg: 10,
           pecks: 1,
           ringMult: 1.0,
           varSpeed: true,
@@ -607,9 +614,9 @@
       };
 
       const ULTS = [
-        { id: 0, shortName: "三连急啄", dots: [0.24, 0.50, 0.76], notesHz: [523, 659, 784], effect: "3/3 裂甲易伤 +35%", desc: "节奏 [哒 - 哒 - 哒] · 均匀三拍。3/3 裂甲易伤 +35%。450ms 预备拍。" },
-        { id: 1, shortName: "疾风翅闪", dots: [0.20, 0.36, 0.74], notesHz: [587, 740, 880], effect: "3/3 顺风羽盾 ×1", desc: "节奏 [哒哒 - - 哒] · 前两拍紧贴切分。3/3 顺风羽盾 ×1。450ms 预备拍。" },
-        { id: 2, shortName: "蓄力头槌", dots: [0.30, 0.64, 0.80], notesHz: [659, 784, 1046], effect: "3/3 重锤破甲 -2", desc: "节奏 [哒 - - 哒哒] · 前段蓄力压迫。3/3 重锤破甲，架势 -2。450ms 预备拍。" }
+        { id: 0, shortName: "三连急啄", dots: [0.24, 0.50, 0.76], notesHz: [523, 659, 784], beatDmg: [14, 14, 20], effect: "3/3 裂甲易伤 +35%", desc: "节奏 [哒 - 哒 - 哒] · 3/3 造成 48 并裂甲易伤 +35%。450ms 预备拍。" },
+        { id: 1, shortName: "疾风翅闪", dots: [0.20, 0.36, 0.74], notesHz: [587, 740, 880], beatDmg: [15, 15, 22], effect: "3/3 顺风羽盾 ×1", desc: "节奏 [哒哒 - - 哒] · 3/3 造成 52 并获得顺风羽盾 ×1。450ms 预备拍。" },
+        { id: 2, shortName: "蓄力头槌", dots: [0.30, 0.64, 0.80], notesHz: [659, 784, 1046], beatDmg: [16, 18, 26], effect: "3/3 重锤破甲 -2", desc: "节奏 [哒 - - 哒哒] · 3/3 造成 60 并重锤破甲，架势 -2。450ms 预备拍。" }
       ];
 
       const CHIPS = [
@@ -803,7 +810,8 @@
         perfectCount: 0,
         totalJudgements: 0,
         turnCount: 0,
-        posture: POSTURE_MAX,
+        posture: 4,
+        fightMs: 0,
         staggerMs: 0,
         staggerHits: 0,
         staggerHitCdMs: 0,
@@ -878,6 +886,18 @@
       const currentStage = () => STAGES[state.stageIndex];
       const currentUlt = () => ULTS[config.ultId];
       const currentChip = () => CHIPS[config.chipId];
+      const bossPostureMax = () => currentStage().postureMax || POSTURE_MAX;
+      function formatFightTime(ms) {
+        const total = Math.max(0, Math.floor(ms / 1000));
+        const mm = String(Math.floor(total / 60)).padStart(2, "0");
+        const ss = String(total % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+      function perfectCounterDamage() {
+        if (config.chipId === 0) return CHIP_HEADBUTT_COUNTER_DMG;
+        if (config.chipId === 1) return CHIP_AERIAL_PECK_DMG;
+        return PERFECT_COUNTER_DMG;
+      }
 
       function staggerMaxHits() { return config.chipId === 2 ? 7 : STAGGER_MAX_HITS; }
       function staggerHitTable() { return config.chipId === 2 ? [6, 6, 7, 7, 8, 9, 16] : STAGGER_HIT_DMG; }
@@ -924,7 +944,7 @@
         sfx.peck();
         flashBoss(55);
         knockBoss(12, 140);
-        const extra = applyEnemyDamage(6);
+        const extra = applyEnemyDamage(CHIP_AERIAL_PECK_DMG);
         spawnHitSparks(state.enemy.x - 10, state.enemy.y - 6, "#fde047", 12);
         spawnPopup(state.enemy.x, state.enemy.y - 48, `-${extra}`, "#fef08a", 18);
         if (state.stageIndex === 2) {
@@ -1054,7 +1074,8 @@
         state.perfectCount = 0;
         state.totalJudgements = 0;
         state.turnCount = 0;
-        state.posture = POSTURE_MAX;
+        state.posture = STAGES[stageIdx].postureMax || POSTURE_MAX;
+        state.fightMs = 0;
         state.staggerMs = 0;
         state.staggerHits = 0;
         state.staggerHitCdMs = 0;
@@ -1382,7 +1403,7 @@
         if (state.mode !== "STAGGER") return;
         state.staggerMs = 0;
         state.staggerHitCdMs = 0;
-        state.posture = POSTURE_MAX;
+        state.posture = bossPostureMax();
         state.bannerText = "架势恢复！";
         if (checkBattleEnd()) return;
         if (state.combo >= 3) {
@@ -1486,7 +1507,7 @@
           sfx.miss();
           spawnPopup(CLASH_X, CLASH_Y - 44, grade === "EARLY" ? "太早了!" : "空挥!", "#f87171", 20);
         }
-        state.posture = POSTURE_MAX;
+        state.posture = bossPostureMax();
         if (checkBattleEnd()) return;
         if (state.combo >= 3) {
           scheduleGap(420, () => startUltimate(false), "连精准 3/3！触发必杀技！");
@@ -1510,13 +1531,8 @@
       }
 
       function enemyHitDamage(r, heavyUnblockable = false) {
-        const stg = currentStage();
-        let dmg = stg.enemyAtkDmg + (r.tempo === "slow" ? 4 : r.tempo === "fast" ? -2 : 0);
-        if (heavyUnblockable || r.unblockable) dmg = Math.round(stg.enemyAtkDmg * 1.55);
-        const multi = r.pattern && r.stepTotal > 1;
-        const finisher = !r.pattern || r.pecksRemaining === 0;
-        if (multi && !finisher && !heavyUnblockable) dmg = Math.max(1, Math.round(dmg * COMBO_MID_DMG_SCALE));
-        return dmg;
+        if (heavyUnblockable || r.unblockable) return WEI_DAMAGE;
+        return currentStage().enemyAtkDmg;
       }
 
       function afterDefenseResolved(r, nextPerfectCount) {
@@ -1603,7 +1619,7 @@
           af.returnMs = 0;
           af.fromX = af.strikeX + 10;
           af.fromY = af.strikeY + 8;
-          const dmg = isPerf ? 24 : 15;
+          const dmg = isPerf ? perfectCounterDamage() : 6;
           applyEnemyDamage(dmg);
           if (isPerf) {
             state.combo = Math.min(3, state.combo + 1);
@@ -1712,11 +1728,7 @@
           state.perfectCount += 1;
           shredPosture(postureShredAmount());
           const isPatternFinisher = r.pecksRemaining === 0 && nextPerfectCount >= r.stepTotal;
-          const bonusByDir = dir === "up" ? 5 : dir === "down" ? 4 : 2;
-          const slowBonus = r.tempo === "slow" ? 4 : 0;
-          const finisherBonus = isPatternFinisher ? 12 : 0;
-          const chipBonus = config.chipId === 0 ? 4 : 0;
-          const dmg = applyEnemyDamage(Math.round(stg.counterDmg * 0.72) + bonusByDir + slowBonus + finisherBonus + chipBonus);
+          const dmg = applyEnemyDamage(perfectCounterDamage());
           if (dir === "up") queueAerialDoublePeck();
           else if (config.chipId === 1) queueAerialDoublePeck();
           state.chick.actionDir = dir;
@@ -1851,10 +1863,13 @@
         u.animDurationMs = 1080;
         u.animLeftMs = u.animDurationMs;
         u.animStep = 0;
-        let ultDmg = ULT_DAMAGE_TABLE[u.hits];
+        const beats = currentUlt().beatDmg;
+        let ultDmg = 0;
+        for (let i = 0; i < 3; i++) if (u.dotStates[i] === "hit") ultDmg += beats[i];
         const ultMatch = (config.ultId === 2 && state.stageIndex === 0) || (config.ultId === 0 && state.stageIndex === 1) || (config.ultId === 1 && state.stageIndex === 2);
         if (ultMatch) ultDmg = Math.round(ultDmg * 1.15);
         u.totalDmg = ultDmg;
+        u.beatApplied = [false, false, false];
         u.appliedDmg = 0;
         u.slashes = [];
         state.bannerText = `${ULTS[config.ultId].shortName} · 命中 ${u.hits}/3！`;
@@ -1904,7 +1919,7 @@
         state.enemyHp = currentStage().maxHp;
         state.combo = 0;
         state.turnCount = 0;
-        state.posture = POSTURE_MAX;
+        state.posture = currentStage().postureMax || POSTURE_MAX;
         resetActors();
         syncStageButtons();
         spawnPopup(state.chick.x, state.chick.y - 54, `+${heal} HP`, "#86efac", 20);
@@ -1937,6 +1952,9 @@
           return;
         }
         state.clockMs += dtMs;
+        if (state.mode !== "INTRO" && state.mode !== "VICTORY" && state.mode !== "DEFEAT" && state.mode !== "STAGE_CLEAR") {
+          state.fightMs += dtMs;
+        }
         if (state.aerialPeckPending) {
           state.aerialPeckMs -= dtMs;
           if (state.aerialPeckMs <= 0) applyAerialSecondPeck();
@@ -2098,9 +2116,27 @@
           const p = 1 - Math.max(0, u.animLeftMs / u.animDurationMs);
 
           const applyUltHit = (ratio, isFinal, slashAngle = 0) => {
-            const segDmg = isFinal ? Math.max(1, u.totalDmg - u.appliedDmg) : Math.max(1, Math.round(u.totalDmg * ratio));
+            const beatIdx = Math.max(0, Math.min(2, u.animStep - 1));
+            let segDmg = 0;
+            if (u.dotStates[beatIdx] === "hit" && !u.beatApplied[beatIdx]) {
+              segDmg = currentUlt().beatDmg[beatIdx];
+              const ultMatch = (config.ultId === 2 && state.stageIndex === 0) || (config.ultId === 0 && state.stageIndex === 1) || (config.ultId === 1 && state.stageIndex === 2);
+              if (ultMatch) segDmg = Math.round(segDmg * 1.15);
+              u.beatApplied[beatIdx] = true;
+            }
+            if (isFinal) {
+              for (let i = 0; i < 3; i++) {
+                if (u.dotStates[i] === "hit" && !u.beatApplied[i]) {
+                  let extra = currentUlt().beatDmg[i];
+                  const ultMatch = (config.ultId === 2 && state.stageIndex === 0) || (config.ultId === 0 && state.stageIndex === 1) || (config.ultId === 1 && state.stageIndex === 2);
+                  if (ultMatch) extra = Math.round(extra * 1.15);
+                  segDmg += extra;
+                  u.beatApplied[i] = true;
+                }
+              }
+            }
             u.appliedDmg += segDmg;
-            applyEnemyDamage(segDmg);
+            if (segDmg > 0) applyEnemyDamage(segDmg);
             state.enemy.hurtMs = isFinal ? 460 : 210;
             state.enemy.hurtHeavy = true;
             if (isFinal) {
@@ -2701,10 +2737,11 @@
         ctx.strokeText(`${state.enemyHp}/${stg.maxHp}`, W - 78, 72);
         ctx.fillText(`${state.enemyHp}/${stg.maxHp}`, W - 78, 72);
 
-        const pipW = 34, pipH = 7, pipGap = 4;
-        const pipTotal = POSTURE_MAX * pipW + (POSTURE_MAX - 1) * pipGap;
+        const postureMax = bossPostureMax();
+        const pipW = postureMax >= 4 ? 26 : 34, pipH = 7, pipGap = 4;
+        const pipTotal = postureMax * pipW + (postureMax - 1) * pipGap;
         const pipX0 = W - 74 - pipTotal;
-        for (let i = 0; i < POSTURE_MAX; i++) {
+        for (let i = 0; i < postureMax; i++) {
           const px = pipX0 + i * (pipW + pipGap);
           ctx.fillStyle = "rgba(15,23,42,0.70)";
           roundRectPath(ctx, px, 78, pipW, pipH, 3); ctx.fill();
@@ -3210,11 +3247,13 @@
         const acc = state.totalJudgements > 0 ? Math.round((state.perfectCount / state.totalJudgements) * 100) : 0;
         ctx.fillStyle = "#e2e8f0"; ctx.font = "500 14px system-ui, sans-serif";
         if (isClear) {
-          ctx.fillText(`过关回复 ${STAGE_HEAL_PCT}% 体力`, W / 2, 244);
-          ctx.fillText(`下一关：${STAGES[state.stageIndex + 1].name}`, W / 2, 270);
+          ctx.fillText(`过关回复 ${STAGE_HEAL_PCT}% 体力`, W / 2, 238);
+          ctx.fillText(`下一关：${STAGES[state.stageIndex + 1].name}`, W / 2, 260);
+          ctx.fillText(`用时 ${formatFightTime(state.fightMs)}`, W / 2, 282);
         } else {
-          ctx.fillText(`精准率：${acc}%（${state.perfectCount}/${state.totalJudgements}）`, W / 2, 244);
-          ctx.fillText(`最高连精准：${state.maxCombo}`, W / 2, 270);
+          ctx.fillText(`精准率：${acc}%（${state.perfectCount}/${state.totalJudgements}）`, W / 2, 238);
+          ctx.fillText(`最高连精准：${state.maxCombo}`, W / 2, 260);
+          ctx.fillText(`用时 ${formatFightTime(state.fightMs)}`, W / 2, 282);
         }
         ctx.fillStyle = "#ffffff"; ctx.font = "700 15.5px system-ui, sans-serif";
         ctx.fillText(isClear ? "点击继续下一关" : "再来一局", W / 2, 308);
@@ -3655,7 +3694,19 @@
           `#define CHICK_BATTLE_ULT_LEADIN_MS    ${ULT_LEADIN_MS}`,
           `#define CHICK_BATTLE_ULT_TOL_TENTHS   ${Math.round(config.ultTolPct * 10)}  /* ±${config.ultTolPct.toFixed(1)}% */`,
           `#define CHICK_BATTLE_STAGE_HEAL_PCT   ${STAGE_HEAL_PCT}`,
-          `#define CHICK_BATTLE_POSTURE_PIPS     ${POSTURE_MAX}`,
+          `#define CHICK_BATTLE_PLAYER_MAX_HP    ${PLAYER_MAX_HP}`,
+          `#define CHICK_BATTLE_S1_MAX_HP        ${STAGES[0].maxHp}`,
+          `#define CHICK_BATTLE_S2_MAX_HP        ${STAGES[1].maxHp}`,
+          `#define CHICK_BATTLE_S3_MAX_HP        ${STAGES[2].maxHp}`,
+          `#define CHICK_BATTLE_S1_POSTURE       ${STAGES[0].postureMax}`,
+          `#define CHICK_BATTLE_S2_POSTURE       ${STAGES[1].postureMax}`,
+          `#define CHICK_BATTLE_S3_POSTURE       ${STAGES[2].postureMax}`,
+          `#define CHICK_BATTLE_S1_ATK_DMG       ${STAGES[0].enemyAtkDmg}`,
+          `#define CHICK_BATTLE_S2_ATK_DMG       ${STAGES[1].enemyAtkDmg}`,
+          `#define CHICK_BATTLE_S3_ATK_DMG       ${STAGES[2].enemyAtkDmg}`,
+          `#define CHICK_BATTLE_WEI_DMG          ${WEI_DAMAGE}`,
+          `#define CHICK_BATTLE_PERFECT_DMG      ${PERFECT_COUNTER_DMG}`,
+          `#define CHICK_BATTLE_POSTURE_PIPS     ${bossPostureMax()}`,
           `#define CHICK_BATTLE_COMBO_MID_DMG_PCT ${Math.round(COMBO_MID_DMG_SCALE * 100)}`,
           `#define CHICK_BATTLE_TELL_MS_MIN      ${TELL_MS_MIN}`,
           `#define CHICK_BATTLE_POSTURE_CRIT_PCT ${Math.round(POSTURE_BREAK_CRIT * 100)}`,
@@ -4082,6 +4133,10 @@
             chickSheetReady,
             beetleSheetReady,
             healPct: STAGE_HEAL_PCT,
+            fightMs: state.fightMs,
+            playerMaxHp: PLAYER_MAX_HP,
+            postureMax: bossPostureMax(),
+            enemyMaxHp: currentStage().maxHp,
             staggerMs: state.staggerMs,
             staggerHits: state.staggerHits,
             hitFlashMs: state.enemy.hitFlashMs,
