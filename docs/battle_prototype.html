@@ -563,7 +563,7 @@
           name: "岩石甲虫",
           maxHp: 360,
           postureMax: 4,
-          desc: "近身三连「冲锋横扫重砸」+ 滚岩追击；半血以下可能使出假动作或红色「危」破甲重冲，血量 360。",
+          desc: "开场就会缩壳滚石突进，精准可把滚石弹回。红色「危」地裂冲撞第一阶段就会出现，半血后更勤，血量 360。",
           enemyAtkDmg: 15,
           counterDmg: 10,
           pecks: 1,
@@ -579,7 +579,7 @@
           name: "青刃螳螂",
           maxHp: 300,
           postureMax: 3,
-          desc: "快慢双镰连斩会先快后慢诱骗早拆；另有疾步突刺。半血以下使出红色「危」十字双镰横扫，血量 300。",
+          desc: "开场翠绿风刃波可精准反弹。另有残影瞬步双连斩。红色「危」十字横扫第一阶段就会出现，半血后更勤，血量 300。",
           enemyAtkDmg: 14,
           counterDmg: 10,
           pecks: 2,
@@ -595,7 +595,7 @@
           name: "俯冲小鸟",
           maxHp: 330,
           postureMax: 3,
-          desc: "升空悬停后变速俯冲，也有低空二连掠击。半血以下使出红色「危」疾风俯冲突袭，血量 330。",
+          desc: "开场高空三连羽箭，第三箭精准可反弹。另有旋风变速俯冲。红色「危」烈风俯冲第一阶段就会出现，半血后更勤，血量 330。",
           enemyAtkDmg: 16,
           counterDmg: 10,
           pecks: 1,
@@ -1140,23 +1140,22 @@
       // Stage 1 Beetle: every move has Fast (快) and Slow/Heavy (慢) variants for real rhythm mind-games!
       const STAGE_PATTERNS = [
         [
+          { name: "缩壳滚石突进", steps: ["boulder_roll"], signature: true },
           { name: "快连三击·慢砸收尾", steps: ["lunge_fast", "sweep_fast", "slam_slow"] },
-          { name: "慢蓄重冲·快二连",   steps: ["lunge_slow", "sweep_fast", "slam_fast"] },
-          { name: "快岩接慢重冲",      steps: ["rock_fast", "lunge_slow"] },
-          { name: "慢岩接快突刺",      steps: ["rock_slow", "lunge_fast"] },
-          { name: "假动作慢扫快砸",    steps: ["lunge_feint", "sweep_slow", "slam_fast"], halfHpOnly: true },
-          { name: "危·破甲重冲",      steps: ["unblockable"], halfHpOnly: true, unblockable: true }
+          { name: "慢蓄重冲·快二连", steps: ["lunge_slow", "sweep_fast", "slam_fast"] },
+          { name: "危·地裂冲撞", steps: ["beetle_wei"], unblockable: true },
+          { name: "假动作慢扫快砸", steps: ["lunge_feint", "sweep_slow", "slam_fast"], halfHpOnly: true }
         ],
         [
-          { name: "快慢双镰连斩", steps: ["slash_fast", "slash_slow"] },
-          { name: "疾步突刺", steps: ["stab"] },
-          { name: "危·十字双镰横扫", steps: ["mantis_wei"], halfHpOnly: true, unblockable: true }
+          { name: "翠绿风刃波", steps: ["blade_wave"], signature: true },
+          { name: "残影瞬步双连斩", steps: ["slash_fast", "slash_heavy"] },
+          { name: "危·十字横扫", steps: ["mantis_wei"], unblockable: true }
         ],
         [
-          { name: "升空悬停·快俯冲", steps: ["dive_fast"] },
-          { name: "升空悬停·假动作俯冲", steps: ["dive_feint"] },
-          { name: "低空二连掠击", steps: ["swoop", "swoop"] },
-          { name: "危·疾风俯冲突袭", steps: ["bird_wei"], halfHpOnly: true, unblockable: true }
+          { name: "高空三连羽箭", steps: ["dart_fast", "dart_slow", "dart_fast"], signature: true },
+          { name: "旋风变速俯冲", steps: ["dive_fast"] },
+          { name: "旋风假动作俯冲", steps: ["dive_feint"] },
+          { name: "危·烈风俯冲", steps: ["bird_wei"], unblockable: true }
         ]
       ];
 
@@ -1166,8 +1165,10 @@
         slam: "重砸", slam_fast: "快重砸", slam_slow: "慢重砸",
         rock: "滚岩", rock_fast: "快滚岩", rock_slow: "慢滚岩",
         feather: "风刃", beam: "射线", unblockable: "危·破甲重冲",
-        slash_fast: "快镰斩", slash_slow: "慢镰斩", stab: "疾步突刺", mantis_wei: "危·十字双镰横扫",
-        dive_fast: "快俯冲", dive_feint: "假动作俯冲", swoop: "低空掠击", bird_wei: "危·疾风俯冲突袭"
+        slash_fast: "快镰斩", slash_heavy: "慢镰斩", mantis_wei: "危·十字横扫",
+        dive_fast: "快俯冲", dive_feint: "假动作俯冲", bird_wei: "危·烈风俯冲",
+        boulder_roll: "缩壳滚石突进", beetle_wei: "危·地裂冲撞", blade_wave: "翠绿风刃波",
+        dart_fast: "羽箭", dart_slow: "慢羽箭"
       };
 
       // Snappy da-da-da chained rhythm profiles with Fast / Slow variants for Beetle!
@@ -1189,13 +1190,16 @@
         beam:        { style: "beam",    tempo: "normal", tellMs: 360, ringMult: 0.96, curve: "varBeam",   chainGapMs: 200, feint: false, closeRange: false },
         unblockable: { style: "unblockable", tempo: "slow", tellMs: 420, ringMult: 1.12, curve: "slowHeavy", chainGapMs: 160, feint: false, closeRange: false, unblockable: true },
         slash_fast:  { style: "sweep", tempo: "fast", tellMs: 160, ringMs: 350, ringMult: 0.38, curve: "easeOut", chainGapMs: 90, feint: false, closeRange: true },
-        slash_slow:  { style: "sweep", tempo: "slow", tellMs: 220, ringMs: 640, ringMult: 0.70, curve: "slowHeavy", chainGapMs: 110, feint: false, closeRange: true },
-        stab:        { style: "lunge", tempo: "fast", tellMs: 170, ringMs: 360, ringMult: 0.39, curve: "easeOut", chainGapMs: 90, feint: false, closeRange: false },
+        slash_heavy: { style: "sweep", tempo: "slow", tellMs: 220, ringMs: 620, ringMult: 0.67, curve: "slowHeavy", chainGapMs: 110, feint: false, closeRange: true },
         mantis_wei:  { style: "unblockable", tempo: "slow", tellMs: 220, ringMs: 540, ringMult: 0.59, curve: "slowHeavy", chainGapMs: 160, feint: false, closeRange: true, unblockable: true },
         dive_fast:   { style: "slam", tempo: "fast", tellMs: 180, ringMs: 340, ringMult: 0.37, curve: "easeIn", chainGapMs: 120, feint: false, closeRange: false },
-        dive_feint:  { style: "slam", tempo: "slow", tellMs: 240, ringMs: 650, ringMult: 0.71, curve: "slowHeavy", chainGapMs: 120, feint: true, closeRange: false },
-        swoop:       { style: "sweep", tempo: "fast", tellMs: 160, ringMs: 380, ringMult: 0.41, curve: "easeOut", chainGapMs: 80, feint: false, closeRange: false },
-        bird_wei:    { style: "unblockable", tempo: "slow", tellMs: 220, ringMs: 560, ringMult: 0.61, curve: "slowHeavy", chainGapMs: 160, feint: false, closeRange: false, unblockable: true }
+        dive_feint:  { style: "slam", tempo: "slow", tellMs: 240, ringMs: 640, ringMult: 0.70, curve: "slowHeavy", chainGapMs: 120, feint: true, closeRange: false },
+        bird_wei:    { style: "unblockable", tempo: "slow", tellMs: 220, ringMs: 560, ringMult: 0.61, curve: "slowHeavy", chainGapMs: 160, feint: false, closeRange: false, unblockable: true },
+        boulder_roll:{ style: "boulder", tempo: "slow", tellMs: 280, ringMs: 520, ringMult: 0.57, curve: "easeIn", chainGapMs: 160, feint: false, closeRange: false, reflect: true },
+        beetle_wei:  { style: "unblockable", tempo: "slow", tellMs: 240, ringMs: 560, ringMult: 0.61, curve: "slowHeavy", chainGapMs: 160, feint: false, closeRange: false, unblockable: true },
+        blade_wave:  { style: "blade", tempo: "slow", tellMs: 380, ringMs: 460, ringMult: 0.50, curve: "easeOut", chainGapMs: 140, feint: false, closeRange: false, reflect: true, reflectDmg: 16, breakPosture: true },
+        dart_fast:   { style: "dart", tempo: "fast", tellMs: 160, ringMs: 360, ringMult: 0.39, curve: "easeOut", chainGapMs: 70, feint: false, closeRange: false, reflect: true, reflectFinisherOnly: true, reflectDmg: 16 },
+        dart_slow:   { style: "dart", tempo: "slow", tellMs: 200, ringMs: 520, ringMult: 0.57, curve: "slowHeavy", chainGapMs: 70, feint: false, closeRange: false, reflect: true, reflectFinisherOnly: true, reflectDmg: 16 }
       };
 
       function evalAttackProgress(elapsedMs, durationMs, curve) {
@@ -1244,8 +1248,8 @@
         const prof = ATTACK_PROFILES[stepKey];
         const s = prof.style;
         if (prof.unblockable || s === "unblockable") return "left";
-        if (s === "rock" || s === "sweep") return "up";
-        if (s === "feather" || s === "beam" || s === "slam") return "down";
+        if (s === "rock" || s === "sweep" || s === "boulder") return "up";
+        if (s === "feather" || s === "beam" || s === "slam" || s === "blade" || s === "dart") return "down";
         return "right";
       }
 
@@ -1273,12 +1277,19 @@
         }
         const list = STAGE_PATTERNS[stg.id] || STAGE_PATTERNS[0];
         const halfHp = state.enemyHp <= stg.maxHp * 0.5;
-        const pool = list.filter((p) => {
+        if (state.turnCount === 0) {
+          const signature = list.find((p) => p.signature);
+          if (signature) return signature;
+        }
+        let pool = list.filter((p) => {
           if (!p.halfHpOnly) return true;
           if (!halfHp) return false;
-          if (p.unblockable) return true;
           return config.feintEnabled;
         });
+        if (halfHp) {
+          const wei = pool.find((p) => p.unblockable);
+          if (wei) pool = pool.concat([wei, wei]);
+        }
         return pool[state.turnCount % pool.length];
       }
 
@@ -1289,9 +1300,9 @@
         const attackStyle = prof.style;
         const expectedDir = stepKeyToDir(stepKey);
         const unblockable = Boolean(prof.unblockable || attackStyle === "unblockable");
-        const laneY = (attackStyle === "rock" || attackStyle === "sweep")
+        const laneY = (attackStyle === "rock" || attackStyle === "sweep" || attackStyle === "boulder")
           ? CLASH_Y + 22
-          : (attackStyle === "feather" || attackStyle === "beam" || attackStyle === "slam")
+          : (attackStyle === "feather" || attackStyle === "beam" || attackStyle === "slam" || attackStyle === "blade" || attackStyle === "dart")
           ? CLASH_Y - 26
           : CLASH_Y;
         const durationMs = Number.isFinite(prof.ringMs)
@@ -1768,7 +1779,10 @@
           state.perfectCount += 1;
           shredPosture(postureShredAmount());
           const isPatternFinisher = r.pecksRemaining === 0 && nextPerfectCount >= r.stepTotal;
-          const dmg = applyEnemyDamage(perfectCounterDamage());
+          const stepKey = r.pattern && r.pattern.steps[r.stepIdx];
+          const prof = ATTACK_PROFILES[stepKey] || {};
+          const canReflect = Boolean(prof.reflect) && (!prof.reflectFinisherOnly || r.pecksRemaining === 0);
+          const dmg = canReflect ? 0 : applyEnemyDamage(perfectCounterDamage());
           if (dir === "up") queueAerialDoublePeck();
           else if (config.chipId === 1) queueAerialDoublePeck();
           state.chick.actionDir = dir;
@@ -1786,14 +1800,21 @@
           spawnImpactWave(CLASH_X, cy, dir === "down" ? "#38bdf8" : "#fde047", isPatternFinisher);
           spawnHitVfx(CLASH_X + 18, cy, dir === "left" ? "wing" : "peck");
           spawnDust(state.chick.x, state.chick.y + 28, -1, 5);
-          if (r.attackStyle === "rock" || r.attackStyle === "feather" || r.attackStyle === "beam") {
+          if (canReflect || r.attackStyle === "rock" || r.attackStyle === "feather" || r.attackStyle === "beam") {
             state.reflectedProjs.push({
               style: r.attackStyle, x: CLASH_X, y: cy,
               targetX: state.enemy.x, targetY: state.enemy.y - 4, t: 0
             });
           }
-          spawnPopup(CLASH_X, cy - 46, "精准!", "#fde047", 18);
-          spawnPopup(state.enemy.x, state.enemy.y - 52, `-${dmg}`, "#fef08a", isPatternFinisher ? 28 : 22);
+          if (canReflect) {
+            const reflectDmg = applyEnemyDamage(prof.reflectDmg || 16);
+            if (prof.breakPosture) state.posture = 0;
+            spawnPopup(CLASH_X, cy - 46, "反弹!", "#fde047", 20);
+            spawnPopup(state.enemy.x, state.enemy.y - 52, `-${reflectDmg}`, "#fef08a", 24);
+          } else {
+            spawnPopup(CLASH_X, cy - 46, "精准!", "#fde047", 18);
+            spawnPopup(state.enemy.x, state.enemy.y - 52, `-${dmg}`, "#fef08a", isPatternFinisher ? 28 : 22);
+          }
         } else if (grade === "GOOD") {
           if (dir === "left") {
             state.combo = 0;
@@ -2507,6 +2528,7 @@
         if (state.mode === "STAGGER") return 0;
         const style = state.ring.attackStyle;
         const telling = state.mode === "ENEMY_TELL" || (state.mode === "ENEMY_RING" && state.ring.active);
+        if (telling && style === "dart") return 105;
         if (telling && (style === "slam" || style === "unblockable")) {
           const tellP = state.mode === "ENEMY_TELL"
             ? Math.min(1, state.ring.tellElapsedMs / Math.max(1, state.ring.tellDurationMs))
@@ -2955,9 +2977,9 @@
         if (reflected) ctx.scale(-1, 1);
         ctx.scale(scale, scale);
 
-        if (style === "rock") {
+        if (style === "rock" || style === "boulder") {
           // Spinning faceted basalt boulder with glowing dust rim
-          ctx.rotate(spin);
+          ctx.rotate(spin * (style === "boulder" ? 2.4 : 1));
           ctx.fillStyle = "#57534e";
           ctx.strokeStyle = "#292524";
           ctx.lineWidth = 2.5;
@@ -2968,6 +2990,28 @@
           ctx.fill(); ctx.stroke();
           ctx.fillStyle = "#78716c";
           ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(8, -10); ctx.lineTo(2, 2); ctx.lineTo(-12, 0); ctx.closePath(); ctx.fill();
+        } else if (style === "blade") {
+          ctx.shadowColor = "#34d399";
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = "#bbf7d0";
+          ctx.beginPath();
+          ctx.moveTo(-28, 0);
+          ctx.quadraticCurveTo(0, -24, 20, -14);
+          ctx.quadraticCurveTo(-2, 0, 20, 14);
+          ctx.quadraticCurveTo(0, 24, -28, 0);
+          ctx.fill();
+          ctx.strokeStyle = "#059669";
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+        } else if (style === "dart") {
+          ctx.shadowColor = "#fde68a";
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = "#fef3c7";
+          ctx.beginPath();
+          ctx.moveTo(-18, 0); ctx.lineTo(16, -5); ctx.lineTo(22, 0); ctx.lineTo(16, 5);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-8, -7); ctx.lineTo(-6, 0); ctx.lineTo(-8, 7); ctx.closePath(); ctx.fill();
         } else if (style === "feather") {
           // Glowing cyan-white crescent wind blade
           ctx.shadowColor = "#38bdf8";
@@ -3040,10 +3084,21 @@
               ctx.stroke();
             }
             ctx.restore();
-          } else if (style === "rock" || style === "feather" || style === "beam") {
+          } else if (style === "rock" || style === "boulder" || style === "feather" || style === "beam" || style === "blade" || style === "dart") {
             const cy = r.laneY || CLASH_Y;
             const sx = state.enemy.x - 24;
-            const sy = style === "rock" ? state.enemy.y + 18 : style === "feather" || style === "beam" ? state.enemy.y - 26 : state.enemy.y - 10;
+            const sy = (style === "rock" || style === "boulder") ? state.enemy.y + 18 : (style === "dart" ? state.enemy.y - 105 : state.enemy.y - 26);
+            if (style === "boulder") {
+              ctx.save();
+              ctx.strokeStyle = "rgba(214,211,196,0.55)";
+              ctx.lineWidth = 2;
+              for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.ellipse(sx + (CLASH_X - sx) * Math.min(1, prog) - i * 16, state.enemy.y + 28, 16 + i * 6, 5, 0, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
 
             if (style === "beam" && prog < 0.55) {
               const cp = prog / 0.55;
@@ -3102,7 +3157,7 @@
         const pulse = 0.55 + 0.45 * Math.sin(state.clockMs * 0.02);
         ctx.save();
 
-        if (style === "sweep" || style === "rock") {
+        if (style === "sweep" || style === "rock" || style === "boulder") {
           ctx.globalAlpha = 0.42 + tellP * 0.40;
           const lane = ctx.createLinearGradient(70, GROUND_Y, 340, GROUND_Y);
           lane.addColorStop(0, "rgba(249,115,22,0)");
@@ -3125,7 +3180,7 @@
             ctx.ellipse(CLASH_X - 40 + dx, GROUND_Y - 4, 8, 3.2, 0, 0, Math.PI * 2);
             ctx.fill();
           }
-        } else if (style === "slam" || style === "feather" || style === "beam") {
+        } else if (style === "slam" || style === "feather" || style === "beam" || style === "blade" || style === "dart") {
           ctx.globalAlpha = 0.55 + tellP * 0.40;
           const col = ctx.createLinearGradient(CLASH_X, 150, CLASH_X, GROUND_Y);
           col.addColorStop(0, style === "beam" ? "rgba(168,85,247,0.18)" : "rgba(251,191,36,0.22)");
@@ -3548,6 +3603,33 @@
           drawChick(ultChickX, ultChickY, ultScale, false);
         }
         drawSpatialTelegraphs();
+        if (state.stageIndex === 1 && state.ring.pattern && state.ring.pattern.name === "残影瞬步双连斩" && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING")) {
+          ctx.save(); ctx.globalAlpha = 0.28; drawEnemy(state.enemy.x + 18, state.enemy.y, 1, 1, false); ctx.restore();
+          ctx.save(); ctx.globalAlpha = 0.16; drawEnemy(state.enemy.x + 34, state.enemy.y, 1, 1, false); ctx.restore();
+        }
+        if (state.stageIndex === 2 && (state.ring.attackStyle === "slam") && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING")) {
+          ctx.save();
+          ctx.translate(state.enemy.x, state.enemy.y - 70);
+          ctx.rotate(state.clockMs * 0.012);
+          ctx.strokeStyle = "rgba(186,230,253,0.75)";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(0, 0, 34, 12, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 0, 22, 28, 0.6, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        if (state.stageIndex === 0 && state.ring.unblockable && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING")) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(127,29,29,0.8)";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(CLASH_X - 70, GROUND_Y - 2);
+          ctx.lineTo(CLASH_X - 40, GROUND_Y + 8);
+          ctx.lineTo(CLASH_X - 8, GROUND_Y - 4);
+          ctx.lineTo(CLASH_X + 24, GROUND_Y + 10);
+          ctx.lineTo(CLASH_X + 62, GROUND_Y);
+          ctx.stroke();
+          ctx.restore();
+        }
         drawEnemy(state.enemy.x, state.enemy.y, state.stageIndex, 1, false);
         drawActiveProjectiles();
         drawHUD();
@@ -4285,6 +4367,9 @@
             expectedDir: state.ring.expectedDir,
             ringDurationMs: state.ring.durationMs || 0,
             attackStyle: state.ring.attackStyle,
+            patternName: state.ring.pattern ? state.ring.pattern.name : "",
+            patternStep: state.ring.stepIdx || 0,
+            unblockableNow: Boolean(state.ring.unblockable),
             unblockable: Boolean(state.ring.unblockable),
             tellDurationMs: state.ring.tellDurationMs,
             showMoveHints: config.showMoveHints,
