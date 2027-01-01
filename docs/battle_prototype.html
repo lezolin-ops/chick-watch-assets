@@ -390,7 +390,7 @@
             <button class="seg-btn" data-quick="sparrow" type="button">麻雀连招</button>
             <button class="seg-btn" data-quick="crow" type="button">乌鸦连招</button>
           </div>
-          <p class="helper-text">危招需半血以下；点「危·破甲重冲」会把当前 Boss 血量压到 50% 并立刻出招。</p>
+          <p class="helper-text">危招需半血以下；点「危·破甲重冲」会把当前 Boss 血量压到 50% 并立刻出招。「破防硬直反击」直接进入 2.2 秒五连追加。</p>
         </div>
 
         <div class="export-section">
@@ -426,6 +426,10 @@
       const DIAGONAL_AMBIGUITY = 0.30;
       const POSTURE_BREAK_CRIT = 1.5;
       const GROUND_Y = 348;
+      const STAGGER_DURATION_MS = 2200;
+      const STAGGER_MAX_HITS = 5;
+      const STAGGER_HIT_CD_MS = 140;
+      const STAGGER_HIT_DMG = [6, 7, 8, 9, 16];
 
       const STAGES = [
         {
@@ -618,6 +622,18 @@
           this.noiseBurst(0.08, 1400, 0.28);
           this.tone(420, 0.16, "sine", 0.14, 0.08, 180);
         }
+        staggerHit(step) {
+          const hz = 540 + step * 78;
+          this.tone(hz, 0.08, "triangle", 0.22, 0, hz + 90);
+          this.tone(hz * 1.5, 0.07, "sine", 0.12, 0.015);
+          this.noiseBurst(0.028, 2100, 0.16);
+        }
+        staggerFinish() {
+          this.tone(150, 0.20, "sawtooth", 0.28, 0, 48);
+          this.tone(880, 0.14, "triangle", 0.26, 0.02);
+          this.tone(1320, 0.16, "sine", 0.18, 0.05);
+          this.noiseBurst(0.07, 1600, 0.28);
+        }
         leadInTick(step) { this.tone(step === 0 ? 440 : 520, 0.07, "sine", 0.16); }
         ultNote(hz) {
           this.tone(hz, 0.15, "triangle", 0.28, 0);
@@ -652,6 +668,8 @@
         turnCount: 0,
         posture: POSTURE_MAX,
         staggerMs: 0,
+        staggerHits: 0,
+        staggerHitCdMs: 0,
         forcePatternNext: null,
         forceUnblockableNext: false,
         ambigCueMs: 0,
@@ -800,6 +818,8 @@
         state.turnCount = 0;
         state.posture = POSTURE_MAX;
         state.staggerMs = 0;
+        state.staggerHits = 0;
+        state.staggerHitCdMs = 0;
         state.forcePatternNext = null;
         state.forceUnblockableNext = false;
         state.ambigCueMs = 0;
@@ -1032,6 +1052,7 @@
       }
 
       function startUltimate(fromTestBtn = false) {
+        if (state.mode === "STAGGER") return;
         if (fromTestBtn) {
           if (state.mode === "INTRO" || state.mode === "VICTORY" || state.mode === "DEFEAT") {
             state.playerHp = PLAYER_MAX_HP;
@@ -1095,31 +1116,71 @@
         spawnPopup(state.enemy.x, state.enemy.y - 78, "架势 -1", "#fbbf24", 16);
       }
 
-      function startPlayerAttackTurn() {
-        state.mode = "PLAYER_RING";
-        state.ring.active = false;
-        state.playerRing = {
-          active: true,
-          elapsedMs: 0,
-          durationMs: Math.round(config.ringMs * 0.92),
-          visualProgress: 0,
-          judged: false
-        };
-        state.bannerText = "破防硬直！轮到你进攻！";
-        restampHeldPointer();
+      function staggerPromptText() {
+        return `「破防！连点追加攻击！(${state.staggerHits}/${STAGGER_MAX_HITS})」`;
+      }
+
+      function finishStagger() {
+        if (state.mode !== "STAGGER") return;
+        state.staggerMs = 0;
+        state.staggerHitCdMs = 0;
+        state.posture = POSTURE_MAX;
+        state.bannerText = "架势恢复！";
+        if (checkBattleEnd()) return;
+        if (state.combo >= 3) {
+          state.mode = "READY_GAP";
+          startUltimate(false);
+          return;
+        }
+        state.turnCount += 1;
+        scheduleGap(520, () => startEnemyAttack(), `${currentStage().name}重整架势…`);
       }
 
       function triggerStagger() {
         state.mode = "STAGGER";
         state.ring.active = false;
-        state.staggerMs = 780;
+        state.playerRing.active = false;
+        state.staggerMs = STAGGER_DURATION_MS;
+        state.staggerHits = 0;
+        state.staggerHitCdMs = 0;
         state.bannerText = "破防硬直！(STAGGERED)";
-        state.enemy.hurtMs = 780;
+        state.enemy.hurtMs = STAGGER_DURATION_MS;
         state.enemy.hurtHeavy = true;
         sfx.staggerShatter();
         triggerJuice(Math.round(config.hitstopMs * 1.2), Math.round(config.shakePx * 1.5), "#fde047", 0.28, 0.05, 28);
         spawnImpactWave(state.enemy.x, state.enemy.y - 8, "#fbbf24", true);
         spawnPopup(state.enemy.x, state.enemy.y - 70, "破防硬直！", "#fde047", 24);
+      }
+
+      function handleStaggerHit() {
+        if (state.mode !== "STAGGER") return;
+        if (state.staggerHits >= STAGGER_MAX_HITS) return;
+        if (state.staggerHitCdMs > 0) return;
+        state.staggerHits += 1;
+        state.staggerHitCdMs = STAGGER_HIT_CD_MS;
+        const hit = state.staggerHits;
+        const dmg = STAGGER_HIT_DMG[hit - 1];
+        const finisher = hit >= STAGGER_MAX_HITS;
+        state.enemyHp = Math.max(0, state.enemyHp - dmg);
+        state.chick.attackMs = finisher ? 340 : 220;
+        state.chick.actionDir = "right";
+        state.chick.actionMs = finisher ? 340 : 240;
+        state.enemy.hurtMs = Math.max(state.enemy.hurtMs, state.staggerMs);
+        state.enemy.hurtHeavy = true;
+        if (finisher) {
+          sfx.staggerFinish();
+          triggerJuice(90, Math.round(config.shakePx * 1.7), "#fde047", 0.38, 0.075, 42);
+          spawnHitSparks(state.enemy.x - 10, state.enemy.y - 8, "#fde047", 28);
+          spawnImpactWave(state.enemy.x - 8, state.enemy.y - 6, "#fde047", true);
+          spawnPopup(CLASH_X, CLASH_Y - 50, "破防终结！-16", "#ffffff", 24);
+        } else {
+          sfx.staggerHit(hit);
+          triggerJuice(32, Math.round(config.shakePx * 0.55), "#fde047", 0.16, 0.02, 12);
+          spawnHitSparks(state.enemy.x - 12, state.enemy.y - 6, "#fde047", 12);
+          spawnPopup(state.enemy.x, state.enemy.y - 48, `-${dmg}`, "#fef08a", 20);
+        }
+        state.bannerText = staggerPromptText();
+        if (checkBattleEnd()) return;
       }
 
       function resolvePlayerRing(grade) {
@@ -1568,6 +1629,7 @@
         }
         if (state.mode === "ENEMY_TELL" || state.mode === "READY_GAP") { handleTellOrGapInput(dir); return; }
         if (state.mode === "ENEMY_RING") { handleRingAction(dir, elapsedOverride); return; }
+        if (state.mode === "STAGGER") { handleStaggerHit(); return; }
         if (state.mode === "PLAYER_RING") { handlePlayerRingAction(elapsedOverride); return; }
         if (state.mode === "ULT_SWEEP") { handleUltTap(); return; }
         if (state.mode === "STAGE_CLEAR") { sfx.click(); proceedNextStage(); return; }
@@ -1579,6 +1641,9 @@
        * ===================================================================== */
       function update(dtMs) {
         state.clockMs += dtMs;
+        if (state.mode === "STAGGER" && state.staggerHitCdMs > 0) {
+          state.staggerHitCdMs = Math.max(0, state.staggerHitCdMs - dtMs);
+        }
         if (state.shakeMs > 0) { state.shakeMs = Math.max(0, state.shakeMs - dtMs); if (state.shakeMs === 0) state.shakeMag = 0; }
         if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dtMs * 0.0018);
         if (state.hurtVignetteAlpha > 0) state.hurtVignetteAlpha = Math.max(0, state.hurtVignetteAlpha - dtMs * 0.0022);
@@ -1643,7 +1708,8 @@
           }
         } else if (state.mode === "STAGGER") {
           state.staggerMs -= dtMs;
-          if (state.staggerMs <= 0) startPlayerAttackTurn();
+          state.enemy.hurtMs = Math.max(state.enemy.hurtMs, Math.max(0, state.staggerMs));
+          if (state.staggerMs <= 0) finishStagger();
         } else if (state.mode === "PLAYER_RING") {
           const pr = state.playerRing;
           if (!pr.active) return;
@@ -2346,6 +2412,25 @@
           ctx.fillStyle = state.ring.unblockable && (state.mode === "ENEMY_TELL" || state.mode === "ENEMY_RING") ? "#fecaca" : "#fef08a";
           ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center";
           ctx.fillText(state.bannerText, W / 2, 141);
+        }
+        if (state.mode === "STAGGER") {
+          const barW = 220, barH = 10;
+          const ratio = Math.max(0, state.staggerMs / STAGGER_DURATION_MS);
+          ctx.fillStyle = "rgba(15,23,42,0.72)";
+          roundRectPath(ctx, W / 2 - barW / 2, 430, barW, barH, 5); ctx.fill();
+          if (ratio > 0) {
+            const gw = Math.max(8, (barW - 4) * ratio);
+            const gg = ctx.createLinearGradient(W / 2 - barW / 2, 430, W / 2 + barW / 2, 430);
+            gg.addColorStop(0, "#f59e0b"); gg.addColorStop(1, "#fde047");
+            ctx.fillStyle = gg;
+            roundRectPath(ctx, W / 2 - barW / 2 + 2, 432, gw, barH - 4, 4); ctx.fill();
+          }
+          ctx.fillStyle = "rgba(15,23,42,0.78)";
+          roundRectPath(ctx, 28, 452, W - 56, 28, 14); ctx.fill();
+          ctx.fillStyle = "#fde047";
+          ctx.font = "700 13px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(staggerPromptText(), W / 2, 467);
         }
         if (state.ambigCueMs > 0) {
           ctx.fillStyle = "rgba(15,23,42,0.62)"; roundRectPath(ctx, W / 2 - 52, 430, 104, 24, 12); ctx.fill();
@@ -3163,6 +3248,9 @@
           `#define CHICK_BATTLE_TELL_MS_MIN      ${TELL_MS_MIN}`,
           `#define CHICK_BATTLE_POSTURE_CRIT_PCT ${Math.round(POSTURE_BREAK_CRIT * 100)}`,
           `#define CHICK_BATTLE_SWIPE_PX         ${SWIPE_PX}`,
+          `#define CHICK_BATTLE_STAGGER_MS       ${STAGGER_DURATION_MS}`,
+          `#define CHICK_BATTLE_STAGGER_MAX_HITS ${STAGGER_MAX_HITS}`,
+          `#define CHICK_BATTLE_STAGGER_HIT_CD_MS ${STAGGER_HIT_CD_MS}`,
           ``,
           `/* Stage 1..3 Rhythm */`,
           `#define CHICK_BATTLE_S1_FEINT_EN      ${config.feintEnabled ? 1 : 0}`,
@@ -3309,9 +3397,9 @@
           state.forceUnblockableNext = true;
           scheduleGap(280, () => startEnemyAttack(), `${currentStage().name}发动进攻！`);
         } else if (kind === "stagger") {
-          state.posture = 1;
-          state.forcePatternNext = { name: "破防试招", steps: ["lunge"] };
-          scheduleGap(280, () => startEnemyAttack(), "岩石甲虫发动进攻！");
+          state.gapNextAction = null;
+          state.combo = 0;
+          triggerStagger();
         }
       });
       el.btnRestart.addEventListener("click", () => { sfx.click(); setUltOnlyMode(false); resetStage(0, false); });
@@ -3379,6 +3467,7 @@
       }
 
       el.watchTapArea.addEventListener("pointerdown", (e) => {
+        if (state.mode === "STAGGER") { onPrimaryInput("right"); return; }
         if (!COMBAT_POINTER_MODES[state.mode]) { onPrimaryInput("right"); return; }
         swipe.active = true;
         swipe.sx = e.clientX;
@@ -3480,7 +3569,9 @@
             arenaBgReady,
             chickSheetReady,
             beetleSheetReady,
-            healPct: STAGE_HEAL_PCT
+            healPct: STAGE_HEAL_PCT,
+            staggerMs: state.staggerMs,
+            staggerHits: state.staggerHits
           };
         },
         startBattle() {
@@ -3493,15 +3584,15 @@
           startEnemyAttack();
         },
         forceStaggerSetup() {
-          state.posture = 1;
-          state.forcePatternNext = { name: "破防试招", steps: ["lunge"] };
-          startEnemyAttack();
+          triggerStagger();
         },
         perfectNow() {
           if (state.mode === "ENEMY_RING") {
             handleRingAction(state.ring.unblockable ? "left" : state.ring.expectedDir, state.ring.durationMs);
           } else if (state.mode === "PLAYER_RING") {
             handlePlayerRingAction(state.playerRing.durationMs);
+          } else if (state.mode === "STAGGER") {
+            handleStaggerHit();
           }
         },
         config,
