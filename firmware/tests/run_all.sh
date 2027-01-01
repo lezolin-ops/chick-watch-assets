@@ -43,6 +43,7 @@ clang -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-re
     $SFX_SRC \
     -lz -lm -o /tmp/chick_vec_host_asan
 /tmp/chick_vec_host_asan | tail -n 12
+"$PY" firmware/tests/anim_gate/clips.py
 
 echo ""
 echo "=== [2/5] Firmware subsystem host tests (settings_ui / panel / steps / power / weather / idle_diag / battery_log) ==="
