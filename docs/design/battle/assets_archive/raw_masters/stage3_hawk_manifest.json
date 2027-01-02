@@ -24,6 +24,8 @@
       "stage3_idle_8f:f2",
       "stage3_idle_8f:f3",
       "stage3_idle_8f:f4",
+      "stage3_idle_8f:f5",
+      "stage3_idle_8f:f6",
       "stage3_idle_8f:f7"
     ]
   },
@@ -47,7 +49,7 @@
     "resampled": false,
     "sha256": "441ba525f846164ebcc437aea89f5845727944bfb0430cffcc6eaf46a9d5092b",
     "used_by": [
-      "stage3_idle_8f:f5"
+      "stage3_blink_2f:f0"
     ]
   },
   "stage3_hawk_blink_raw": {
@@ -70,7 +72,103 @@
     "resampled": false,
     "sha256": "9442fb9d090faae27e9f9ddbe6dc8042b23d9238b76df6a4848b0b723ecbea7b",
     "used_by": [
-      "stage3_idle_8f:f6"
+      "stage3_blink_2f:f1"
+    ]
+  },
+  "stage3_hawk_vfx_gale_slash_0_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_vfx_gale_slash_0_raw.png",
+    "source": "procedural_vfx_1024",
+    "native_bbox": [
+      560,
+      126,
+      888,
+      713
+    ],
+    "content_size": [
+      328,
+      587
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Stage 3 cyan-blue & gold gale-thunder slash VFX rendered natively at 1024x1024 RGBA.",
+    "sha256": "b03a3f949944705a857779be8966f644102c762636e5d36b1dc03007b67cbc4f",
+    "used_by": [
+      "stage3_vfx_gale_slash_4f:f0"
+    ]
+  },
+  "stage3_hawk_vfx_gale_slash_1_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_vfx_gale_slash_1_raw.png",
+    "source": "procedural_vfx_1024",
+    "native_bbox": [
+      422,
+      39,
+      941,
+      968
+    ],
+    "content_size": [
+      519,
+      929
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Stage 3 cyan-blue & gold gale-thunder slash VFX rendered natively at 1024x1024 RGBA.",
+    "sha256": "51be7d396c098def853ce896d6bff508054111862225b87f831246709b7eff1e",
+    "used_by": [
+      "stage3_vfx_gale_slash_4f:f1"
+    ]
+  },
+  "stage3_hawk_vfx_gale_slash_2_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_vfx_gale_slash_2_raw.png",
+    "source": "procedural_vfx_1024",
+    "native_bbox": [
+      394,
+      38,
+      953,
+      984
+    ],
+    "content_size": [
+      559,
+      946
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Stage 3 cyan-blue & gold gale-thunder slash VFX rendered natively at 1024x1024 RGBA.",
+    "sha256": "093b21de636d2914b64d1d6d3b5b5360817c384910e535661923955458a6cb5f",
+    "used_by": [
+      "stage3_vfx_gale_slash_4f:f2"
+    ]
+  },
+  "stage3_hawk_vfx_gale_slash_3_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_vfx_gale_slash_3_raw.png",
+    "source": "procedural_vfx_1024",
+    "native_bbox": [
+      464,
+      38,
+      954,
+      960
+    ],
+    "content_size": [
+      490,
+      922
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Stage 3 cyan-blue & gold gale-thunder slash VFX rendered natively at 1024x1024 RGBA.",
+    "sha256": "2bd671a3d9ad8cff51aebc206b832977a54a3a4596aa79e0fa5c199eed5cfe7f",
+    "used_by": [
+      "stage3_vfx_gale_slash_4f:f3"
     ]
   }
 }
