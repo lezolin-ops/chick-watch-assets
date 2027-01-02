@@ -115,6 +115,7 @@ const UI_EN: Record<string, string> = {
   "必杀收尾 · 回归1阶": "FINISHER · STAGE 1",
   "气浪震退! 架势 -1": "SHOCKWAVE! Posture -1",
   "风雷震退! 架势 -1.5": "GALE SHOCKWAVE! Posture -1.5",
+  "暴击!": "CRIT!",
   "青岚破势! 架势 -1.5": "GALE BREAK! Posture -1.5",
   "青岚破势! 架势 -2": "GALE BREAK! Posture -2",
   "风雷追斩! -10": "GALE SLASH! -10",
@@ -285,6 +286,37 @@ export function mountPr5(hostCanvas: HTMLCanvasElement, onChange: () => void): P
       const RING_START_R = 92;
       const RING_TARGET_R = 30;
       const PLAYER_MAX_HP = 80;
+      // Four-stat single source of truth (HP / ATK / DEF / AGI); CRIT rate is derived directly from AGI.
+      const FORM_STATS: Record<number, { hp: number; atk: number; def: number; defPct: number; agi: number; agiPerfectMs: number }> = {
+        1: { hp: 80,  atk: 16, def: 8,  defPct: 0.00, agi: 10, agiPerfectMs: 0  },
+        2: { hp: 95,  atk: 20, def: 14, defPct: 0.15, agi: 15, agiPerfectMs: 8  },
+        3: { hp: 115, atk: 26, def: 22, defPct: 0.25, agi: 22, agiPerfectMs: 16 },
+      };
+      const formStats = (f = chickForm) => FORM_STATS[f] || FORM_STATS[1];
+      const playerMaxHp = (f = chickForm) => formStats(f).hp;
+      const formCritPct = (f = chickForm) => Math.round(formStats(f).agi * 1.25);
+      const effectivePerfectMs = () => config.perfectMs + formStats().agiPerfectMs;
+      function applyDefReduction(rawDmg: number) {
+        if (rawDmg <= 0) return 0;
+        return Math.max(1, Math.round(rawDmg * (1 - formStats().defPct)));
+      }
+      function rollCrit(dmg: number, bonusPct = 0): { dmg: number; crit: boolean } {
+        if (dmg <= 0) return { dmg: 0, crit: false };
+        const chance = Math.min(95, formCritPct() + bonusPct);
+        if (Math.random() * 100 < chance) {
+          return { dmg: Math.max(1, Math.round(dmg * 1.5)), crit: true };
+        }
+        return { dmg, crit: false };
+      }
+      function syncPlayerHpForForm(prevForm: number, nextForm: number) {
+        const prevMax = playerMaxHp(prevForm);
+        const nextMax = playerMaxHp(nextForm);
+        if (nextMax > prevMax) {
+          state.playerHp = Math.min(nextMax, state.playerHp + (nextMax - prevMax));
+        } else {
+          state.playerHp = Math.min(nextMax, state.playerHp);
+        }
+      }
       const PERFECT_COUNTER_DMG = 10;
       const GOOD_COUNTER_DMG = 7;
       const DANGER_ATTACK_DMG = 28;
@@ -1263,7 +1295,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         s2Clear();
         state.chipPending = []; state.chipFx = []; state.chipMove.age = 9999;
         state.stageIndex = stageIdx;
-        state.playerHp = PLAYER_MAX_HP;
+        state.playerHp = playerMaxHp();
         state.enemyHp = STAGES[stageIdx].maxHp;
         state.combo = 0;
         state.maxCombo = 0;
@@ -1714,7 +1746,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           if (state.mode === "INTRO" || state.mode === "VICTORY" || state.mode === "DEFEAT") {
             state.battleMs = 0;
             state.bossBattleMs = 0;
-            state.playerHp = PLAYER_MAX_HP;
+            state.playerHp = playerMaxHp();
             state.enemyHp = currentStage().maxHp;
           }
           if (state.enemyHp <= 93) state.enemyHp = currentStage().maxHp;
@@ -1824,7 +1856,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
             resolveRing("UNBLOCKABLE_HIT", dir);
             return;
           }
-          resolveRing(absDt <= config.perfectMs ? "PERFECT" : "GOOD", dir);
+          resolveRing(absDt <= effectivePerfectMs() ? "PERFECT" : "GOOD", dir);
           return;
         }
 
@@ -1833,7 +1865,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           resolveRing("WRONG_DIR", dir);
           return;
         }
-        resolveRing(absDt <= config.perfectMs ? "PERFECT" : "GOOD", dir);
+        resolveRing(absDt <= effectivePerfectMs() ? "PERFECT" : "GOOD", dir);
       }
 
       function handleTellOrGapInput(dir = "right") {
@@ -1843,8 +1875,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       }
 
       function chickDamage(base) {
-        let d = base;
-        if (chickForm === 3) d = Math.max(1, Math.round(d * 1.30));
+        let d = Math.max(1, Math.round(base * (formStats().atk / 16)));
         if (state.bossVulnerableTurns > 0) d = Math.max(1, Math.round(d * 1.35));
         return d;
       }
@@ -1853,8 +1884,14 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (state.bossVulnerableTurns > 0) state.bossVulnerableTurns -= 1;
       }
 
-      function staggerMaxHits() { return state.staggerChip === "claw_flurry" ? 7 : STAGGER_MAX_HITS; }
-      function staggerCooldown() { return state.staggerChip === "claw_flurry" ? 105 : STAGGER_HIT_CD_MS; }
+      function staggerMaxHits() {
+        const base = state.staggerChip === "claw_flurry" ? 7 : STAGGER_MAX_HITS;
+        return chickForm === 3 ? base + 1 : base;
+      }
+      function staggerCooldown() {
+        const base = state.staggerChip === "claw_flurry" ? 105 : STAGGER_HIT_CD_MS;
+        return chickForm === 3 ? Math.round(base * 0.80) : chickForm === 2 ? Math.round(base * 0.90) : base;
+      }
       function ultWeaknessMatch(stage = state.stageIndex, ult = config.ultId) {
         return !!BOSS_WEAKNESS[stage] && BOSS_WEAKNESS[stage].ult === ult;
       }
@@ -2105,9 +2142,9 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (state.mode !== "STAGGER" || state.staggerHealed) return;
         if (state.staggerMs <= 0) return;
         state.staggerHealed = true;
-        const heal = Math.round(PLAYER_MAX_HP * 0.20);
+        const heal = Math.round(playerMaxHp() * 0.20);
         const before = state.playerHp;
-        state.playerHp = Math.min(PLAYER_MAX_HP, state.playerHp + heal);
+        state.playerHp = Math.min(playerMaxHp(), state.playerHp + heal);
         const gained = state.playerHp - before;
         sfx.stageClear();
         haptic([18, 40, 18], 3);
@@ -2208,7 +2245,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           resolvePlayerRing(dt < -config.goodMs ? "EARLY" : "MISS");
           return;
         }
-        resolvePlayerRing(absDt <= config.perfectMs ? "PERFECT" : "GOOD");
+        resolvePlayerRing(absDt <= effectivePerfectMs() ? "PERFECT" : "GOOD");
       }
 
       function enemyHitDamage(r, heavyUnblockable = false) {
@@ -2316,7 +2353,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (!af.active || af.struck || af.missed) return;
         const absDt = Math.abs(af.elapsedMs - af.targetMs);
         if (absDt <= config.goodMs + 25) {
-          const isPerf = absDt <= config.perfectMs + 20;
+          const isPerf = absDt <= effectivePerfectMs() + 20;
           af.struck = true;
           s2Action("attack", 280);
           s2Slash(112, 55);
@@ -2547,8 +2584,13 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           state.perfectCount += 1;
           shredPosture();
           const isPatternFinisher = r.pecksRemaining === 0 && nextPerfectCount >= r.stepTotal;
-          const dmg = stage2PerfectDamage(applyActionChip(grade, dir, chickDamage(PERFECT_COUNTER_DMG)), true);
+          const rawDmg = stage2PerfectDamage(applyActionChip(grade, dir, chickDamage(PERFECT_COUNTER_DMG)), true);
+          const { dmg, crit } = rollCrit(rawDmg, 10);
           state.enemyHp = Math.max(0, state.enemyHp - dmg);
+          if (crit) {
+            spawnPopup(state.enemy.x + s1EnemyOffset().x - 28, state.enemy.y + s1EnemyOffset().y - 62, "暴击!", "#fb7185", 22);
+            spawnHitSparks(state.enemy.x, state.enemy.y - 12, "#fb7185", 16);
+          }
           state.chick.actionDir = dir;
           state.chick.actionMs = 340;
           state.chick.attackMs = 300;
@@ -2622,7 +2664,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         } else {
           // 受击只扣除体力，保留已积累的连击点。
           const heavy = grade === "UNBLOCKABLE_HIT";
-          const dmg = enemyHitDamage(r, heavy);
+          const dmg = applyDefReduction(enemyHitDamage(r, heavy));
           state.playerHp = Math.max(0, state.playerHp - dmg);
           if ((chickForm === 2 || chickForm === 3) && !chickFormLock2 && !chickFormLock3) drainStage2Energy(chickForm === 3 ? 0.6 : 0.5);
           haptic(heavy || r.unblockable ? [60, 30, 90] : 75, 9);
@@ -2695,8 +2737,12 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           const segments = ULTS[config.ultId].damage;
           const before = segments.slice(0, u.hits - 1).reduce((a, b) => a + b, 0);
           const scaled = (v: number) => v > 0 ? ultDamage(v) : 0;
-          const seg = scaled(before + segments[u.hits - 1]) - scaled(before);
+          const rawSeg = scaled(before + segments[u.hits - 1]) - scaled(before);
+          const { dmg: seg, crit: ultCrit } = rollCrit(rawSeg, bestIdx === 2 ? 10 : 0);
           state.enemyHp = Math.max(0, state.enemyHp - seg);
+          if (ultCrit) {
+            spawnPopup(state.enemy.x + s1EnemyOffset().x - 36, state.enemy.y + s1EnemyOffset().y - 68, "暴击!", "#fb7185", 23);
+          }
           if (u.hits === 1 && ultWeaknessMatch()) spawnPopup(state.enemy.x + s1EnemyOffset().x - 72, state.enemy.y + s1EnemyOffset().y - 44, "克制!", "#fde047", 21);
           const finisher = bestIdx === 2;
           haptic(bestIdx === 0 ? 24 : bestIdx === 1 ? 30 : [45, 30, 80], bestIdx === 2 ? 11 : 7);
@@ -2800,9 +2846,9 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         syncBattleClock();
         state.bossBattleMs = 0;
         state.chipPending = []; state.chipFx = []; state.chipMove.age = 9999;
-        const heal = Math.round(PLAYER_MAX_HP * (STAGE_HEAL_PCT / 100));
+        const heal = Math.round(playerMaxHp() * (STAGE_HEAL_PCT / 100));
         state.stageIndex += 1;
-        state.playerHp = Math.min(PLAYER_MAX_HP, state.playerHp + heal);
+        state.playerHp = Math.min(playerMaxHp(), state.playerHp + heal);
         state.enemyHp = currentStage().maxHp;
         state.bossFlashMs = 0;
         state.hitFx = [];
@@ -2892,8 +2938,10 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
             if (p.life <= 0) state.particles.splice(i, 1);
           }
           if (!evolveFx.morphed && evolveFx.elapsed >= 1060) {
+            const prevF = chickForm;
             evolveFx.morphed = true;
             chickForm = evolveTargetForm;
+            syncPlayerHpForForm(prevF, chickForm);
             stage2PerfectCount = 0;
             evolvedThisBattle = true;
             sfx.evolveChirp();
@@ -3976,7 +4024,10 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         stage2PerfectCount = 0;
         if (next === 1) evolvedThisBattle = false;
         if (next !== chickForm) {
+          const prevF = chickForm;
           chickForm = next;
+          syncPlayerHpForForm(prevF, next);
+          if (state.mode === "INTRO") state.playerHp = playerMaxHp(next);
           if (next === 3 && state.combo < 3) state.combo = 3;
           haptic(12, 1);
         }
@@ -4134,7 +4185,9 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
 
       function revertToStage1(reasonText: string) {
         if ((chickForm !== 2 && chickForm !== 3) || (chickForm === 2 && chickFormLock2) || (chickForm === 3 && chickFormLock3)) return;
+        const prevF = chickForm;
         chickForm = 1;
+        syncPlayerHpForForm(prevF, 1);
         evolvedThisBattle = false;
         stage2PerfectCount = 0;
         state.combo = 0;
@@ -4151,6 +4204,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           state.combo = Math.max(0, +(state.combo - amount).toFixed(1));
           if (state.combo <= 0) {
             chickForm = 2;
+            syncPlayerHpForForm(3, 2);
             stage2PerfectCount = 0;
             state.combo = 1.5;
             s2Clear();
@@ -7463,9 +7517,10 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           ctx.strokeStyle = "rgba(255,240,211,0.78)"; ctx.lineWidth = 1.25;
           ctx.beginPath(); ctx.arc(58, 456, 19.375, 0, Math.PI * 2); ctx.stroke();
 
-          const pRatio = Math.max(0, state.playerHp / PLAYER_MAX_HP);
+          const curMaxHp = playerMaxHp();
+          const pRatio = Math.max(0, state.playerHp / curMaxHp);
           hudText("HP", 86, 442, "left", numFont);
-          hudText(state.playerHp + "/" + PLAYER_MAX_HP, 232, 442, "right", numFont);
+          hudText(state.playerHp + "/" + curMaxHp, 232, 442, "right", numFont);
           hudBar(86, 451, 146, 10, pRatio, pRatio > 0.35 ? "#82b96b" : "#dfa04f");
 
           const energyGap = 5, energyW = (146 - 2 * energyGap) / 3, energyY = 465, energyH = 10, energySkew = 5;
@@ -10116,7 +10171,7 @@ export default function App() {
       </div>
 <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 auto" }}>
-          <div role="group" aria-label={tr("小鸡形态切换")} style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 5, marginBottom: 8 }}>
+          <div role="group" aria-label={tr("小鸡形态切换")} style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 5, marginBottom: 4 }}>
             <span style={{ fontSize: 12, color: theme.text.secondary, marginRight: 3 }}>{snap && snap.chickForm === 3 ? tr("青岚战鹰") : snap && snap.chickForm === 2 ? tr("青芽小斗鸡") : tr("原始小鸡 · 战中进化")}</span>
             {[1, 2, 3].map((f: number) => {
               const selected = (snap ? snap.chickForm : 1) === f;
@@ -10126,6 +10181,24 @@ export default function App() {
               );
             })}
           </div>
+          {(() => {
+            const cf = snap ? snap.chickForm : 1;
+            const st = cf === 3
+              ? { hp: 115, atk: 26, def: 22, agi: 22 }
+              : cf === 2
+              ? { hp: 95, atk: 20, def: 14, agi: 15 }
+              : { hp: 80, atk: 16, def: 8, agi: 10 };
+            const crit = Math.round(st.agi * 1.25);
+            return (
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginBottom: 8, fontSize: 11, color: theme.text.secondary, fontFamily: theme.font.mono }}
+                   title={lang === "en" ? `AGI derives ${crit}% CRIT, faster stagger flurry & wider Perfect window` : `敏捷派生 ${crit}% 暴击率、更高破防攻速与更宽精准判定`}>
+                <span>HP <b>{st.hp}</b></span>
+                <span>{lang === "en" ? "ATK" : "攻"} <b>{st.atk}</b></span>
+                <span>{lang === "en" ? "DEF" : "防"} <b>{st.def}</b></span>
+                <span>{lang === "en" ? "AGI" : "敏"} <b>{st.agi}</b> <span style={{ opacity: 0.75 }}>({crit}%{lang === "en" ? "CRIT" : "暴"})</span></span>
+              </div>
+            );
+          })()}
           <div style={{ position: "relative", width: 410, maxWidth: "100%" }}>
             <canvas
               ref={canvasRef}
