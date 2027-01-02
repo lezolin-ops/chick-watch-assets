@@ -286,16 +286,16 @@ export function mountPr5(hostCanvas: HTMLCanvasElement, onChange: () => void): P
       const RING_START_R = 92;
       const RING_TARGET_R = 30;
       const PLAYER_MAX_HP = 80;
-      // Four-stat single source of truth (HP / ATK / DEF / AGI); CRIT rate is derived directly from AGI.
-      const FORM_STATS: Record<number, { hp: number; atk: number; def: number; defPct: number; agi: number; agiPerfectMs: number }> = {
-        1: { hp: 80,  atk: 16, def: 8,  defPct: 0.00, agi: 10, agiPerfectMs: 0  },
-        2: { hp: 95,  atk: 20, def: 14, defPct: 0.15, agi: 15, agiPerfectMs: 8  },
-        3: { hp: 115, atk: 26, def: 22, defPct: 0.25, agi: 22, agiPerfectMs: 16 },
+      // Four-stat single source of truth (HP / ATK / DEF / AGI); CRIT rate & flurry speed derive from AGI.
+      // Perfect timing window stays invariant across all forms to preserve rhythm muscle memory.
+      const FORM_STATS: Record<number, { hp: number; atk: number; def: number; defPct: number; agi: number }> = {
+        1: { hp: 80,  atk: 16, def: 8,  defPct: 0.00, agi: 10 },
+        2: { hp: 95,  atk: 20, def: 14, defPct: 0.15, agi: 15 },
+        3: { hp: 115, atk: 26, def: 22, defPct: 0.25, agi: 22 },
       };
       const formStats = (f = chickForm) => FORM_STATS[f] || FORM_STATS[1];
       const playerMaxHp = (f = chickForm) => formStats(f).hp;
       const formCritPct = (f = chickForm) => Math.round(formStats(f).agi * 1.25);
-      const effectivePerfectMs = () => config.perfectMs + formStats().agiPerfectMs;
       function applyDefReduction(rawDmg: number) {
         if (rawDmg <= 0) return 0;
         return Math.max(1, Math.round(rawDmg * (1 - formStats().defPct)));
@@ -1856,7 +1856,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
             resolveRing("UNBLOCKABLE_HIT", dir);
             return;
           }
-          resolveRing(absDt <= effectivePerfectMs() ? "PERFECT" : "GOOD", dir);
+          resolveRing(absDt <= config.perfectMs ? "PERFECT" : "GOOD", dir);
           return;
         }
 
@@ -1865,7 +1865,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           resolveRing("WRONG_DIR", dir);
           return;
         }
-        resolveRing(absDt <= effectivePerfectMs() ? "PERFECT" : "GOOD", dir);
+        resolveRing(absDt <= config.perfectMs ? "PERFECT" : "GOOD", dir);
       }
 
       function handleTellOrGapInput(dir = "right") {
@@ -2245,7 +2245,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           resolvePlayerRing(dt < -config.goodMs ? "EARLY" : "MISS");
           return;
         }
-        resolvePlayerRing(absDt <= effectivePerfectMs() ? "PERFECT" : "GOOD");
+        resolvePlayerRing(absDt <= config.perfectMs ? "PERFECT" : "GOOD");
       }
 
       function enemyHitDamage(r, heavyUnblockable = false) {
@@ -2353,7 +2353,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (!af.active || af.struck || af.missed) return;
         const absDt = Math.abs(af.elapsedMs - af.targetMs);
         if (absDt <= config.goodMs + 25) {
-          const isPerf = absDt <= effectivePerfectMs() + 20;
+          const isPerf = absDt <= config.perfectMs + 20;
           af.struck = true;
           s2Action("attack", 280);
           s2Slash(112, 55);
@@ -10191,7 +10191,7 @@ export default function App() {
             const crit = Math.round(st.agi * 1.25);
             return (
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginBottom: 8, fontSize: 11, color: theme.text.secondary, fontFamily: theme.font.mono }}
-                   title={lang === "en" ? `AGI derives ${crit}% CRIT, faster stagger flurry & wider Perfect window` : `敏捷派生 ${crit}% 暴击率、更高破防攻速与更宽精准判定`}>
+                   title={lang === "en" ? `AGI derives ${crit}% CRIT & faster stagger flurry (timing window stays invariant)` : `敏捷派生 ${crit}% 暴击率与更高破防攻速（精准判定窗恒定不变）`}>
                 <span>HP <b>{st.hp}</b></span>
                 <span>{lang === "en" ? "ATK" : "攻"} <b>{st.atk}</b></span>
                 <span>{lang === "en" ? "DEF" : "防"} <b>{st.def}</b></span>
