@@ -3692,7 +3692,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         return true;
       }
       function s1BeetleFrame() {
-        if (state.mode === "STAGGER") {
+        if (state.enemyHp <= 0 || state.mode === "STAGGER") {
           const loop = 2 + (Math.floor(state.clockMs / 140) % 4);
           return { key: "beetleHurt", frame: loop };
         }
