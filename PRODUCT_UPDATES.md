@@ -15,7 +15,7 @@
   - 完整三层战斗美术归档入库 `docs/design/battle/assets_archive/`：`raw_masters/` 为原始抠图母版（含 `originals/`），`hd_2x_master/` 为 2× HD 母版，`hd_2x_master/watch_1x/` 为 1× 手表序列帧。既有 `docs/battle_canvas_assets/` 与 `docs/battle_prototype.canvas.tsx` 未改动。
   - `PRODUCT_UPDATES.md` 保留 `main` 与三个分支的全部既有条目。PR #2/#3/#4 当初各自记为 PU-128，合流后原文仍保留，编号未改写。
 - **原因或依据**：用户要求收尾合流，把剩余非草稿 PR 与完整三层战斗素材一次带入 `main`。
-- **状态**：**已实现（待验收）**。主机全量回归结果以本次 PR 说明为准；未刷真机。
+- **状态**：**已实现（待验收）**。2027-01-02 在 Linux 主机跑通 `sh firmware/tests/run_all.sh`：核心 ASan/UBSan 全绿、性能单测与 BSP 补丁全绿、7 个子系统全绿、视觉回归 `15 PASS, 2 WARN, 0 FAIL`（16/17 的 WARN 与同一 Linux 环境下的 `main` 一致）、HIL 单测 7/7；本环境无 ESP-IDF 构建产物、无 USB 手表，固件编译与真机 HIL 为 SKIP。未刷真机。
 - **相关文件**：`docs/design/battle/assets_archive/`、`docs/design/wardrobe/`、`firmware/main/chick_vec/`、`firmware/CHICK_VEC.md`、`PRODUCT_UPDATES.md`。
 
 ### PU-135 · 2027-01-02 · 功能 · 同步手表对战 Canvas 原型（2 阶进化、三向必杀 QTE 与对角 HUD）
