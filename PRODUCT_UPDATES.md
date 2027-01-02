@@ -7,6 +7,17 @@
 ## 更新记录
 
 
+### PU-136 · 2027-01-02 · 工程收口 · 合并 PR #2/#3/#4 并入库三层战斗素材归档
+
+- **具体变化**：
+  - 将仍未合入 `main` 的 PR #3（衣橱清理贴片、`base_45/`、`HANDOFF_WEAR_45.md`、`clean_wardrobe_sprites.py`）、PR #2（帧剖析开关、按需 CBG PSRAM、低活动降频、BSP 2.0.0 补丁）和 PR #4（抓蝴蝶/拍萤火虫预判顶点、方向、金蝶/蜜蜂、假动作、顿帧与音效）收口到同一条 `main` 基线。
+  - `chick_scene.c` 与 `firmware/CHICK_VEC.md` 同时保留 PR #2 的性能/降频/按需背景改动，以及 PR #4 的抓虫街机手感改动。
+  - 完整三层战斗美术归档入库 `docs/design/battle/assets_archive/`：`raw_masters/` 为原始抠图母版（含 `originals/`），`hd_2x_master/` 为 2× HD 母版，`hd_2x_master/watch_1x/` 为 1× 手表序列帧。既有 `docs/battle_canvas_assets/` 与 `docs/battle_prototype.canvas.tsx` 未改动。
+  - `PRODUCT_UPDATES.md` 保留 `main` 与三个分支的全部既有条目。PR #2/#3/#4 当初各自记为 PU-128，合流后原文仍保留，编号未改写。
+- **原因或依据**：用户要求收尾合流，把剩余非草稿 PR 与完整三层战斗素材一次带入 `main`。
+- **状态**：**已实现（待验收）**。主机全量回归结果以本次 PR 说明为准；未刷真机。
+- **相关文件**：`docs/design/battle/assets_archive/`、`docs/design/wardrobe/`、`firmware/main/chick_vec/`、`firmware/CHICK_VEC.md`、`PRODUCT_UPDATES.md`。
+
 ### PU-135 · 2027-01-02 · 功能 · 同步手表对战 Canvas 原型（2 阶进化、三向必杀 QTE 与对角 HUD）
 
 - **用户可见变化**（`docs/battle_prototype.canvas.tsx`，既有 `docs/battle_prototype.html` 保持不动）：

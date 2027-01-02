@@ -1,0 +1,344 @@
+{
+  "stage1_chick_idle_raw": {
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/0d1e13c8a54a24ff87be70440464859a33de7b26074b7d04c3180fbbf6110f4c.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage1_chick_idle_raw_original.jpg",
+    "native_crop": [
+      192,
+      78,
+      822,
+      896
+    ],
+    "offset": [
+      197,
+      103
+    ],
+    "content_size": [
+      630,
+      818
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false
+  },
+  "stage1_chick_guard_open_raw": {
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/5cb4b3bbda6838f2aff649ade3a89719da5bbca347c76d5c70b1fff3d74d2c73.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage1_chick_guard_open_raw_original.jpg",
+    "native_crop": [
+      154,
+      118,
+      912,
+      900
+    ],
+    "offset": [
+      133,
+      121
+    ],
+    "content_size": [
+      758,
+      782
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false
+  },
+  "stage1_chick_guard_raw": {
+    "source": "/workspace/guard_v2/gen_c.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage1_chick_guard_raw_original.jpg",
+    "native_crop": [
+      208,
+      131,
+      896,
+      901
+    ],
+    "offset": [
+      168,
+      127
+    ],
+    "content_size": [
+      688,
+      770
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/guard_v2/gen_c_cut.png"
+  },
+  "stage1_chick_attack_raw": {
+    "source": "/workspace/boss_art/stage1_painted_master/src/chick_attack_src.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage1_chick_attack_raw_original.jpg",
+    "native_crop": [
+      12,
+      12,
+      706,
+      829
+    ],
+    "offset": [
+      165,
+      103
+    ],
+    "content_size": [
+      694,
+      817
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/boss_art/stage1_painted_master/src/chick_attack.png"
+  },
+  "stage1_chick_hurt_raw": {
+    "source": "/workspace/boss_art/stage1_painted_master/src/chick_hurt_src.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage1_chick_hurt_raw_original.jpg",
+    "native_crop": [
+      12,
+      12,
+      674,
+      827
+    ],
+    "offset": [
+      181,
+      104
+    ],
+    "content_size": [
+      662,
+      815
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/boss_art/stage1_painted_master/src/chick_hurt.png"
+  },
+  "beetle_idle_raw": {
+    "source": "/workspace/beetle_painted_proof/beetle_generated_painted.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/beetle_idle_raw_original.jpg",
+    "native_crop": [
+      12,
+      12,
+      494,
+      403
+    ],
+    "offset": [
+      271,
+      316
+    ],
+    "content_size": [
+      482,
+      391
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/boss_art/stage1_painted_master/src/beetle_idle.png"
+  },
+  "beetle_windup_raw": {
+    "source": "/workspace/beetle_painted_proof/beetle_generated_painted.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/beetle_windup_raw_original.jpg",
+    "native_crop": [
+      12,
+      12,
+      514,
+      374
+    ],
+    "offset": [
+      261,
+      331
+    ],
+    "content_size": [
+      502,
+      362
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/boss_art/stage1_painted_master/src/beetle_windup.png"
+  },
+  "beetle_attack_raw": {
+    "source": "/workspace/boss_art/stage1_painted_master/src/beetle_attack_src.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/beetle_attack_raw_original.jpg",
+    "native_crop": [
+      12,
+      12,
+      716,
+      468
+    ],
+    "offset": [
+      160,
+      284
+    ],
+    "content_size": [
+      704,
+      456
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/boss_art/stage1_painted_master/src/beetle_attack.png"
+  },
+  "beetle_stagger_raw": {
+    "source": "/workspace/boss_art/stage1_painted_master/src/beetle_flip_src.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/beetle_stagger_raw_original.jpg",
+    "native_crop": [
+      12,
+      12,
+      578,
+      621
+    ],
+    "offset": [
+      229,
+      207
+    ],
+    "content_size": [
+      566,
+      609
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/boss_art/stage1_painted_master/src/beetle_flip.png"
+  },
+  "beetle_roll_raw": {
+    "source": "/workspace/stage1_fix/roll_gen.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/beetle_roll_raw_original.jpg",
+    "native_crop": [
+      6,
+      10,
+      279,
+      276
+    ],
+    "offset": [
+      375,
+      379
+    ],
+    "content_size": [
+      273,
+      266
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/stage1_fix/roll_src_0.png"
+  },
+  "beetle_roll_1_raw": {
+    "source": "/workspace/stage1_fix/roll_gen.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/beetle_roll_1_raw_original.jpg",
+    "native_crop": [
+      4,
+      12,
+      273,
+      279
+    ],
+    "offset": [
+      377,
+      378
+    ],
+    "content_size": [
+      269,
+      267
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/stage1_fix/roll_src_1.png"
+  },
+  "beetle_roll_2_raw": {
+    "source": "/workspace/stage1_fix/roll_gen.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/beetle_roll_2_raw_original.jpg",
+    "native_crop": [
+      7,
+      11,
+      270,
+      279
+    ],
+    "offset": [
+      380,
+      378
+    ],
+    "content_size": [
+      263,
+      268
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/stage1_fix/roll_src_2.png"
+  },
+  "beetle_roll_3_raw": {
+    "source": "/workspace/stage1_fix/roll_gen.jpg",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/beetle_roll_3_raw_original.jpg",
+    "native_crop": [
+      5,
+      12,
+      272,
+      278
+    ],
+    "offset": [
+      378,
+      379
+    ],
+    "content_size": [
+      267,
+      266
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "clean_cutout_source": "/workspace/stage1_fix/roll_src_3.png"
+  },
+  "bg_forest_base_raw": {
+    "source": "/workspace/boss_art/batch2_master/work/forest_gen_a.jpg",
+    "archive_size": [
+      864,
+      1152
+    ],
+    "resampled": false
+  },
+  "bg_forest_base_graded_raw": {
+    "source": "/workspace/boss_art/raw_masters/bg_forest_base_raw.png",
+    "archive_size": [
+      864,
+      1058
+    ],
+    "note": "Original crop and color grading at native source resolution"
+  },
+  "bg_forest_sunbeams_raw": {
+    "source": "/workspace/boss_art/batch2_master/work/bg.py",
+    "archive_size": [
+      1640,
+      2008
+    ],
+    "note": "Procedural original 1640x2008 rendering"
+  },
+  "stage1_chick_blink_raw": {
+    "source": "/workspace/boss_art/raw_masters/stage1_chick_idle_raw.png",
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "note": "Closed eyes derived from native idle pose"
+  }
+}
