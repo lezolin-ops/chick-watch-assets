@@ -110,6 +110,19 @@
 - **状态**：**已实现（待真机验收）**。主机回归见本任务 PR；电池态电流与真机 FPS 待实测。
 - **相关文件**：`firmware/main/chick_vec/chick_frame_prof.*`、`chick_tick_policy.h`、`chick_bg.*`、`chick_scene.c`、`watch_clock.c`、`firmware/patches/fixed_portrait_memory.patch`、`firmware/tools/apply_bsp_patches.sh`、`firmware/tests/chick_vec/test_perf.c`、`firmware/tests/bsp_patches/`。
 
+### PU-128 · 2026-12-31 · 体验打磨 · 抓蝴蝶/拍萤火虫改为预判顶点判定、方向技巧与风险目标
+
+- **用户可见变化（`chick_catch.h` + `chick_catch_view.h` + `chick_fsm` + `chick_sfx`）**：
+  - 去掉甜区减速，基础角速度改为 `1.65 + combo×0.30`（夜间萤火虫再 ×0.92）。扑翅收紧为 `420ms`，前 `14%`（约 `59ms`）微蹲蓄力，**判定顶点 `175ms`**；`0–175ms` 虫子继续沿真实轨道飞行，顶点才结算命中，需要提前量。
+  - 点击横坐标决定扑向：距小鸡中心 `≥18px` 时朝点击侧扑出；点在中心附近则默认朝向虫子。点错方向仍会朝该侧扑出，并在顶点自然落空。
+  - 命中改为相对嘴尖前探点 `lunge_x = pet_x + dir×14×scale` 的椭圆窗，并随连击缩小；`d≤0.48` 为 Perfect，`0.48<d≤1.0` 为 Good。
+  - 连击 `≥1` 后出现高速金蝴蝶（15%，速度 ×1.38，命中 +2 分、金色粒子加倍）与蜜蜂/夜蜂（20%，停留 `3800ms` 后自行飞走并保留连击；`combo==0` 不出现、不连续两只）。飞 bee 期间扑咬触发 `CHICK_CATCH_EV_STUNG`：连击清零、`misses++`，复用惊讶表情。
+  - 连击 `≥2` 后每 `1.6–2.4s` 触发 `320ms` 假动作：60% 突然加速 ×1.75，40% 停顿 `120ms` 后反向。
+  - 命中顶点进入 `70ms` 顿帧，结束后 Perfect 爆 12 粒金白星、Good 爆 8 粒；连击音高按 `1.00/1.06/1.12/1.19/1.26` 递升，Perfect 叠加双高音叮，被蛰播放低鸣撞击。
+- **验证**：主机 ASan/UBSan `-Werror` 新增预判/方向/分级/蜂/金蝶/假动作/顿帧与音效断言并通过；视觉回归抓虫场景 10/11 因飞行速度变化更新基线。真机手感待上手验收。
+- **验收状态**：**已实现（待验收）**。
+- **相关文件**：`firmware/main/chick_vec/chick_catch.h`、`chick_catch_view.h`、`chick_fsm.h/.c`、`chick_scene.c`、`chick_sfx.h/.c`、`firmware/tests/chick_vec/test_host.c`、`firmware/tests/visual_regression/baseline/frames/10_catch_butterfly.png`、`11_night_catch_firefly.png`。
+
 ### PU-127 · 2026-12-27 · 功能 · 固件与模拟器接入设置页「小鸡衣橱」与 4 套日常装正面/侧身实时换装
 
 - **用户可见新能力**：
