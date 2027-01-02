@@ -2689,9 +2689,12 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           const dmg = applyDefReduction(enemyHitDamage(r, heavy));
           state.playerHp = Math.max(0, state.playerHp - dmg);
           if (!wasLowHp && isLowHpAwaken()) {
-            spawnPopup(state.chick.x + 12, state.chick.y - 78, "破晓燃魂!", "#fb7185", 21);
-            spawnParticles(state.chick.x, state.chick.y - 16, "#fb7185", 16, 3.2);
-            spawnParticles(state.chick.x, state.chick.y - 16, "#fde047", 12, 2.8);
+            spawnImpactWave(state.chick.x + 8, state.chick.y - 16, "#fb7185", true);
+            spawnPopup(state.chick.x + 12, state.chick.y - 84, "破晓燃魂!", "#fb7185", 24);
+            spawnParticles(state.chick.x, state.chick.y - 16, "#ef4444", 22, 4.0);
+            spawnParticles(state.chick.x, state.chick.y - 16, "#fde047", 18, 3.6);
+            state.flashColor = "#fecdd3";
+            state.flashAlpha = Math.max(state.flashAlpha, 0.28);
           }
           if ((chickForm === 2 || chickForm === 3) && !chickFormLock2 && !chickFormLock3) drainStage2Energy(chickForm === 3 ? 0.6 : 0.5);
           haptic(heavy || r.unblockable ? [60, 30, 90] : 75, 9);
@@ -5471,19 +5474,40 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         // Keep Chick shadow pinned on the ground plane (never flies up or tilts with jump/launch/rot)
         if (!isAvatar) {
           if (isLowHpAwaken() && !evolveFx.active && state.mode !== "DEFEAT") {
-            // Subtle warm crimson-gold Dawn Spirit embers around grounded feet
+            // Vivid Dawn Spirit flame-gold aura & rising flame wisps behind the character
             const tSec = state.clockMs / 1000;
             ctx.save();
             ctx.translate(x + dx, y);
-            const pGlow = 0.5 + 0.5 * Math.sin(tSec * 6.5);
-            const rg = ctx.createRadialGradient(0, 26, 6, 0, 26, 46);
-            rg.addColorStop(0, "rgba(251, 113, 133, " + (0.20 + 0.12 * pGlow).toFixed(3) + ")");
-            rg.addColorStop(0.6, "rgba(251, 191, 36, " + (0.10 + 0.06 * pGlow).toFixed(3) + ")");
-            rg.addColorStop(1, "rgba(251, 113, 133, 0)");
+            const pGlow = 0.5 + 0.5 * Math.sin(tSec * 7.2);
+            // Vertical flame-gold back aura behind body
+            const bodyG = ctx.createRadialGradient(0, -24, 10, 0, -24, 72);
+            bodyG.addColorStop(0, "rgba(251, 146, 60, " + (0.30 + 0.14 * pGlow).toFixed(3) + ")");
+            bodyG.addColorStop(0.55, "rgba(239, 68, 68, " + (0.22 + 0.10 * pGlow).toFixed(3) + ")");
+            bodyG.addColorStop(1, "rgba(239, 68, 68, 0)");
+            ctx.fillStyle = bodyG;
+            ctx.beginPath();
+            ctx.ellipse(0, -24, 62, 74, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Ground blazing ring
+            const rg = ctx.createRadialGradient(0, 30, 8, 0, 30, 56);
+            rg.addColorStop(0, "rgba(253, 224, 71, " + (0.32 + 0.14 * pGlow).toFixed(3) + ")");
+            rg.addColorStop(0.6, "rgba(239, 68, 68, " + (0.26 + 0.12 * pGlow).toFixed(3) + ")");
+            rg.addColorStop(1, "rgba(239, 68, 68, 0)");
             ctx.fillStyle = rg;
             ctx.beginPath();
-            ctx.ellipse(0, 26, 46, 14, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 30, 56, 16, 0, 0, Math.PI * 2);
             ctx.fill();
+            // 7 rising crimson-gold flame wisps
+            for (let k = 0; k < 7; k++) {
+              const p = (tSec * 1.15 + k * 0.143) % 1;
+              const wx = Math.sin(tSec * 4.5 + k * 1.9) * 34 + (k - 3) * 11;
+              const wy = 24 - p * 126;
+              ctx.globalAlpha = Math.sin(p * Math.PI) * 0.92;
+              ctx.fillStyle = k % 2 === 0 ? "#fb7185" : "#fde047";
+              ctx.beginPath();
+              ctx.ellipse(wx, wy, 3.6 * (1 - p * 0.4), 7.5 * (1 - p * 0.35), Math.sin(tSec * 5 + k) * 0.25, 0, Math.PI * 2);
+              ctx.fill();
+            }
             ctx.restore();
           }
           const s3UltAirborne = chickForm === 3 && (
@@ -7558,8 +7582,20 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           drawingChickPortrait = true;
           try { drawChick(58, 456, 0.34, true); } finally { drawingChickPortrait = false; }
           ctx.restore();
-          ctx.strokeStyle = chickStatsOpen ? "#67e8f9" : "rgba(255,240,211,0.78)";
-          ctx.lineWidth = chickStatsOpen ? 2.2 : 1.25;
+          const lowHpRing = isLowHpAwaken();
+          const lowRingPulse = lowHpRing ? (0.5 + 0.5 * Math.sin(performance.now() / 130)) : 0;
+          if (lowHpRing && !loadout.open && state.mode !== "DEFEAT") {
+            // Heartbeat crimson edge vignette around the watch face
+            ctx.save();
+            const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.36, W / 2, H / 2, W * 0.72);
+            vg.addColorStop(0, "rgba(220, 38, 38, 0)");
+            vg.addColorStop(1, "rgba(220, 38, 38, " + (0.16 + 0.14 * lowRingPulse).toFixed(3) + ")");
+            ctx.fillStyle = vg;
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+          }
+          ctx.strokeStyle = chickStatsOpen ? "#67e8f9" : lowHpRing ? (lowRingPulse > 0.5 ? "#ef4444" : "#fde047") : "rgba(255,240,211,0.78)";
+          ctx.lineWidth = chickStatsOpen ? 2.2 : lowHpRing ? 2.4 : 1.25;
           ctx.beginPath(); ctx.arc(58, 456, 19.375, 0, Math.PI * 2); ctx.stroke();
 
           const curMaxHp = playerMaxHp();
