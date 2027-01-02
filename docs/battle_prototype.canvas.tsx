@@ -124,6 +124,22 @@ const UI_EN: Record<string, string> = {
   "架势 -1.5": "Posture -1.5",
   "必杀技 · 青岚裂空斩": "Ult · Gale Sky-Split",
   "青岚裂空斩": "Gale Sky-Split",
+  "青岚龙卷风": "Azure Cyclone",
+  "破晓天降斩": "Dawn Dive Slash",
+  "青羽连斩": "Azure Slash",
+  "青岚护翼": "Gale Wing",
+  "青冠重击": "Crest Smash",
+  "必杀技 · 青岚龙卷风": "Ult · Azure Cyclone",
+  "必杀技 · 破晓天降斩": "Ult · Dawn Dive Slash",
+  "必杀技 · 青羽连斩": "Ult · Azure Slash",
+  "必杀技 · 青岚护翼": "Ult · Gale Wing",
+  "必杀技 · 青冠重击": "Ult · Crest Smash",
+  "羽盾反震! 架势 -1": "SHIELD SHOCK! Posture -1",
+  "疾风追羽!": "GALE COUNTER!",
+  "苍穹龙卷！": "AZURE CYCLONE!",
+  "风盾反震 · 破盾削架势": "Shield shocks -1 posture on break",
+  "裂甲易伤 +40%！": "ARMOR CRACK +40%!",
+  "裂空破甲！架势 -3": "GALE BREAK! Posture -3",
   "踩石腾空！卡点追击！": "Airborne! Time your follow-up!", "踩石腾空！[→ / 空格] 顺带平A！": "Airborne! [→ / Space] to strike!",
   "三关全部制霸！": "VICTORY! All 3 Bosses Down!", "体力耗尽，再试一次！": "Out of HP. Try again!", "挑战失败": "DEFEAT",
   "战斗开始！": "FIGHT!", "恢复正常对战": "Back to battle", "循环必杀技练习…": "Ult practice loop…", "点击继续下一关": "Tap for Next Stage",
@@ -422,6 +438,19 @@ export function mountPr5(hostCanvas: HTMLCanvasElement, onChange: () => void): P
         { id: 1, damage: [15, 15, 22], shortName: "疾风翅闪", dots: [0.20, 0.36, 0.74], notesHz: [659, 831, 988],  desc: "三连提示：↑ → ↓。1.8 秒内按顺序点按或滑动。" },
         { id: 2, damage: [16, 18, 26], shortName: "蓄力头槌", dots: [0.30, 0.64, 0.80], notesHz: [659, 831, 988], desc: "三连提示：← → →。1.8 秒内按顺序点按或滑动。" }
       ];
+      function ultFormName(ultId = config.ultId, form = chickForm): string {
+        if (form === 3) return ultId === 1 ? "青岚龙卷风" : ultId === 2 ? "破晓天降斩" : "青岚裂空斩";
+        if (form === 2) return ultId === 1 ? "青岚护翼" : ultId === 2 ? "青冠重击" : "青羽连斩";
+        return (ULTS[ultId] || ULTS[0]).shortName;
+      }
+      const tornadoFx = { active: false, age: 0, duration: 2400, x: 298, y: 306 };
+      function spawnTornado(x: number, y: number, duration = 2400) {
+        tornadoFx.active = true;
+        tornadoFx.age = 0;
+        tornadoFx.duration = duration;
+        tornadoFx.x = x;
+        tornadoFx.y = y;
+      }
 
       const config = {
         ...PRESETS.arcade,
@@ -1777,7 +1806,11 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         s2Anim.kind = "";
         state.mode = "ULT_LEADIN"; duckForestBgm(420); state.camZoom = Math.max(state.camZoom, 1.13);
         state.ring.active = false;
-        state.bannerText = chickForm === 3 ? "必杀技 · 青岚裂空斩" : `必杀技 · ${ultDef.shortName}`;
+        state.bannerText = `必杀技 · ${ultFormName()}`;
+        if (chickForm === 3 && config.ultId === 1) {
+          const ev = enemyVisualPos();
+          spawnTornado(ev.x, ev.y, 3200);
+        }
         state.ult = {
           leadInLeftMs: ULT_LEADIN_MS, leadInTickIndex: 0,
           qteSeq: ["right", "right", "right"], qteIndex: 0, qteHits: 0, qteWrongMs: 0,
@@ -1826,7 +1859,8 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           }
         }
         if (config.ultId === 2) {
-          state.posture = Math.max(0, state.posture - 2);
+          const armorCut = chickForm === 3 ? 3 : 2;
+          state.posture = Math.max(0, state.posture - armorCut);
           if (state.posture <= 0) {
             u.bonusKind = "break";
             state.combo = 0;
@@ -1837,23 +1871,31 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
             return true;
           }
           u.bonusKind = "armor"; notifyUltBonus("armor");
-          state.ultBonusBanner = { text: "重锤破甲！", sub: "架势 -2", color: "#fde047", at: now };
-          state.bannerText = "重锤破甲！架势 -2";
+          state.ultBonusBanner = { text: chickForm === 3 ? "破晓天降斩" : "重锤破甲！", sub: chickForm === 3 ? "裂空破甲！架势 -3" : "架势 -2", color: "#fde047", at: now };
+          state.bannerText = chickForm === 3 ? "裂空破甲！架势 -3" : "重锤破甲！架势 -2";
           spawnParticles(state.enemy.x, state.enemy.y - 8, "#fbbf24", 18, 3.6);
           return false;
         }
         if (config.ultId === 0) {
           state.bossVulnerableTurns = 2;
           u.bonusKind = "vuln"; notifyUltBonus("vuln");
-          state.ultBonusBanner = { text: "裂甲易伤 +35%！", sub: "持续 2 回合", color: "#fb7185", at: now };
-          state.bannerText = "裂甲易伤 +35%！";
+          const vulnLbl = chickForm === 3 ? "裂甲易伤 +40%！" : "裂甲易伤 +35%！";
+          state.ultBonusBanner = { text: vulnLbl, sub: "持续 2 回合", color: "#fb7185", at: now };
+          state.bannerText = vulnLbl;
           spawnParticles(state.enemy.x, state.enemy.y - 6, "#fb7185", 22, 3.8);
           return false;
         }
         state.playerFeatherShield = 1;
         u.bonusKind = "shield"; notifyUltBonus("shield");
-        state.ultBonusBanner = { text: "顺风羽盾！", sub: "抵消下一次受击", color: "#67e8f9", at: now };
-        state.bannerText = "顺风羽盾！";
+        if (chickForm === 3) {
+          const ev = enemyVisualPos();
+          spawnTornado(ev.x, ev.y, 2600);
+          state.ultBonusBanner = { text: "苍穹龙卷！", sub: "风盾反震 · 破盾削架势", color: "#67e8f9", at: now };
+          state.bannerText = "苍穹龙卷！";
+        } else {
+          state.ultBonusBanner = { text: "顺风羽盾！", sub: "抵消下一次受击", color: "#67e8f9", at: now };
+          state.bannerText = "顺风羽盾！";
+        }
         spawnParticles(state.chick.x, state.chick.y - 8, "#67e8f9", 22, 3.6);
         spawnParticles(state.chick.x, state.chick.y - 4, "#fde68a", 10, 2.8);
         return false;
@@ -1897,7 +1939,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
 
       function chickDamage(base) {
         let d = Math.max(1, Math.round(base * (formStats().atk / 16)));
-        if (state.bossVulnerableTurns > 0) d = Math.max(1, Math.round(d * 1.35));
+        if (state.bossVulnerableTurns > 0) d = Math.max(1, Math.round(d * (chickForm === 3 ? 1.40 : 1.35)));
         return d;
       }
 
@@ -2078,7 +2120,10 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
 
         const idx = state.staggerHits;
         const staggerBase = (state.staggerChip === "claw_flurry" ? CLAW_STAGGER_DAMAGE : STAGGER_DAMAGE)[idx];
-        const dmg = chickDamage(state.staggerChip === "claw_flurry" ? Math.round(staggerBase * 1.25) : staggerBase);
+        const rawStagger = chickDamage(state.staggerChip === "claw_flurry" ? Math.round(staggerBase * 1.25) : staggerBase);
+        const guaranteedClawCrit = chickForm === 3 && state.staggerChip === "claw_flurry" && finisher;
+        const { dmg, crit: staggerCrit } = guaranteedClawCrit ? { dmg: Math.round(rawStagger * 1.5), crit: true } : rollCrit(rawStagger, 5);
+        if (staggerCrit) spawnPopup(state.enemy.x + s1EnemyOffset().x - 24, state.enemy.y + s1EnemyOffset().y - 68, "暴击!", "#fb7185", 21);
         state.staggerHits += 1;
         state.staggerLastHitAt = now;
         state.staggerDamage += dmg;
@@ -2608,7 +2653,8 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           shredPosture();
           const isPatternFinisher = r.pecksRemaining === 0 && nextPerfectCount >= r.stepTotal;
           const rawDmg = stage2PerfectDamage(applyActionChip(grade, dir, chickDamage(PERFECT_COUNTER_DMG)), true);
-          const { dmg, crit } = rollCrit(rawDmg, 10);
+          const headbuttS3Crit = chickForm === 3 && state.actionChip === "headbutt" ? 5 : 0;
+          const { dmg, crit } = rollCrit(rawDmg, 10 + headbuttS3Crit);
           state.enemyHp = Math.max(0, state.enemyHp - dmg);
           if (crit) {
             spawnPopup(state.enemy.x + s1EnemyOffset().x - 28, state.enemy.y + s1EnemyOffset().y - 62, "暴击!", "#fb7185", 22);
@@ -2683,7 +2729,13 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           triggerJuice(Math.round(config.hitstopMs * 0.45), Math.round(config.shakePx * 0.4), "#67e8f9", 0.16, 0.02);
           spawnParticles(state.chick.x, state.chick.y - 6, "#67e8f9", 18, 3.4);
           spawnParticles(state.chick.x + 8, state.chick.y - 10, "#fde68a", 10, 2.6);
-          spawnPopup(CLASH_X, cy - 44, "羽盾!", "#67e8f9", 22);
+          if (chickForm === 3) {
+            state.posture = Math.max(0, state.posture - 1);
+            spawnImpactWave(state.enemy.x, state.enemy.y - 10, "#67e8f9", false);
+            spawnPopup(CLASH_X, cy - 44, "羽盾反震! 架势 -1", "#67e8f9", 20);
+          } else {
+            spawnPopup(CLASH_X, cy - 44, "羽盾!", "#67e8f9", 22);
+          }
         } else if (grade !== "UNBLOCKABLE_HIT" && !r.unblockable && Math.random() * 100 < formEvadePct()) {
           // AGI-derived nimble evade (non-DANGER attacks only): 0 damage + wind afterimage
           state.chick.actionDir = "left";
@@ -2694,6 +2746,12 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           haptic(14, 2);
           spawnParticles(state.chick.x + 8, state.chick.y - 12, "#67e8f9", 14, 3.2);
           spawnPopup(CLASH_X, cy - 46, "灵巧闪避!", "#67e8f9", 21);
+          if (chickForm === 3 && state.actionChip === "air_double") {
+            // Stage 3 Double Peck ascension: nimble evade triggers an automatic Gale Counter feather blade!
+            s2Slash(118, 50);
+            state.chipPending.push({ left: 85, dmg: 12 });
+            spawnPopup(state.enemy.x + s1EnemyOffset().x - 50, state.enemy.y - 52, "疾风追羽!", "#67e8f9", 19);
+          }
         } else {
           // 受击只扣除体力，保留已积累的连击点。
           const heavy = grade === "UNBLOCKABLE_HIT";
@@ -2998,6 +3056,13 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         for (let i = state.hitFx.length - 1; i >= 0; i--) {
           state.hitFx[i].age += dtMs;
           if (state.hitFx[i].age >= state.hitFx[i].duration) state.hitFx.splice(i, 1);
+        }
+        if (tornadoFx.active) {
+          tornadoFx.age += dtMs;
+          const ev = enemyVisualPos();
+          tornadoFx.x += (ev.x - tornadoFx.x) * Math.min(1, dtMs * 0.015);
+          tornadoFx.y += (ev.y - tornadoFx.y) * Math.min(1, dtMs * 0.015);
+          if (tornadoFx.age >= tornadoFx.duration) tornadoFx.active = false;
         }
         if (state.shakeMs > 0) { state.shakeMs = Math.max(0, state.shakeMs - dtMs); if (state.shakeMs === 0) state.shakeMag = 0; }
         if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dtMs * 0.0018);
@@ -8702,7 +8767,81 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         ctx.restore();
       }
 
+      function drawTornadoVfx() {
+        if (!tornadoFx.active) return;
+        const p = Math.min(1, tornadoFx.age / Math.max(1, tornadoFx.duration));
+        const fadeIn = Math.min(1, tornadoFx.age / 180);
+        const fadeOut = p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1;
+        const alpha = fadeIn * fadeOut;
+        if (alpha <= 0.01) return;
+
+        const tSec = tornadoFx.age / 1000;
+        const bx = tornadoFx.x;
+        const by = tornadoFx.y + 38;
+        ctx.save();
+
+        // 1) Translucent tapered cyan-cobalt cyclone core column
+        const colG = ctx.createLinearGradient(bx, by, bx, by - 195);
+        colG.addColorStop(0, "rgba(14, 116, 144, " + (0.28 * alpha).toFixed(3) + ")");
+        colG.addColorStop(0.5, "rgba(34, 211, 238, " + (0.24 * alpha).toFixed(3) + ")");
+        colG.addColorStop(1, "rgba(165, 243, 252, 0)");
+        ctx.fillStyle = colG;
+        ctx.beginPath();
+        ctx.moveTo(bx - 22, by);
+        ctx.quadraticCurveTo(bx - 42 + Math.sin(tSec * 9) * 8, by - 95, bx - 72 + Math.cos(tSec * 7) * 10, by - 195);
+        ctx.lineTo(bx + 72 + Math.cos(tSec * 7) * 10, by - 195);
+        ctx.quadraticCurveTo(bx + 42 + Math.sin(tSec * 9) * 8, by - 95, bx + 22, by);
+        ctx.closePath();
+        ctx.fill();
+
+        // 2) 10 stacked rotating cyan-aqua & golden wind-vortex rings
+        for (let i = 0; i < 10; i++) {
+          const hFrac = i / 9;
+          const ry = by - 8 - hFrac * 176;
+          const sway = Math.sin(tSec * 12 - hFrac * 5.2) * (6 + hFrac * 11);
+          const rx = (22 + hFrac * 48) * (0.92 + 0.08 * Math.sin(tSec * 16 + i));
+          const rVert = 5.5 + hFrac * 7.5;
+          const rotPhase = tSec * 14 + i * 0.9;
+          ctx.save();
+          ctx.globalAlpha = alpha * (0.78 - hFrac * 0.34);
+          ctx.strokeStyle = i % 3 === 1 ? "#fde047" : i % 2 === 0 ? "#67e8f9" : "#22d3ee";
+          ctx.lineWidth = i % 3 === 1 ? 2.2 : 3.2 - hFrac * 1.1;
+          ctx.beginPath();
+          ctx.ellipse(bx + sway, ry, rx, rVert, 0, rotPhase, rotPhase + Math.PI * 1.45);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3) 14 swirling cyan & gold gale feathers spiraling upward
+        for (let k = 0; k < 14; k++) {
+          const pf = (tSec * 1.35 + k * 0.0714) % 1;
+          const fy = by - 6 - pf * 185;
+          const rad = 20 + pf * 54;
+          const ang = tSec * 11 + k * 1.7 + pf * 6.5;
+          const fx = bx + Math.cos(ang) * rad;
+          ctx.save();
+          ctx.globalAlpha = alpha * Math.sin(pf * Math.PI) * 0.92;
+          ctx.translate(fx, fy);
+          ctx.rotate(ang + 0.6);
+          ctx.fillStyle = k % 3 === 0 ? "#fef08a" : k % 2 === 0 ? "#a5f3fc" : "#38bdf8";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 5.5, 2.0, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 4) Spinning ground vortex dust ring
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.strokeStyle = "#a5f3fc";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, 38 + Math.sin(tSec * 18) * 5, 9, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       function drawHitFx() {
+        drawTornadoVfx();
         state.hitFx.forEach((fx, i) => drawAnatomyVfx(fx.kind, fx.age / fx.duration, fx.x, fx.y, i));
       }
 
