@@ -4654,8 +4654,8 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           if (state.chick.actionDir === "left" && state.chick.actionMs > 0) select("guard", 1);
         }
 
-        const size = isAvatar ? 118 : 164;
-        const foot = isAvatar ? 28 : 32;
+        const size = isAvatar ? 128 : 198;
+        const foot = isAvatar ? 30 : 40;
         const top = foot - size * 151 / 160;
         let sx = 1, sy = 1;
         if (!isAvatar && (key === "idle" || useBlink) && state.mode !== "DEFEAT" && !evolveFx.active) {
@@ -5340,19 +5340,24 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         }
         // Keep Chick shadow pinned on the ground plane (never flies up or tilts with jump/launch/rot)
         if (!isAvatar) {
-          const s3AirLift = chickForm === 3 && s2IsUltimate() && state.mode !== "ULT_LEADIN" ? 24 : 0;
+          const s3UltAirborne = chickForm === 3 && (
+            state.mode === "ULT_SWEEP" ||
+            (state.mode === "ULT_ANIM" && (1 - Math.max(0, state.ult.animLeftMs / Math.max(1, state.ult.animDurationMs))) < 0.82)
+          );
+          const s3AirLift = s3UltAirborne ? 28 : 0;
           const lift = Math.max(0, -dy) + s3AirLift;
           const shScale = Math.max(0.42, 1 - lift / 180);
-          const baseRx = chickForm === 3 ? 38 : chickForm === 2 ? 34 : 28;
-          const baseRy = chickForm === 3 ? 10.5 : chickForm === 2 ? 10 : 8.5;
+          const baseRx = chickForm === 3 ? 44 : chickForm === 2 ? 34 : 28;
+          const baseRy = chickForm === 3 ? 11.5 : chickForm === 2 ? 10 : 8.5;
+          const shadowY = chickForm === 3 ? 34 : 32;
           ctx.save();
           ctx.translate(x + dx, y);
           ctx.globalAlpha = Math.max(0.32, 1 - lift / 150);
           if (state.stageIndex === 0 || state.stageIndex === 1 || state.stageIndex === 2) {
-            s1Shadow(32, baseRx * shScale * scale, baseRy * shScale * scale);
+            s1Shadow(shadowY, baseRx * shScale * scale, baseRy * shScale * scale);
           } else {
             ctx.fillStyle = "rgba(0,0,0,0.22)";
-            ctx.beginPath(); ctx.ellipse(0, 32, baseRx * shScale * scale, baseRy * shScale * scale, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(0, shadowY, baseRx * shScale * scale, baseRy * shScale * scale, 0, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
         }
