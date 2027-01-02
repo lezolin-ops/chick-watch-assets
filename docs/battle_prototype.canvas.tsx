@@ -3362,7 +3362,9 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         beetleRoll: S1_BEETLE_ROLL,
         mantisIdle: S2_MANTIS_IDLE, mantisWindup: S2_MANTIS_WINDUP, mantisAttack: S2_MANTIS_ATTACK, mantisHurt: S2_MANTIS_HURT,
         birdIdle: S3_BIRD_IDLE, birdWindup: S3_BIRD_WINDUP, birdAttack: S3_BIRD_ATTACK, birdHurt: S3_BIRD_HURT,
-        bgBase: S1_BG_BASE, bgSun: S1_BG_SUN, bgLeaves: S1_BG_LEAVES
+        bgBase: S1_BG_BASE, bgSun: S1_BG_SUN, bgLeaves: S1_BG_LEAVES,
+        bgBamboo: "asset:bg_bamboo_stage2_2x.png",
+        bgCliff: "asset:bg_cliff_stage3_2x.png"
       };
       const s1HdGrid: Record<string, { cols: number; rows: number }> = {
         chickIdle: { cols: 2, rows: 4 },
@@ -3804,25 +3806,86 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       function drawStage1Forest() {
         if (!s1ForestReady()) return false;
         const t = state.clockMs * 0.001;
-        const bgImg = s1Imgs.bgBase;
-        const bgW = bgImg.naturalWidth || 640;
-        const bgH = Math.floor((bgImg.naturalHeight || 1567) / 2);
-        ctx.drawImage(bgImg, 0, 0, bgW, bgH, 0, 0, W, H);
-        const sun = 0.40 + 0.40 * (0.5 + 0.5 * Math.sin(t * 0.7));
-        ctx.save();
-        ctx.globalAlpha = sun;
-        ctx.drawImage(s1Imgs.bgSun, 0, bgH, bgW, bgH, 0, 0, W, H);
-        ctx.restore();
-        const leaves = s1Imgs.bgLeaves;
-        for (let i = 0; i < 5; i++) {
-          const frame = Math.floor(t * 3 + i) % 4;
-          const lx = ((t * (10 + i * 3) + i * 86) % (W + 50)) - 24;
-          const ly = 120 + ((t * (16 + i * 2) + i * 47) % 250) + Math.sin(t * 1.3 + i) * 8;
+        const stgId = state.stageIndex;
+        const customBg = stgId === 1 && s1Ready("bgBamboo") ? s1Imgs.bgBamboo
+          : stgId === 2 && s1Ready("bgCliff") ? s1Imgs.bgCliff
+          : null;
+        if (customBg) {
+          ctx.drawImage(customBg, 0, 0, customBg.naturalWidth || 820, customBg.naturalHeight || 1004, 0, 0, W, H);
+        } else {
+          const bgImg = s1Imgs.bgBase;
+          const bgW = bgImg.naturalWidth || 640;
+          const bgH = Math.floor((bgImg.naturalHeight || 1567) / 2);
+          ctx.drawImage(bgImg, 0, 0, bgW, bgH, 0, 0, W, H);
+          if (stgId === 0) {
+            const sun = 0.40 + 0.40 * (0.5 + 0.5 * Math.sin(t * 0.7));
+            ctx.save();
+            ctx.globalAlpha = sun;
+            ctx.drawImage(s1Imgs.bgSun, 0, bgH, bgW, bgH, 0, 0, W, H);
+            ctx.restore();
+          } else if (stgId === 1) {
+            // Stage 2 fallback jade-bamboo atmospheric wash until bg_bamboo_stage2_2x.png lands
+            const jade = ctx.createLinearGradient(0, 0, 0, H);
+            jade.addColorStop(0, "rgba(12, 74, 62, 0.34)");
+            jade.addColorStop(0.55, "rgba(20, 83, 74, 0.22)");
+            jade.addColorStop(1, "rgba(15, 42, 38, 0.30)");
+            ctx.fillStyle = jade;
+            ctx.fillRect(0, 0, W, H);
+          } else if (stgId === 2) {
+            // Stage 3 fallback breezy cliff sky wash until bg_cliff_stage3_2x.png lands
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            sky.addColorStop(0, "rgba(56, 132, 198, 0.38)");
+            sky.addColorStop(0.46, "rgba(147, 197, 233, 0.24)");
+            sky.addColorStop(1, "rgba(45, 72, 88, 0.22)");
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+          }
+        }
+        // Per-stage subtle atmospheric particles (works on both custom paintings and fallback)
+        if (stgId === 0) {
+          const leaves = s1Imgs.bgLeaves;
+          for (let i = 0; i < 5; i++) {
+            const frame = Math.floor(t * 3 + i) % 4;
+            const lx = ((t * (10 + i * 3) + i * 86) % (W + 50)) - 24;
+            const ly = 120 + ((t * (16 + i * 2) + i * 47) % 250) + Math.sin(t * 1.3 + i) * 8;
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(Math.sin(t * 0.9 + i) * 0.5);
+            ctx.globalAlpha = 0.88;
+            ctx.drawImage(leaves, frame * 128, 0, 128, 128, -9, -9, 18, 18);
+            ctx.restore();
+          }
+        } else if (stgId === 1) {
+          // Stage 2: slender drifting jade bamboo leaves
           ctx.save();
-          ctx.translate(lx, ly);
-          ctx.rotate(Math.sin(t * 0.9 + i) * 0.5);
-          ctx.globalAlpha = 0.88;
-          ctx.drawImage(leaves, frame * 128, 0, 128, 128, -9, -9, 18, 18);
+          for (let i = 0; i < 7; i++) {
+            const lx = W + 20 - (((t * (28 + i * 5) + i * 74) % (W + 50)));
+            const ly = 96 + ((t * (18 + i * 3) + i * 53) % 270) + Math.sin(t * 2.1 + i) * 7;
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(-0.45 + Math.sin(t * 1.8 + i) * 0.35);
+            ctx.fillStyle = i % 2 === 0 ? "rgba(110, 231, 183, 0.55)" : "rgba(52, 211, 153, 0.42)";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 8.5, 2.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        } else if (stgId === 2) {
+          // Stage 3: breezy cliffside wind streaks & soft cloud wisps
+          ctx.save();
+          ctx.lineCap = "round";
+          for (let i = 0; i < 6; i++) {
+            const wx = W + 60 - (((t * (115 + i * 22) + i * 95) % (W + 140)));
+            const wy = 78 + (i * 34) + Math.sin(t * 1.6 + i) * 6;
+            const len = 34 + (i % 3) * 16;
+            ctx.strokeStyle = "rgba(224, 242, 254, 0.30)";
+            ctx.lineWidth = i % 2 === 0 ? 1.8 : 1.2;
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.quadraticCurveTo(wx - len * 0.5, wy - 4, wx - len, wy + 2);
+            ctx.stroke();
+          }
           ctx.restore();
         }
         return true;
