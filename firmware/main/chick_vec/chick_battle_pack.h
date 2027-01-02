@@ -12,11 +12,16 @@ extern "C" {
 #define CHICK_BATTLE_H 502
 
 enum {
-    CHICK_BATTLE_SLOT_CHICK = 0,  /* sheets 2..9 */
-    CHICK_BATTLE_SLOT_BEETLE = 1, /* sheets 10..13 */
-    CHICK_BATTLE_SLOT_ROLL = 2,   /* sheet 14 */
-    CHICK_BATTLE_SLOT_VFX = 3,    /* sheets 15..16 */
-    CHICK_BATTLE_SLOT_COUNT = 4
+    CHICK_BATTLE_SLOT_CHICK_0 = 0, /* 2-way LRU for chick sheets 2..9 */
+    CHICK_BATTLE_SLOT_CHICK_1 = 1,
+    CHICK_BATTLE_SLOT_BEETLE_0 = 2, /* direct-mapped beetle sheets 10..13 */
+    CHICK_BATTLE_SLOT_BEETLE_1 = 3,
+    CHICK_BATTLE_SLOT_BEETLE_2 = 4,
+    CHICK_BATTLE_SLOT_BEETLE_3 = 5,
+    CHICK_BATTLE_SLOT_ROLL = 6,     /* sheet 14 */
+    CHICK_BATTLE_SLOT_VFX_0 = 7,    /* direct-mapped VFX sheets 15..16 */
+    CHICK_BATTLE_SLOT_VFX_1 = 8,
+    CHICK_BATTLE_SLOT_COUNT = 9
 };
 
 enum {
@@ -72,6 +77,7 @@ typedef struct {
     uint16_t *bg_baked; /* pre-composited BG + sunbeams (CHICK_BATTLE_W * CHICK_BATTLE_H RGB565) */
     size_t bg_bytes;
     chick_battle_slot_t slots[CHICK_BATTLE_SLOT_COUNT];
+    uint8_t chick_lru_next;
     size_t resident_bytes;
     bool loaded;
 } chick_battle_assets_t;

@@ -15,6 +15,8 @@ typedef struct {
     chick_battle_assets_t assets;
     chick_battle_pack_t pack;
     const chick_battle_t *battle;
+    uint32_t hud_hash;
+    bool bg_drawn;
     bool visible;
 } chick_battle_view_t;
 

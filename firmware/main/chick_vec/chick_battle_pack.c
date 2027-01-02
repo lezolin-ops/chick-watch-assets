@@ -5,7 +5,9 @@
 #include <string.h>
 
 #ifdef ESP_PLATFORM
+#include "chick_frame_prof.h"
 #include "esp_heap_caps.h"
+#include "esp_timer.h"
 #define battle_alloc(n) heap_caps_malloc((n), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
 #define battle_free(p) heap_caps_free(p)
 #else
@@ -53,16 +55,16 @@ static uint16_t blend565_pack(uint16_t dst, uint16_t src, uint8_t a)
     return (uint16_t)((r << 11) | (g << 5) | b);
 }
 
-static int sheet_slot_index(uint8_t id)
+static int sheet_direct_slot(uint8_t id)
 {
-    if (id >= CHICK_BATTLE_SHEET_S1_IDLE && id <= CHICK_BATTLE_SHEET_S2_ULT)
-        return CHICK_BATTLE_SLOT_CHICK;
     if (id >= CHICK_BATTLE_SHEET_BEETLE_IDLE && id <= CHICK_BATTLE_SHEET_BEETLE_HURT)
-        return CHICK_BATTLE_SLOT_BEETLE;
+        return CHICK_BATTLE_SLOT_BEETLE_0 + (id - CHICK_BATTLE_SHEET_BEETLE_IDLE);
     if (id == CHICK_BATTLE_SHEET_BEETLE_ROLL)
         return CHICK_BATTLE_SLOT_ROLL;
-    if (id == CHICK_BATTLE_SHEET_VFX_SLASH || id == CHICK_BATTLE_SHEET_VFX_PARRY)
-        return CHICK_BATTLE_SLOT_VFX;
+    if (id == CHICK_BATTLE_SHEET_VFX_SLASH)
+        return CHICK_BATTLE_SLOT_VFX_0;
+    if (id == CHICK_BATTLE_SHEET_VFX_PARRY)
+        return CHICK_BATTLE_SLOT_VFX_1;
     return -1;
 }
 
@@ -125,16 +127,27 @@ bool chick_battle_assets_load(chick_battle_assets_t *assets, const chick_battle_
         return false;
     }
 
-    /* 2. Allocate 4 reusable on-demand sprite cache slots sized to each slot's max sheet. */
+    /* 2. Allocate 9 cache slots (2-way chick LRU + direct-mapped beetle/roll/vfx). */
     size_t slot_cap[CHICK_BATTLE_SLOT_COUNT] = {0};
     for (uint8_t id = CHICK_BATTLE_SHEET_S1_IDLE; id < CHICK_BATTLE_SHEET_COUNT; ++id) {
         const chick_battle_sheet_dir_t *d = chick_battle_pack_dir(pack, id);
-        int slot = sheet_slot_index(id);
-        if (!d || slot < 0) {
+        if (!d) {
             chick_battle_assets_free(assets);
             return false;
         }
-        if (d->raw_len > slot_cap[slot]) slot_cap[slot] = d->raw_len;
+        if (id <= CHICK_BATTLE_SHEET_S2_ULT) {
+            if (d->raw_len > slot_cap[CHICK_BATTLE_SLOT_CHICK_0]) {
+                slot_cap[CHICK_BATTLE_SLOT_CHICK_0] = d->raw_len;
+                slot_cap[CHICK_BATTLE_SLOT_CHICK_1] = d->raw_len;
+            }
+        } else {
+            int slot = sheet_direct_slot(id);
+            if (slot < 0) {
+                chick_battle_assets_free(assets);
+                return false;
+            }
+            if (d->raw_len > slot_cap[slot]) slot_cap[slot] = d->raw_len;
+        }
     }
 
     size_t total_resident = bg_bytes;
@@ -162,18 +175,39 @@ bool chick_battle_assets_load(chick_battle_assets_t *assets, const chick_battle_
 const chick_battle_sheet_t *chick_battle_assets_get_sheet(chick_battle_assets_t *assets, uint8_t id)
 {
     if (!assets || !assets->loaded || !assets->pack) return NULL;
-    int slot_idx = sheet_slot_index(id);
-    if (slot_idx < 0) return NULL;
 
-    chick_battle_slot_t *slot = &assets->slots[slot_idx];
-    if (slot->loaded_id == (int16_t)id) return &slot->sheet;
+    chick_battle_slot_t *slot = NULL;
+    if (id >= CHICK_BATTLE_SHEET_S1_IDLE && id <= CHICK_BATTLE_SHEET_S2_ULT) {
+        if (assets->slots[CHICK_BATTLE_SLOT_CHICK_0].loaded_id == (int16_t)id) {
+            assets->chick_lru_next = 1;
+            return &assets->slots[CHICK_BATTLE_SLOT_CHICK_0].sheet;
+        }
+        if (assets->slots[CHICK_BATTLE_SLOT_CHICK_1].loaded_id == (int16_t)id) {
+            assets->chick_lru_next = 0;
+            return &assets->slots[CHICK_BATTLE_SLOT_CHICK_1].sheet;
+        }
+        int victim = assets->chick_lru_next & 1u;
+        assets->chick_lru_next = (uint8_t)(victim ^ 1);
+        slot = &assets->slots[CHICK_BATTLE_SLOT_CHICK_0 + victim];
+    } else {
+        int slot_idx = sheet_direct_slot(id);
+        if (slot_idx < 0) return NULL;
+        slot = &assets->slots[slot_idx];
+        if (slot->loaded_id == (int16_t)id) return &slot->sheet;
+    }
 
     const chick_battle_sheet_dir_t *d = chick_battle_pack_dir(assets->pack, id);
     if (!d || d->raw_len > slot->cap) return NULL;
+#ifdef ESP_PLATFORM
+    int64_t t0 = chick_frame_prof_enabled() ? esp_timer_get_time() : 0;
+#endif
     if (!chick_inflate_raw(assets->pack->base + d->offset, d->def_len, slot->buf, d->raw_len)) {
         slot->loaded_id = -1;
         return NULL;
     }
+#ifdef ESP_PLATFORM
+    if (t0) chick_frame_prof_note_decode_us((uint32_t)(esp_timer_get_time() - t0));
+#endif
 
     chick_battle_sheet_t *s = &slot->sheet;
     s->flags = d->flags;

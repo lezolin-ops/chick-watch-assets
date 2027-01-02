@@ -14,15 +14,16 @@
 #define battle_free(p) free(p)
 #endif
 
-static uint16_t blend565(uint16_t dst, uint16_t src, uint8_t a)
+static inline uint16_t blend565(uint16_t dst, uint16_t src, uint8_t a)
 {
     if (a >= 250) return src;
     if (a == 0) return dst;
-    uint32_t sr = (src >> 11) & 31, sg = (src >> 5) & 63, sb = src & 31;
-    uint32_t dr = (dst >> 11) & 31, dg = (dst >> 5) & 63, db = dst & 31;
-    uint32_t r = (sr * a + dr * (255 - a)) / 255;
-    uint32_t g = (sg * a + dg * (255 - a)) / 255;
-    uint32_t b = (sb * a + db * (255 - a)) / 255;
+    uint32_t ia = 256u - a;
+    uint32_t sr = (src >> 11) & 31u, sg = (src >> 5) & 63u, sb = src & 31u;
+    uint32_t dr = (dst >> 11) & 31u, dg = (dst >> 5) & 63u, db = dst & 31u;
+    uint32_t r = (sr * a + dr * ia) >> 8;
+    uint32_t g = (sg * a + dg * ia) >> 8;
+    uint32_t b = (sb * a + db * ia) >> 8;
     return (uint16_t)((r << 11) | (g << 5) | b);
 }
 
@@ -91,13 +92,53 @@ static void draw_text(uint16_t *fb, int x, int y, const char *text, uint16_t col
     }
 }
 
+static uint16_t s_pal_cache[256]; /* 512 B internal SRAM palette cache for fast blit */
+
 static void blit_sheet(uint16_t *fb, const chick_battle_sheet_t *sheet, int frame,
                        int dx, int dy, int dw, int dh, bool flash)
 {
-    if (!sheet || dw <= 0 || dh <= 0) return;
-    for (int y = 0; y < dh; ++y) {
+    if (!sheet || !sheet->pixels || dw <= 0 || dh <= 0) return;
+    if (frame < 0 || frame >= (int)sheet->frames) return;
+
+    int x0 = dx < 0 ? -dx : 0;
+    int y0 = dy < 0 ? -dy : 0;
+    int x1 = (dx + dw > CHICK_BATTLE_W) ? (CHICK_BATTLE_W - dx) : dw;
+    int y1 = (dy + dh > CHICK_BATTLE_H) ? (CHICK_BATTLE_H - dy) : dh;
+    if (x0 >= x1 || y0 >= y1) return;
+
+    if (sheet->flags == 3u) {
+        const uint8_t *pal_raw = sheet->pixels;
+        uint32_t pal_n = sheet->pal_count <= 256u ? sheet->pal_count : 256u;
+        for (uint32_t i = 0; i < pal_n; ++i)
+            s_pal_cache[i] = (uint16_t)(pal_raw[i * 2u] | ((uint16_t)pal_raw[i * 2u + 1u] << 8));
+        const uint8_t *idx_base = pal_raw + (size_t)sheet->pal_count * 2u;
+        const uint8_t *a_base = idx_base + (size_t)sheet->w * sheet->h;
+        size_t fx_off = (size_t)frame * sheet->cell_w;
+        uint32_t sx_step = ((uint32_t)sheet->cell_w << 16) / (uint32_t)dw;
+        uint32_t sy_step = ((uint32_t)sheet->cell_h << 16) / (uint32_t)dh;
+        uint32_t sy_fp = (uint32_t)y0 * sy_step;
+        for (int y = y0; y < y1; ++y, sy_fp += sy_step) {
+            uint32_t sy = sy_fp >> 16;
+            if (sy >= sheet->h) continue;
+            size_t row_off = (size_t)sy * sheet->w + fx_off;
+            const uint8_t *row_i = idx_base + row_off;
+            const uint8_t *row_a = a_base + row_off;
+            uint16_t *fb_row = fb + (size_t)(dy + y) * CHICK_BATTLE_W + dx;
+            uint32_t sx_fp = (uint32_t)x0 * sx_step;
+            for (int x = x0; x < x1; ++x, sx_fp += sx_step) {
+                uint32_t sx = sx_fp >> 16;
+                uint8_t a = row_a[sx];
+                if (a == 0) continue;
+                uint16_t c = flash ? 0xFFFFu : s_pal_cache[row_i[sx]];
+                fb_row[x] = (a >= 250) ? c : blend565(fb_row[x], c, a);
+            }
+        }
+        return;
+    }
+
+    for (int y = y0; y < y1; ++y) {
         int sy = y * sheet->cell_h / dh;
-        for (int x = 0; x < dw; ++x) {
+        for (int x = x0; x < x1; ++x) {
             int sx = x * sheet->cell_w / dw;
             uint16_t c;
             uint8_t a;
@@ -122,6 +163,7 @@ bool chick_battle_view_init(chick_battle_view_t *view, lv_obj_t *parent, const u
     lv_obj_remove_style_all(view->layer);
     lv_obj_set_size(view->layer, CHICK_BATTLE_W, CHICK_BATTLE_H);
     lv_obj_set_pos(view->layer, 0, 0);
+    lv_obj_set_style_bg_opa(view->layer, LV_OPA_COVER, 0);
     lv_obj_set_clickable(view->layer, false);
     lv_obj_set_scrollable(view->layer, false);
     lv_obj_set_hidden(view->layer, true);
@@ -160,6 +202,8 @@ bool chick_battle_view_show(chick_battle_view_t *view)
     lv_obj_set_hidden(view->layer, false);
     lv_obj_move_foreground(view->layer);
     lv_obj_invalidate(view->layer);
+    view->bg_drawn = false;
+    view->hud_hash = 0;
     view->visible = true;
     return true;
 }
@@ -174,6 +218,8 @@ void chick_battle_view_hide(chick_battle_view_t *view)
         battle_free(view->fb);
         view->fb = NULL;
     }
+    view->bg_drawn = false;
+    view->hud_hash = 0;
     view->visible = false;
 }
 
@@ -193,7 +239,47 @@ void chick_battle_view_draw(chick_battle_view_t *view)
         shake_y = ((int)(b->now_ms / 21) & 1) ? (b->shake_px / 2) : -(b->shake_px / 2);
     }
 
-    memcpy(fb, view->assets.bg_baked, view->assets.bg_bytes);
+    enum {
+        PLAY_Y0 = 164,
+        PLAY_Y1 = 380,
+        HUD_TOP_Y0 = 20,
+        HUD_TOP_Y1 = 74,
+        HUD_BOT_Y0 = 420,
+        HUD_BOT_Y1 = 486
+    };
+
+    int energy_q = (int)(b->energy * 20.0f);
+    uint32_t hud_hash = ((uint32_t)(b->boss_hp & 0x1FF) << 0) |
+                        ((uint32_t)(b->posture & 0xF) << 9) |
+                        ((uint32_t)(b->player_hp & 0xFF) << 13) |
+                        ((uint32_t)(energy_q & 0x7F) << 21) |
+                        ((uint32_t)(b->form & 0x3) << 28) |
+                        ((uint32_t)(b->mode == CHICK_BATTLE_MODE_VICTORY ||
+                                    b->mode == CHICK_BATTLE_MODE_DEFEAT) << 30);
+    bool full_frame = !view->bg_drawn;
+    bool hud_dirty = full_frame || (hud_hash != view->hud_hash);
+
+    if (full_frame) {
+        memcpy(fb, view->assets.bg_baked, view->assets.bg_bytes);
+        fill_round(fb, CHICK_BATTLE_BACK_X, CHICK_BATTLE_BACK_Y, CHICK_BATTLE_BACK_W, CHICK_BATTLE_BACK_H, 10, 0x2124);
+        draw_text(fb, CHICK_BATTLE_BACK_X + 10, CHICK_BATTLE_BACK_Y + 10, "返回", 0xFFF6);
+        view->bg_drawn = true;
+    } else {
+        /* Restore only the active playfield strip (~43% of screen) from pre-baked BG. */
+        memcpy(fb + (size_t)PLAY_Y0 * CHICK_BATTLE_W,
+               view->assets.bg_baked + (size_t)PLAY_Y0 * CHICK_BATTLE_W,
+               (size_t)(PLAY_Y1 - PLAY_Y0) * CHICK_BATTLE_W * 2u);
+        if (hud_dirty) {
+            memcpy(fb + (size_t)HUD_TOP_Y0 * CHICK_BATTLE_W,
+                   view->assets.bg_baked + (size_t)HUD_TOP_Y0 * CHICK_BATTLE_W,
+                   (size_t)(HUD_TOP_Y1 - HUD_TOP_Y0) * CHICK_BATTLE_W * 2u);
+            memcpy(fb + (size_t)HUD_BOT_Y0 * CHICK_BATTLE_W,
+                   view->assets.bg_baked + (size_t)HUD_BOT_Y0 * CHICK_BATTLE_W,
+                   (size_t)(HUD_BOT_Y1 - HUD_BOT_Y0) * CHICK_BATTLE_W * 2u);
+            fill_round(fb, CHICK_BATTLE_BACK_X, CHICK_BATTLE_BACK_Y, CHICK_BATTLE_BACK_W, CHICK_BATTLE_BACK_H, 10, 0x2124);
+            draw_text(fb, CHICK_BATTLE_BACK_X + 10, CHICK_BATTLE_BACK_Y + 10, "返回", 0xFFF6);
+        }
+    }
 
     int chick_sheet = CHICK_BATTLE_SHEET_S1_IDLE;
     int chick_frames = 8;
@@ -258,47 +344,6 @@ void chick_battle_view_draw(chick_battle_view_t *view)
         fill_rect(fb, 150, 300, 52, 4, col, 220);
     }
 
-    /* Diagonal HUD */
-    fill_round(fb, 156, 24, 176, 46, 8, 0x18C3);
-    draw_text(fb, 162, 28, "岩石甲虫", 0xFFF6);
-    char hp[16];
-    snprintf(hp, sizeof(hp), "%d/%d", b->boss_hp, CHICK_BATTLE_BOSS_HP);
-    draw_text(fb, 250, 28, hp, 0xFFF6);
-    int bw = 160 * b->boss_hp / CHICK_BATTLE_BOSS_HP;
-    fill_rect(fb, 162, 46, 160, 8, 0x3186, 220);
-    fill_rect(fb, 162, 46, bw, 8, b->boss_hp > 120 ? 0xC2C8 : 0xD4C8, 255);
-    int pip_w = (160 - 12) / CHICK_BATTLE_POSTURE_MAX;
-    for (int i = 0; i < CHICK_BATTLE_POSTURE_MAX; ++i)
-        fill_rect(fb, 162 + i * (pip_w + 4), 58, pip_w, 6, i < b->posture ? 0xE5E8 : 0x3186, 230);
-
-    fill_round(fb, 28, 424, 220, 58, 8, 0x18C3);
-    draw_text(fb, 36, 428, "HP", 0xFFF6);
-    snprintf(hp, sizeof(hp), "%d/%d", b->player_hp, CHICK_BATTLE_PLAYER_HP);
-    draw_text(fb, 150, 428, hp, 0xFFF6);
-    int pw = 150 * b->player_hp / CHICK_BATTLE_PLAYER_HP;
-    fill_rect(fb, 36, 446, 150, 8, 0x3186, 220);
-    fill_rect(fb, 36, 446, pw, 8, b->player_hp > 28 ? 0x85E8 : 0xD4C8, 255);
-    for (int i = 0; i < 3; ++i) {
-        int filled = b->energy >= (float)(i + 1) - 0.01f;
-        int half = !filled && b->energy >= (float)i + 0.5f;
-        uint16_t col = filled || half ? (b->form == 2 ? 0xFDC0 : 0x67F9) : 0x3186;
-        fill_rect(fb, 36 + i * 50, 460, 44, 10, col, 240);
-    }
-    /* 3 skill medals */
-    for (int i = 0; i < 3; ++i)
-        fill_round(fb, 196 + i * 22, 458, 18, 18, 8, 0x4A69);
-
-    bool evolve = b->form == 1 && b->energy >= 2.99f;
-    bool ult = b->form == 2 && b->energy > 0.01f;
-    if (evolve || ult) {
-        fill_round(fb, CHICK_BATTLE_BTN_X, CHICK_BATTLE_BTN_Y, CHICK_BATTLE_BTN_W, CHICK_BATTLE_BTN_H, 12,
-                   evolve ? 0x05F7 : 0xFB20);
-        draw_text(fb, CHICK_BATTLE_BTN_X + 28, CHICK_BATTLE_BTN_Y + 12, evolve ? "进化" : "必杀", 0xFFFF);
-    }
-
-    fill_round(fb, CHICK_BATTLE_BACK_X, CHICK_BATTLE_BACK_Y, CHICK_BATTLE_BACK_W, CHICK_BATTLE_BACK_H, 10, 0x2124);
-    draw_text(fb, CHICK_BATTLE_BACK_X + 10, CHICK_BATTLE_BACK_Y + 10, "返回", 0xFFF6);
-
     if (b->mode == CHICK_BATTLE_MODE_STAGGER) {
         draw_text(fb, 90, 200, "连点猛攻", 0xFFE0);
         draw_text(fb, 90, 220, "下划回血", 0x87F0);
@@ -314,11 +359,63 @@ void chick_battle_view_draw(chick_battle_view_t *view)
     }
     if (b->popup_ms && b->popup[0])
         draw_text(fb, 150, 180, b->popup, 0xFFF6);
-    if (b->mode == CHICK_BATTLE_MODE_VICTORY || b->mode == CHICK_BATTLE_MODE_DEFEAT) {
-        fill_round(fb, CHICK_BATTLE_RETRY_X, CHICK_BATTLE_RETRY_Y, CHICK_BATTLE_RETRY_W, CHICK_BATTLE_RETRY_H, 12, 0x3A08);
-        draw_text(fb, CHICK_BATTLE_RETRY_X + 36, CHICK_BATTLE_RETRY_Y + 14,
-                  b->mode == CHICK_BATTLE_MODE_VICTORY ? "再来一局" : "重试", 0xFFFF);
+
+    if (hud_dirty) {
+        /* Diagonal HUD */
+        fill_round(fb, 156, 24, 176, 46, 8, 0x18C3);
+        draw_text(fb, 162, 28, "岩石甲虫", 0xFFF6);
+        char hp[16];
+        snprintf(hp, sizeof(hp), "%d/%d", b->boss_hp, CHICK_BATTLE_BOSS_HP);
+        draw_text(fb, 250, 28, hp, 0xFFF6);
+        int bw = 160 * b->boss_hp / CHICK_BATTLE_BOSS_HP;
+        fill_rect(fb, 162, 46, 160, 8, 0x3186, 220);
+        fill_rect(fb, 162, 46, bw, 8, b->boss_hp > 120 ? 0xC2C8 : 0xD4C8, 255);
+        int pip_w = (160 - 12) / CHICK_BATTLE_POSTURE_MAX;
+        for (int i = 0; i < CHICK_BATTLE_POSTURE_MAX; ++i)
+            fill_rect(fb, 162 + i * (pip_w + 4), 58, pip_w, 6, i < b->posture ? 0xE5E8 : 0x3186, 230);
+
+        fill_round(fb, 28, 424, 220, 58, 8, 0x18C3);
+        draw_text(fb, 36, 428, "HP", 0xFFF6);
+        snprintf(hp, sizeof(hp), "%d/%d", b->player_hp, CHICK_BATTLE_PLAYER_HP);
+        draw_text(fb, 150, 428, hp, 0xFFF6);
+        int pw = 150 * b->player_hp / CHICK_BATTLE_PLAYER_HP;
+        fill_rect(fb, 36, 446, 150, 8, 0x3186, 220);
+        fill_rect(fb, 36, 446, pw, 8, b->player_hp > 28 ? 0x85E8 : 0xD4C8, 255);
+        for (int i = 0; i < 3; ++i) {
+            int filled = b->energy >= (float)(i + 1) - 0.01f;
+            int half = !filled && b->energy >= (float)i + 0.5f;
+            uint16_t col = filled || half ? (b->form == 2 ? 0xFDC0 : 0x67F9) : 0x3186;
+            fill_rect(fb, 36 + i * 50, 460, 44, 10, col, 240);
+        }
+        /* 3 skill medals */
+        for (int i = 0; i < 3; ++i)
+            fill_round(fb, 196 + i * 22, 458, 18, 18, 8, 0x4A69);
+
+        bool evolve = b->form == 1 && b->energy >= 2.99f;
+        bool ult = b->form == 2 && b->energy > 0.01f;
+        if (evolve || ult) {
+            fill_round(fb, CHICK_BATTLE_BTN_X, CHICK_BATTLE_BTN_Y, CHICK_BATTLE_BTN_W, CHICK_BATTLE_BTN_H, 12,
+                       evolve ? 0x05F7 : 0xFB20);
+            draw_text(fb, CHICK_BATTLE_BTN_X + 28, CHICK_BATTLE_BTN_Y + 12, evolve ? "进化" : "必杀", 0xFFFF);
+        }
+        if (b->mode == CHICK_BATTLE_MODE_VICTORY || b->mode == CHICK_BATTLE_MODE_DEFEAT) {
+            fill_round(fb, CHICK_BATTLE_RETRY_X, CHICK_BATTLE_RETRY_Y, CHICK_BATTLE_RETRY_W, CHICK_BATTLE_RETRY_H, 12, 0x3A08);
+            draw_text(fb, CHICK_BATTLE_RETRY_X + 36, CHICK_BATTLE_RETRY_Y + 14,
+                      b->mode == CHICK_BATTLE_MODE_VICTORY ? "再来一局" : "重试", 0xFFFF);
+        }
+        view->hud_hash = hud_hash;
     }
 
-    lv_obj_invalidate(view->image);
+    if (full_frame) {
+        lv_obj_invalidate(view->image);
+    } else {
+        lv_area_t area = { 0, PLAY_Y0, CHICK_BATTLE_W - 1, PLAY_Y1 - 1 };
+        lv_obj_invalidate_area(view->image, &area);
+        if (hud_dirty) {
+            lv_area_t top = { 0, HUD_TOP_Y0, CHICK_BATTLE_W - 1, HUD_TOP_Y1 - 1 };
+            lv_area_t bot = { 0, HUD_BOT_Y0, CHICK_BATTLE_W - 1, HUD_BOT_Y1 - 1 };
+            lv_obj_invalidate_area(view->image, &top);
+            lv_obj_invalidate_area(view->image, &bot);
+        }
+    }
 }

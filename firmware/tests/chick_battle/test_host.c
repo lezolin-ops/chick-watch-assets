@@ -224,7 +224,7 @@ static void test_pack_roundtrip_and_lifecycle(void)
     assert(assets.loaded);
     size_t resident = chick_battle_assets_resident_bytes(&assets);
     assert(resident > 1000000u);
-    assert(resident < 2u * 1024u * 1024u);
+    assert(resident < 4u * 1024u * 1024u);
     assert(assets.bg_baked != NULL);
     assert(assets.bg_bytes == (size_t)CHICK_BATTLE_W * (size_t)CHICK_BATTLE_H * 2u);
 

@@ -62,6 +62,11 @@ static void chick_scene_sync_tick_period(void)
 {
 #ifdef ESP_PLATFORM
     if (!s.timer) return;
+    if (chick_battle_runtime_active()) {
+        /* 16 ms avoids 33+33=66 ms phase-lock with LVGL's 33 ms refr timer. */
+        lv_timer_set_period(s.timer, 16u);
+        return;
+    }
     chick_tick_hint_t hint = {
         .pressed = s.pressed,
         .fading = (s.fade_ms > 0) || (s.coop_fade_dir != 0),
@@ -555,8 +560,10 @@ static void tick_cb(lv_timer_t *t)
 
     chick_battle_runtime_poll_requests();
     if (chick_battle_runtime_active()) {
+        chick_scene_sync_tick_period();
         if (s.pressed) chick_battle_runtime_touch(true, s.px, s.py);
         chick_battle_runtime_tick(dt);
+        if (tick_t0) chick_frame_prof_note_tick(now, now_us() - tick_t0);
         return;
     }
     if (s.pressed) feed_touch(true);
