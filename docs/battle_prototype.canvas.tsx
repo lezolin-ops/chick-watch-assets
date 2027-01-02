@@ -117,6 +117,7 @@ const UI_EN: Record<string, string> = {
   "风雷震退! 架势 -1.5": "GALE SHOCKWAVE! Posture -1.5",
   "暴击!": "CRIT!",
   "破晓燃魂!": "DAWN SPIRIT!",
+  "灵巧闪避!": "EVADED!",
   "青岚破势! 架势 -1.5": "GALE BREAK! Posture -1.5",
   "青岚破势! 架势 -2": "GALE BREAK! Posture -2",
   "风雷追斩! -10": "GALE SLASH! -10",
@@ -315,6 +316,7 @@ export function mountPr5(hostCanvas: HTMLCanvasElement, onChange: () => void): P
       const playerMaxHp = (f = chickForm) => formStats(f).hp;
       const isLowHpAwaken = () => !!state && state.playerHp > 0 && (state.playerHp / playerMaxHp()) <= 0.30;
       const formCritPct = (f = chickForm) => Math.round(formStats(f).agi * 1.25) + (isLowHpAwaken() ? 15 : 0);
+      const formEvadePct = (f = chickForm) => Math.min(25, Math.round(formStats(f).agi * 0.75));
       function applyDefReduction(rawDmg: number) {
         if (rawDmg <= 0) return 0;
         return Math.max(1, Math.round(rawDmg * (1 - formStats().defPct)));
@@ -2682,6 +2684,16 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           spawnParticles(state.chick.x, state.chick.y - 6, "#67e8f9", 18, 3.4);
           spawnParticles(state.chick.x + 8, state.chick.y - 10, "#fde68a", 10, 2.6);
           spawnPopup(CLASH_X, cy - 44, "羽盾!", "#67e8f9", 22);
+        } else if (grade !== "UNBLOCKABLE_HIT" && !r.unblockable && Math.random() * 100 < formEvadePct()) {
+          // AGI-derived nimble evade (non-DANGER attacks only): 0 damage + wind afterimage
+          state.chick.actionDir = "left";
+          state.chick.actionMs = 260;
+          state.enemy.attackMs = 220;
+          state.dodgeGhosts.push({ x: state.chick.x, y: state.chick.y, life: 1 });
+          sfx.good();
+          haptic(14, 2);
+          spawnParticles(state.chick.x + 8, state.chick.y - 12, "#67e8f9", 14, 3.2);
+          spawnPopup(CLASH_X, cy - 46, "灵巧闪避!", "#67e8f9", 21);
         } else {
           // 受击只扣除体力，保留已积累的连击点。
           const heavy = grade === "UNBLOCKABLE_HIT";
@@ -7842,6 +7854,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         if (chickStatsOpen && !loadout.open) {
           const st = formStats();
           const crit = formCritPct();
+          const evade = formEvadePct();
           const isEn = uiLang === "en";
           const cx0 = 34, cy0 = 276, cw = 232, ch = 148, cr = 14;
           ctx.save();
@@ -7878,7 +7891,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             { lbl: "HP", val: state.playerHp + "/" + st.hp, bonus: st.bonus.hp, pct: st.hp / 130, col: "#4ade80" },
             { lbl: isEn ? "ATK" : "攻击", val: String(st.atk), bonus: st.bonus.atk, pct: st.atk / 32, col: "#fbbf24" },
             { lbl: isEn ? "DEF" : "防御", val: st.def + (st.defPct > 0 ? " (-" + Math.round(st.defPct * 100) + "%)" : ""), bonus: st.bonus.def, pct: st.def / 28, col: "#60a5fa" },
-            { lbl: isEn ? "AGI" : "敏捷", val: st.agi + " (" + crit + (isEn ? "% CRIT)" : "%暴)"), bonus: st.bonus.agi, pct: st.agi / 28, col: "#22d3ee" },
+            { lbl: isEn ? "AGI" : "敏捷", val: st.agi + " (" + crit + (isEn ? "%C/" : "%暴/") + evade + (isEn ? "%E)" : "%闪)"), bonus: st.bonus.agi, pct: st.agi / 28, col: "#22d3ee" },
           ];
           rows.forEach((row, idx) => {
             const ry = cy0 + 44 + idx * 21;
