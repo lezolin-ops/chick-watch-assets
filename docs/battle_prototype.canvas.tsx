@@ -2909,6 +2909,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (state.enemyHp <= 0) {
           state.enemyHp = 0;
           state.ring.active = false;
+          state.endBannerAt = performance.now();
           sfx.stageClear();
           // Celebratory golden confetti burst
           for (let i = 0; i < 24; i++) {
@@ -2935,6 +2936,9 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (state.playerHp <= 0) {
           state.playerHp = 0;
           state.ring.active = false;
+          state.endBannerAt = performance.now();
+          // Devolve to Stage 1 hurt chick on KO so all forms share the clean >< defeat pose
+          if (chickForm > 1) { chickForm = 1; state.evolved = false; }
           state.mode = "DEFEAT";
           state.bannerText = "体力耗尽，再试一次！";
           return true;
@@ -2997,9 +3001,18 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (state.mode === "ENEMY_RING") { handleRingAction(dir, elapsedOverride); return; }
         if (state.mode === "PLAYER_RING") { handlePlayerRingAction(elapsedOverride); return; }
         if (state.mode === "ULT_SWEEP") { handleUltTap(dir); return; }
-        if (state.mode === "STAGE_CLEAR") { sfx.click(); proceedNextStage(); return; }
-        if (state.mode === "DEFEAT") { sfx.click(); resetStage(state.stageIndex, false); return; }
-        if (state.mode === "VICTORY") { sfx.click(); resetStage(0, false); }
+        if (state.mode === "STAGE_CLEAR") {
+          if (performance.now() - (state.endBannerAt || 0) < 850) return;
+          sfx.click(); proceedNextStage(); return;
+        }
+        if (state.mode === "DEFEAT") {
+          if (performance.now() - (state.endBannerAt || 0) < 850) return;
+          sfx.click(); resetStage(state.stageIndex, false); return;
+        }
+        if (state.mode === "VICTORY") {
+          if (performance.now() - (state.endBannerAt || 0) < 850) return;
+          sfx.click(); resetStage(0, false);
+        }
       }
 
       /* =====================================================================
@@ -3649,6 +3662,10 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         if (drawingChickPortrait) {
           const cycle = Math.floor(state.clockMs / 150) % 8;
           return { key: "chickIdle", frame: cycle, count: 8 };
+        }
+        if (state.playerHp <= 0 || state.mode === "DEFEAT") {
+          const wobble = 1 + (Math.floor(state.clockMs / 220) % 2);
+          return { key: "chickHurt", frame: wobble, count: 4 };
         }
         if (state.chick.hurtMs > 0) {
           const p = 1 - Math.min(1, state.chick.hurtMs / 300);
@@ -7481,7 +7498,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           let pose = 0;
           if (!isAvatar) {
             const s = state.ring.attackStyle;
-            if (state.mode === "STAGGER" || state.enemy.hurtMs > 0) {
+            if (state.enemyHp <= 0 || state.mode === "STAGGER" || state.enemy.hurtMs > 0) {
               pose = 3;
             } else if (state.enemy.glowMs > 0 || state.mode === "ENEMY_TELL" || (state.mode === "ENEMY_RING" && s === "sweep")) {
               pose = 1;
@@ -8540,34 +8557,47 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       function drawEndOverlay() {
         const isWin = state.mode === "VICTORY";
         const isClear = state.mode === "STAGE_CLEAR";
+        const isGood = isWin || isClear;
+        const elapsed = Math.max(0, performance.now() - (state.endBannerAt || 0));
+        // Give both Boss defeat and Chick defeat a 0.7s showcase beat before the compact card fades in above the stage floor.
+        if (elapsed < 700) return;
+        const alpha = Math.min(1, (elapsed - 700) / 280);
+        const boxX = 44;
+        const boxY = 74;
+        const boxW = W - boxX * 2;
+        const boxH = 148;
         ctx.save();
-        ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
-        roundRectPath(ctx, 36, 162, W - 72, 196, 22); ctx.fill();
-        ctx.strokeStyle = isWin || isClear ? "rgba(250,204,21,0.6)" : "rgba(248,113,113,0.6)";
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+        roundRectPath(ctx, boxX, boxY, boxW, boxH, 20); ctx.fill();
+        ctx.strokeStyle = isGood ? "rgba(250,204,21,0.65)" : "rgba(248,113,113,0.68)";
         ctx.lineWidth = 2; ctx.stroke();
 
         ctx.textAlign = "center";
-        ctx.fillStyle = isWin || isClear ? "#fde047" : "#f87171";
-        ctx.font = "800 24px system-ui, sans-serif";
-        ctx.fillText(isClear ? `击退 ${currentStage().name}！` : isWin ? "三关全部制霸！" : "挑战失败", W / 2, 206);
+        ctx.fillStyle = isGood ? "#fde047" : "#f87171";
+        ctx.font = "800 22px system-ui, sans-serif";
+        ctx.fillText(isClear ? `击退 ${currentStage().name}！` : isWin ? "三关全部制霸！" : "挑战失败", W / 2, boxY + 36);
 
         const acc = state.totalJudgements > 0 ? Math.round((state.perfectCount / state.totalJudgements) * 100) : 0;
-        ctx.fillStyle = "#e2e8f0"; ctx.font = "500 14px system-ui, sans-serif";
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "500 13.5px system-ui, sans-serif";
         if (isClear) {
-          ctx.fillText(`过关回复 ${STAGE_HEAL_PCT}% 体力`, W / 2, 244);
-          ctx.fillText(`下一关：${STAGES[state.stageIndex + 1].name}`, W / 2, 270);
+          ctx.fillText(`过关回复 ${STAGE_HEAL_PCT}% 体力 · 下一关：${STAGES[state.stageIndex + 1].name}`, W / 2, boxY + 66);
+          ctx.fillStyle = "#fde047"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText(`用时 ${formatBattleTime(state.bossBattleMs)}`, W / 2, boxY + 94);
+          ctx.fillStyle = "#ffffff"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText("点击继续下一关", W / 2, boxY + 124);
+        } else if (isWin) {
+          ctx.fillText(`精准率 ${acc}%（${state.perfectCount}/${state.totalJudgements}） · 最高连击 ${Number((Math.round(state.maxCombo * 2) / 2).toFixed(1))}`, W / 2, boxY + 66);
+          ctx.fillStyle = "#fde047"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText(`用时 ${formatBattleTime(state.bossBattleMs)}`, W / 2, boxY + 94);
+          ctx.fillStyle = "#ffffff"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText("点击再来一局", W / 2, boxY + 124);
         } else {
-          ctx.fillText(`精准率：${acc}%（${state.perfectCount}/${state.totalJudgements}）`, W / 2, 236);
-          ctx.fillText(`最高累积连击：${Number((Math.round(state.maxCombo * 2) / 2).toFixed(1))}`, W / 2, 257);
-          ctx.fillStyle = "#fde047"; ctx.font = "700 15px system-ui, sans-serif";
-          ctx.fillText(`用时 ${formatBattleTime(state.bossBattleMs)}`, W / 2, 281);
-        }
-        if (isClear) {
-          ctx.fillStyle = "#ffffff"; ctx.font = "700 15.5px system-ui, sans-serif";
-          ctx.fillStyle = "#fde047"; ctx.font = "700 15px system-ui, sans-serif";
-          ctx.fillText(`用时 ${formatBattleTime(state.bossBattleMs)}`, W / 2, 295);
-          ctx.fillStyle = "#ffffff"; ctx.font = "700 15.5px system-ui, sans-serif";
-          ctx.fillText("点击继续下一关", W / 2, 322);
+          ctx.fillText(`精准率 ${acc}%（${state.perfectCount}/${state.totalJudgements}） · 最高连击 ${Number((Math.round(state.maxCombo * 2) / 2).toFixed(1))}`, W / 2, boxY + 66);
+          ctx.fillStyle = "#fde047"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText(`用时 ${formatBattleTime(state.bossBattleMs)}`, W / 2, boxY + 94);
+          ctx.fillStyle = "#ffffff"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText("点击再试一次", W / 2, boxY + 124);
         }
         ctx.restore();
       }
@@ -8586,17 +8616,15 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         c.stroke();
       }
 
-      function drawDizzyStars() {
+      function drawDizzyStars(cx = state.enemy.x, cy = state.enemy.y - (state.stageIndex === 0 ? 100 : 40), rx = 42) {
         ctx.save();
-        const cx = state.enemy.x;
-        const cy = state.enemy.y - (state.stageIndex === 0 ? 100 : 40);
         const spin = state.clockMs * 0.006;
         ctx.strokeStyle = "rgba(253,224,71,0.45)";
         ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.ellipse(cx, cy, 42, 11, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, 11, 0, 0, Math.PI * 2); ctx.stroke();
         for (let i = 0; i < 3; i++) {
           const a = spin + i * Math.PI * 2 / 3;
-          const sx = cx + Math.cos(a) * 42;
+          const sx = cx + Math.cos(a) * rx;
           const sy = cy + Math.sin(a) * 11;
           ctx.fillStyle = i === 1 ? "#fff7cc" : "#fde047";
           ctx.strokeStyle = "rgba(92,45,8,0.9)";
@@ -9061,7 +9089,9 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         drawSpatialTelegraphs();
         drawBossSkillBack();
         drawEnemy(state.enemy.x, state.enemy.y, state.stageIndex, 1, false);
-        if (state.mode === "STAGGER" && state.stageIndex === 0) drawDizzyStars();
+        const bossDefeated = state.enemyHp <= 0 && (state.mode === "STAGE_CLEAR" || state.mode === "VICTORY");
+        if ((state.mode === "STAGGER" && state.stageIndex === 0) || bossDefeated) drawDizzyStars();
+        if (state.playerHp <= 0 && state.mode === "DEFEAT") drawDizzyStars(state.chick.x, state.chick.y - 78, 32);
         if (state.mode === "STAGGER" && !loadout.open) {
           // Minimalist tactile tap-target rings on the staggered Boss + quiet bottom heal pill
           const ev = enemyVisualPos();
