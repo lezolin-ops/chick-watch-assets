@@ -98,6 +98,18 @@
 - **状态**：**设计素材已入库（待 `wear_45` 绘制与 2× 对齐验收）**。本次未重打包 `chick_wardrobe.bin`，未改固件运行时，真机换装观感仍以既有打包资源为准。
 - **相关文件**：`docs/design/wardrobe/wear/`、`docs/design/wardrobe/wear_side/`、`docs/design/wardrobe/sprites/`、`docs/design/wardrobe/base_45/`、`docs/design/wardrobe/HANDOFF_WEAR_45.md`、`firmware/tools/clean_wardrobe_sprites.py`。
 
+### PU-128 · 2026-12-31 · 性能与工程 · 活跃屏帧剖析开关、背景按需 PSRAM、低活动降频与 BSP 2.0.0 补丁对齐
+
+- **变化**：
+  - 新增默认关闭的 USB 命令 `FRAME_PROF_ON` / `FRAME_PROF_OFF`，开启后每秒输出实际场景帧率、解码耗时、渲染同步耗时与 SRAM/PSRAM 空闲。
+  - 季节/鸡舍 `CBG1` 背景继续共用单块 411,640 B 缓冲，但启动不再预解码夜间图；夏季分层草地释放该缓冲，切换时按需解压，失败回退夏季草地。
+  - 真机在趴窝睡觉/打盹循环将场景定时器降到 80 ms，静态待机停留降到 100 ms；触摸与动作播放仍保持 33 ms。主机视觉回归保持 33 ms。
+  - `fixed_portrait_memory.patch` 对齐 Waveshare BSP 2.0.0 原文，并提供 `firmware/tools/apply_bsp_patches.sh` 一次施打三项显示补丁。
+  - 删除已无法对接向量 `pet.c` 的旧精灵暂停测试；模拟器 `animation-preview` 仍保留旧 `lvgl-simulator/src/pet.c` 实验室路径。
+- **原因**：类别 2/3 优化：降低非活跃背景常驻与低活动唤醒，同时让干净依赖解析后无需手改 `managed_components/`。
+- **状态**：**已实现（待真机验收）**。主机回归见本任务 PR；电池态电流与真机 FPS 待实测。
+- **相关文件**：`firmware/main/chick_vec/chick_frame_prof.*`、`chick_tick_policy.h`、`chick_bg.*`、`chick_scene.c`、`watch_clock.c`、`firmware/patches/fixed_portrait_memory.patch`、`firmware/tools/apply_bsp_patches.sh`、`firmware/tests/chick_vec/test_perf.c`、`firmware/tests/bsp_patches/`。
+
 ### PU-127 · 2026-12-27 · 功能 · 固件与模拟器接入设置页「小鸡衣橱」与 4 套日常装正面/侧身实时换装
 
 - **用户可见新能力**：

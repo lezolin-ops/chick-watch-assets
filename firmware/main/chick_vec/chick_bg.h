@@ -46,6 +46,12 @@ void chick_bg_apply(chick_bg_t *bg, chick_bg_id_t want, bool scene_paused, int g
 
 void chick_bg_set_meadow_paused(chick_bg_t *bg, bool paused);
 
+/* Bytes currently held in the shared RGB565 decode buffer (0 if released). */
+size_t chick_bg_resident_bytes(const chick_bg_t *bg);
+
+/* Drop the decoded full-screen buffer; next CBG1 apply reallocates on demand. */
+void chick_bg_release_pixels(chick_bg_t *bg);
+
 #ifndef ESP_PLATFORM
 uint8_t *chick_bg_read_host_asset(const char *name, size_t *len);
 #endif

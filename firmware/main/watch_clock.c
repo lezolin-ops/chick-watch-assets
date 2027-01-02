@@ -17,6 +17,7 @@
 #include "pet.h"
 #if CHICK_USE_VEC_PET
 #include "chick_vec/chick_scene.h"
+#include "chick_vec/chick_frame_prof.h"
 #endif
 #include "bsp/esp-bsp.h"
 #include "bsp/display.h"
@@ -288,7 +289,19 @@ static void pet_manual_poll(void)
                 }
             } else if(!overflow && strcmp(line,"PET_SLEEP_STATUS")==0)
                 ESP_LOGI("pet_sleep","phase=%d",pet_get_sleep_phase());
-            else if(!overflow && strcmp(line,"HIL_PROBE")==0) {
+            else if(!overflow && strcmp(line,"FRAME_PROF_ON")==0) {
+#if CHICK_USE_VEC_PET
+                chick_frame_prof_set_enabled(true);
+                printf("FRAME_PROF,enabled=1,window_ms=%u\n", (unsigned)CHICK_FRAME_PROF_WINDOW_MS);
+                fflush(stdout);
+#endif
+            } else if(!overflow && strcmp(line,"FRAME_PROF_OFF")==0) {
+#if CHICK_USE_VEC_PET
+                chick_frame_prof_set_enabled(false);
+                printf("FRAME_PROF,enabled=0\n");
+                fflush(stdout);
+#endif
+            } else if(!overflow && strcmp(line,"HIL_PROBE")==0) {
                 uint8_t cpu_c=0,awake_c=0,net_c=0;
                 watch_power_client_counts(&cpu_c,&awake_c,&net_c);
                 unsigned mode=watch_settings_active()?BATLOG_SETTINGS:s_blanked?BATLOG_BLACK:s_showing?BATLOG_CLOCK:BATLOG_PET;
@@ -326,6 +339,21 @@ static void tick_cb(lv_timer_t *timer)
 {
     (void)timer;
     pet_manual_poll();
+#if CHICK_USE_VEC_PET
+    if(chick_frame_prof_enabled()) {
+        chick_frame_prof_sample_t sample;
+        uint32_t now_ms = (uint32_t)(esp_timer_get_time()/1000LL);
+        if(chick_frame_prof_poll(now_ms, &sample)) {
+            unsigned long heap_free=(unsigned long)heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
+            unsigned long psram_free=(unsigned long)heap_caps_get_free_size(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+            printf("FRAME_PROF,fps=%u.%u,frames=%lu,decode_us=%lu,render_us=%lu,heap_free=%lu,psram_free=%lu\n",
+                   (unsigned)(sample.fps_x10/10u), (unsigned)(sample.fps_x10%10u),
+                   (unsigned long)sample.frames, (unsigned long)sample.decode_us,
+                   (unsigned long)sample.render_us, heap_free, psram_free);
+            fflush(stdout);
+        }
+    }
+#endif
     apply_network_time();
     time_t now = time(NULL); struct tm t; localtime_r(&now, &t);
     watch_steps_set_date(&t, s_time_valid);
