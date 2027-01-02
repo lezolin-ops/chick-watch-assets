@@ -224,19 +224,28 @@ static void test_pack_roundtrip_and_lifecycle(void)
     assert(assets.loaded);
     size_t resident = chick_battle_assets_resident_bytes(&assets);
     assert(resident > 1000000u);
-    assert(resident < 7u * 1024u * 1024u);
+    assert(resident < 2u * 1024u * 1024u);
+    assert(assets.bg_baked != NULL);
+    assert(assets.bg_bytes == (size_t)CHICK_BATTLE_W * (size_t)CHICK_BATTLE_H * 2u);
 
     uint16_t c;
     uint8_t a;
-    assert(chick_battle_sheet_sample(&assets.sheets[CHICK_BATTLE_SHEET_BG], 0, 10, 10, &c, &a));
+    const chick_battle_sheet_t *s1 = chick_battle_assets_get_sheet(&assets, CHICK_BATTLE_SHEET_S1_IDLE);
+    assert(s1 != NULL);
     bool any = false;
     for (int y = 20; y < 140 && !any; y += 7) {
         for (int x = 20; x < 140 && !any; x += 7) {
-            if (chick_battle_sheet_sample(&assets.sheets[CHICK_BATTLE_SHEET_S1_IDLE], 0, x, y, &c, &a) && a > 0)
+            if (chick_battle_sheet_sample(s1, 0, x, y, &c, &a) && a > 0)
                 any = true;
         }
     }
     assert(any);
+    /* On-demand slot switch across all 4 slots must keep resident bytes constant */
+    assert(chick_battle_assets_get_sheet(&assets, CHICK_BATTLE_SHEET_S2_ULT) != NULL);
+    assert(chick_battle_assets_get_sheet(&assets, CHICK_BATTLE_SHEET_BEETLE_IDLE) != NULL);
+    assert(chick_battle_assets_get_sheet(&assets, CHICK_BATTLE_SHEET_BEETLE_ROLL) != NULL);
+    assert(chick_battle_assets_get_sheet(&assets, CHICK_BATTLE_SHEET_VFX_PARRY) != NULL);
+    assert(chick_battle_assets_resident_bytes(&assets) == resident);
     chick_battle_assets_free(&assets);
     assert(!assets.loaded);
     assert(chick_battle_assets_resident_bytes(&assets) == 0);

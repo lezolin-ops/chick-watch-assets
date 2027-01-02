@@ -140,7 +140,11 @@ bool chick_battle_view_show(chick_battle_view_t *view)
         view->fb = (uint16_t *)battle_alloc(CHICK_BATTLE_W * CHICK_BATTLE_H * 2u);
         if (!view->fb) return false;
     }
-    if (!chick_battle_assets_load(&view->assets, &view->pack)) return false;
+    if (!chick_battle_assets_load(&view->assets, &view->pack)) {
+        battle_free(view->fb);
+        view->fb = NULL;
+        return false;
+    }
     memset(&view->dsc, 0, sizeof(view->dsc));
     view->dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
     view->dsc.header.cf = LV_COLOR_FORMAT_RGB565;
@@ -184,20 +188,7 @@ void chick_battle_view_draw(chick_battle_view_t *view)
         shake_y = ((int)(b->now_ms / 21) & 1) ? (b->shake_px / 2) : -(b->shake_px / 2);
     }
 
-    const chick_battle_sheet_t *bg = &view->assets.sheets[CHICK_BATTLE_SHEET_BG];
-    const chick_battle_sheet_t *sun = &view->assets.sheets[CHICK_BATTLE_SHEET_SUNBEAMS];
-    for (int y = 0; y < CHICK_BATTLE_H; ++y) {
-        for (int x = 0; x < CHICK_BATTLE_W; ++x) {
-            uint16_t c = 0;
-            uint8_t a = 255;
-            chick_battle_sheet_sample(bg, 0, x, y, &c, &a);
-            fb[y * CHICK_BATTLE_W + x] = c;
-            uint16_t sc;
-            uint8_t sa;
-            if (chick_battle_sheet_sample(sun, 0, x, y, &sc, &sa))
-                fb[y * CHICK_BATTLE_W + x] = blend565(c, sc, sa);
-        }
-    }
+    memcpy(fb, view->assets.bg_baked, view->assets.bg_bytes);
 
     int chick_sheet = CHICK_BATTLE_SHEET_S1_IDLE;
     int chick_frames = 8;
@@ -225,22 +216,22 @@ void chick_battle_view_draw(chick_battle_view_t *view)
 
     int chick_draw = 150;
     int beetle_draw = 168;
-    blit_sheet(fb, &view->assets.sheets[chick_sheet], chick_frame,
+    blit_sheet(fb, chick_battle_assets_get_sheet(&view->assets, (uint8_t)chick_sheet), chick_frame,
                b->chick_x - chick_draw / 2 + shake_x, b->chick_y - chick_draw + 28 + shake_y,
                chick_draw, chick_draw, b->flash_ms > 40 && b->chick_pose == 3);
-    blit_sheet(fb, &view->assets.sheets[beetle_sheet], beetle_frame,
+    blit_sheet(fb, chick_battle_assets_get_sheet(&view->assets, (uint8_t)beetle_sheet), beetle_frame,
                b->beetle_x - beetle_draw / 2 + shake_x, b->beetle_y - beetle_draw + 36 + shake_y,
                beetle_draw, beetle_draw, b->flash_ms > 0);
 
     if (b->boulder_live) {
-        blit_sheet(fb, &view->assets.sheets[CHICK_BATTLE_SHEET_BEETLE_ROLL],
+        blit_sheet(fb, chick_battle_assets_get_sheet(&view->assets, CHICK_BATTLE_SHEET_BEETLE_ROLL),
                    anim_frame(b->now_ms, 4, 50),
                    b->boulder_x - 40, 292, 80, 80, false);
     }
     if (b->vfx_ms) {
         int vf = anim_frame(b->now_ms, 4, 40);
         int sid = b->vfx_kind == 2 ? CHICK_BATTLE_SHEET_VFX_PARRY : CHICK_BATTLE_SHEET_VFX_SLASH;
-        blit_sheet(fb, &view->assets.sheets[sid], vf, 150, 250, 120, 120, false);
+        blit_sheet(fb, chick_battle_assets_get_sheet(&view->assets, (uint8_t)sid), vf, 150, 250, 120, 120, false);
     }
     if (b->unblockable && (b->mode == CHICK_BATTLE_MODE_TELL || b->mode == CHICK_BATTLE_MODE_RING)) {
         fill_rect(fb, 70, 330, 270, 10, 0xC986, 180);

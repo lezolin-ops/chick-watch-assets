@@ -108,7 +108,7 @@ def pack(source,output,vec_only=False):
             if pose: new_flags+=' | LV_IMAGE_FLAGS_USER1'
             descriptor=descriptor[:flags.start(1)]+new_flags+descriptor[flags.end(1):]
         declarations.append(descriptor)
-        assets.append({'name':name,'source':str(path.relative_to(ROOT)), 'width':width,'height':height,
+        assets.append({'name':name,'source':str(path.resolve().relative_to(ROOT)), 'width':width,'height':height,
             'raw_bytes':len(raw),'stored_bytes':len(payload),'compressed':use_compression,
             'sha256':hashlib.sha256(raw).hexdigest(),'crc32':binascii.crc32(raw),'payload':symbol,
             'cache_policy':'pose_lru' if pose else 'resident'})

@@ -10,6 +10,7 @@
 #include <string.h>
 
 #ifdef ESP_PLATFORM
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 extern const uint8_t battle_stage1_bin_start[] asm("_binary_battle_stage1_bin_start");
 extern const uint8_t battle_stage1_bin_end[]   asm("_binary_battle_stage1_bin_end");
@@ -83,13 +84,25 @@ bool chick_battle_runtime_start(void)
     if (!s_ready) return false;
     if (s_active) return true;
     chick_battle_reset(&s_battle);
-    if (!chick_battle_view_show(&s_view)) return false;
+    if (!chick_battle_view_show(&s_view)) {
+#ifdef ESP_PLATFORM
+        ESP_LOGE(TAG, "battle start failed (psram_free=%lu, psram_largest=%lu)",
+                 (unsigned long)heap_caps_get_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT),
+                 (unsigned long)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+#endif
+        return false;
+    }
     if (!s_power) {
         watch_power_client_create("chick_battle", WATCH_POWER_CPU | WATCH_POWER_AWAKE, &s_power);
     }
     if (s_power) watch_power_client_acquire(s_power);
     s_active = true;
     chick_battle_view_draw(&s_view);
+#ifdef ESP_PLATFORM
+    ESP_LOGI(TAG, "battle started (resident=%lu, psram_free=%lu)",
+             (unsigned long)chick_battle_assets_resident_bytes(&s_view.assets),
+             (unsigned long)heap_caps_get_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+#endif
     return true;
 }
 

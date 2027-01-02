@@ -292,6 +292,8 @@ static void pet_manual_poll(void)
                 ESP_LOGI("pet_sleep","phase=%d",pet_get_sleep_phase());
             else if(!overflow && strcmp(line,"BATTLE_START")==0) {
 #if CHICK_USE_VEC_PET
+                if(s_showing || s_blanked) { s_showing = true; wake_cb(NULL); }
+                lv_display_trigger_activity(NULL);
                 chick_battle_request_start();
                 printf("BATTLE,start=1\n");
                 fflush(stdout);

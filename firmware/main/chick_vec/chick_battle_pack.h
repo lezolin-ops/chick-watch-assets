@@ -12,6 +12,14 @@ extern "C" {
 #define CHICK_BATTLE_H 502
 
 enum {
+    CHICK_BATTLE_SLOT_CHICK = 0,  /* sheets 2..9 */
+    CHICK_BATTLE_SLOT_BEETLE = 1, /* sheets 10..13 */
+    CHICK_BATTLE_SLOT_ROLL = 2,   /* sheet 14 */
+    CHICK_BATTLE_SLOT_VFX = 3,    /* sheets 15..16 */
+    CHICK_BATTLE_SLOT_COUNT = 4
+};
+
+enum {
     CHICK_BATTLE_SHEET_BG = 0,
     CHICK_BATTLE_SHEET_SUNBEAMS,
     CHICK_BATTLE_SHEET_S1_IDLE,
@@ -53,20 +61,31 @@ typedef struct {
 } chick_battle_sheet_t;
 
 typedef struct {
-    chick_battle_sheet_t sheets[CHICK_BATTLE_SHEET_COUNT];
-    uint8_t *arena;
-    size_t arena_bytes;
-    size_t arena_used;
+    chick_battle_sheet_t sheet;
+    uint8_t *buf;
+    size_t cap;
+    int16_t loaded_id; /* -1 when empty */
+} chick_battle_slot_t;
+
+typedef struct {
+    const chick_battle_pack_t *pack;
+    uint16_t *bg_baked; /* pre-composited BG + sunbeams (CHICK_BATTLE_W * CHICK_BATTLE_H RGB565) */
+    size_t bg_bytes;
+    chick_battle_slot_t slots[CHICK_BATTLE_SLOT_COUNT];
+    size_t resident_bytes;
     bool loaded;
 } chick_battle_assets_t;
 
 bool chick_battle_pack_init(chick_battle_pack_t *pack, const uint8_t *data, size_t size);
 const chick_battle_sheet_dir_t *chick_battle_pack_dir(const chick_battle_pack_t *pack, uint8_t id);
 
-/* Decode every sheet into PSRAM/host heap. Safe to call twice; second call is a no-op. */
+/* Pre-bake background and allocate 4 on-demand sprite cache slots. Safe to call twice. */
 bool chick_battle_assets_load(chick_battle_assets_t *assets, const chick_battle_pack_t *pack);
 void chick_battle_assets_free(chick_battle_assets_t *assets);
 size_t chick_battle_assets_resident_bytes(const chick_battle_assets_t *assets);
+
+/* Return cached sheet for id (2..16), inflating into its slot on demand if needed. */
+const chick_battle_sheet_t *chick_battle_assets_get_sheet(chick_battle_assets_t *assets, uint8_t id);
 
 /* Sample a sprite/overlay pixel. Returns false if out of range or fully transparent. */
 bool chick_battle_sheet_sample(const chick_battle_sheet_t *sheet, int frame,

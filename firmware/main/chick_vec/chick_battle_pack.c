@@ -41,16 +41,44 @@ const chick_battle_sheet_dir_t *chick_battle_pack_dir(const chick_battle_pack_t 
     return (const chick_battle_sheet_dir_t *)(pack->base + 16u + (size_t)id * 32u);
 }
 
+static uint16_t blend565_pack(uint16_t dst, uint16_t src, uint8_t a)
+{
+    if (a >= 250) return src;
+    if (a == 0) return dst;
+    uint32_t sr = (src >> 11) & 31, sg = (src >> 5) & 63, sb = src & 31;
+    uint32_t dr = (dst >> 11) & 31, dg = (dst >> 5) & 63, db = dst & 31;
+    uint32_t r = (sr * a + dr * (255 - a)) / 255;
+    uint32_t g = (sg * a + dg * (255 - a)) / 255;
+    uint32_t b = (sb * a + db * (255 - a)) / 255;
+    return (uint16_t)((r << 11) | (g << 5) | b);
+}
+
+static int sheet_slot_index(uint8_t id)
+{
+    if (id >= CHICK_BATTLE_SHEET_S1_IDLE && id <= CHICK_BATTLE_SHEET_S2_ULT)
+        return CHICK_BATTLE_SLOT_CHICK;
+    if (id >= CHICK_BATTLE_SHEET_BEETLE_IDLE && id <= CHICK_BATTLE_SHEET_BEETLE_HURT)
+        return CHICK_BATTLE_SLOT_BEETLE;
+    if (id == CHICK_BATTLE_SHEET_BEETLE_ROLL)
+        return CHICK_BATTLE_SLOT_ROLL;
+    if (id == CHICK_BATTLE_SHEET_VFX_SLASH || id == CHICK_BATTLE_SHEET_VFX_PARRY)
+        return CHICK_BATTLE_SLOT_VFX;
+    return -1;
+}
+
 void chick_battle_assets_free(chick_battle_assets_t *assets)
 {
     if (!assets) return;
-    if (assets->arena) battle_free(assets->arena);
+    if (assets->bg_baked) battle_free(assets->bg_baked);
+    for (int s = 0; s < CHICK_BATTLE_SLOT_COUNT; ++s) {
+        if (assets->slots[s].buf) battle_free(assets->slots[s].buf);
+    }
     memset(assets, 0, sizeof(*assets));
 }
 
 size_t chick_battle_assets_resident_bytes(const chick_battle_assets_t *assets)
 {
-    return (assets && assets->loaded) ? assets->arena_bytes : 0u;
+    return (assets && assets->loaded) ? assets->resident_bytes : 0u;
 }
 
 bool chick_battle_assets_load(chick_battle_assets_t *assets, const chick_battle_pack_t *pack)
@@ -59,39 +87,106 @@ bool chick_battle_assets_load(chick_battle_assets_t *assets, const chick_battle_
     if (assets->loaded) return true;
     memset(assets, 0, sizeof(*assets));
 
-    size_t need = 0;
-    for (uint8_t i = 0; i < CHICK_BATTLE_SHEET_COUNT; ++i) {
-        const chick_battle_sheet_dir_t *d = chick_battle_pack_dir(pack, i);
-        if (!d) return false;
-        need += d->raw_len;
-    }
-    assets->arena = (uint8_t *)battle_alloc(need);
-    if (!assets->arena) return false;
-    assets->arena_bytes = need;
+    const chick_battle_sheet_dir_t *d_bg = chick_battle_pack_dir(pack, CHICK_BATTLE_SHEET_BG);
+    const chick_battle_sheet_dir_t *d_sun = chick_battle_pack_dir(pack, CHICK_BATTLE_SHEET_SUNBEAMS);
+    const size_t bg_px = (size_t)CHICK_BATTLE_W * (size_t)CHICK_BATTLE_H;
+    const size_t bg_bytes = bg_px * 2u;
+    if (!d_bg || !d_sun || d_bg->flags != 1u || d_sun->flags != 2u) return false;
+    if (d_bg->raw_len != bg_bytes || d_sun->raw_len != bg_px * 3u) return false;
 
-    size_t cursor = 0;
-    for (uint8_t i = 0; i < CHICK_BATTLE_SHEET_COUNT; ++i) {
-        const chick_battle_sheet_dir_t *d = chick_battle_pack_dir(pack, i);
-        uint8_t *dst = assets->arena + cursor;
-        if (!chick_inflate_raw(pack->base + d->offset, d->def_len, dst, d->raw_len)) {
+    /* 1. Pre-composite BG + sunbeams into one RGB565 buffer, then release sunbeams immediately. */
+    assets->bg_baked = (uint16_t *)battle_alloc(bg_bytes);
+    if (!assets->bg_baked) return false;
+    assets->bg_bytes = bg_bytes;
+    if (!chick_inflate_raw(pack->base + d_bg->offset, d_bg->def_len,
+                           (uint8_t *)assets->bg_baked, d_bg->raw_len)) {
+        chick_battle_assets_free(assets);
+        return false;
+    }
+
+    uint8_t *sun_tmp = (uint8_t *)battle_alloc(d_sun->raw_len);
+    if (!sun_tmp) {
+        chick_battle_assets_free(assets);
+        return false;
+    }
+    bool sun_ok = chick_inflate_raw(pack->base + d_sun->offset, d_sun->def_len,
+                                    sun_tmp, d_sun->raw_len);
+    if (sun_ok) {
+        for (size_t i = 0; i < bg_px; ++i) {
+            uint8_t sa = sun_tmp[i * 3u + 2u];
+            if (sa == 0) continue;
+            uint16_t sc = (uint16_t)(sun_tmp[i * 3u] | ((uint16_t)sun_tmp[i * 3u + 1u] << 8));
+            assets->bg_baked[i] = blend565_pack(assets->bg_baked[i], sc, sa);
+        }
+    }
+    battle_free(sun_tmp);
+    if (!sun_ok) {
+        chick_battle_assets_free(assets);
+        return false;
+    }
+
+    /* 2. Allocate 4 reusable on-demand sprite cache slots sized to each slot's max sheet. */
+    size_t slot_cap[CHICK_BATTLE_SLOT_COUNT] = {0};
+    for (uint8_t id = CHICK_BATTLE_SHEET_S1_IDLE; id < CHICK_BATTLE_SHEET_COUNT; ++id) {
+        const chick_battle_sheet_dir_t *d = chick_battle_pack_dir(pack, id);
+        int slot = sheet_slot_index(id);
+        if (!d || slot < 0) {
             chick_battle_assets_free(assets);
             return false;
         }
-        chick_battle_sheet_t *s = &assets->sheets[i];
-        s->flags = d->flags;
-        s->w = d->w;
-        s->h = d->h;
-        s->frames = d->frames;
-        s->cell_w = d->cell_w;
-        s->cell_h = d->cell_h;
-        s->pal_count = (d->flags == 3u) ? 256u : 0u;
-        s->pixels = dst;
-        s->pixel_bytes = d->raw_len;
-        cursor += d->raw_len;
+        if (d->raw_len > slot_cap[slot]) slot_cap[slot] = d->raw_len;
     }
-    assets->arena_used = cursor;
+
+    size_t total_resident = bg_bytes;
+    for (int s = 0; s < CHICK_BATTLE_SLOT_COUNT; ++s) {
+        if (slot_cap[s] == 0) {
+            chick_battle_assets_free(assets);
+            return false;
+        }
+        assets->slots[s].buf = (uint8_t *)battle_alloc(slot_cap[s]);
+        if (!assets->slots[s].buf) {
+            chick_battle_assets_free(assets);
+            return false;
+        }
+        assets->slots[s].cap = slot_cap[s];
+        assets->slots[s].loaded_id = -1;
+        total_resident += slot_cap[s];
+    }
+
+    assets->pack = pack;
+    assets->resident_bytes = total_resident;
     assets->loaded = true;
     return true;
+}
+
+const chick_battle_sheet_t *chick_battle_assets_get_sheet(chick_battle_assets_t *assets, uint8_t id)
+{
+    if (!assets || !assets->loaded || !assets->pack) return NULL;
+    int slot_idx = sheet_slot_index(id);
+    if (slot_idx < 0) return NULL;
+
+    chick_battle_slot_t *slot = &assets->slots[slot_idx];
+    if (slot->loaded_id == (int16_t)id) return &slot->sheet;
+
+    const chick_battle_sheet_dir_t *d = chick_battle_pack_dir(assets->pack, id);
+    if (!d || d->raw_len > slot->cap) return NULL;
+    if (!chick_inflate_raw(assets->pack->base + d->offset, d->def_len, slot->buf, d->raw_len)) {
+        slot->loaded_id = -1;
+        return NULL;
+    }
+
+    chick_battle_sheet_t *s = &slot->sheet;
+    s->flags = d->flags;
+    s->w = d->w;
+    s->h = d->h;
+    s->frames = d->frames;
+    s->cell_w = d->cell_w;
+    s->cell_h = d->cell_h;
+    s->pal_count = (d->flags == 3u) ? 256u : 0u;
+    s->pixels = slot->buf;
+    s->pixel_bytes = d->raw_len;
+    slot->loaded_id = (int16_t)id;
+    return s;
 }
 
 bool chick_battle_sheet_sample(const chick_battle_sheet_t *sheet, int frame,
