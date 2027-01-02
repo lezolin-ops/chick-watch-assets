@@ -56,6 +56,57 @@ static void fill_round(uint16_t *fb, int x, int y, int w, int h, int r, uint16_t
     }
 }
 
+static void draw_circle_fill(uint16_t *fb, int cx, int cy, int r, uint16_t c, uint8_t a)
+{
+    int r2 = r * r;
+    for (int dy = -r; dy <= r; ++dy) {
+        int yy = cy + dy;
+        if ((unsigned)yy >= CHICK_BATTLE_H) continue;
+        for (int dx = -r; dx <= r; ++dx) {
+            if (dx * dx + dy * dy <= r2) put_px(fb, cx + dx, yy, c, a);
+        }
+    }
+}
+
+static void draw_ring(uint16_t *fb, int cx, int cy, int r, int thick, uint16_t c, uint8_t a)
+{
+    int r_in = r - thick;
+    if (r_in < 0) r_in = 0;
+    int r_out2 = r * r;
+    int r_in2 = r_in * r_in;
+    for (int dy = -r; dy <= r; ++dy) {
+        int yy = cy + dy;
+        if ((unsigned)yy >= CHICK_BATTLE_H) continue;
+        int dy2 = dy * dy;
+        for (int dx = -r; dx <= r; ++dx) {
+            int d2 = dx * dx + dy2;
+            if (d2 >= r_in2 && d2 <= r_out2) put_px(fb, cx + dx, yy, c, a);
+        }
+    }
+}
+
+/* Bold 26x26 directional arrow for swipe cue (RIGHT/LEFT/UP/DOWN). */
+static void draw_dir_arrow(uint16_t *fb, int cx, int cy, chick_battle_dir_t dir, uint16_t c)
+{
+    if (dir == CHICK_BATTLE_DIR_RIGHT) {
+        fill_rect(fb, cx - 13, cy - 3, 18, 7, c, 255);
+        for (int i = 0; i <= 11; ++i)
+            fill_rect(fb, cx + 2 + i, cy - (11 - i), 1, 2 * (11 - i) + 1, c, 255);
+    } else if (dir == CHICK_BATTLE_DIR_LEFT) {
+        fill_rect(fb, cx - 5, cy - 3, 18, 7, c, 255);
+        for (int i = 0; i <= 11; ++i)
+            fill_rect(fb, cx - 2 - i, cy - (11 - i), 1, 2 * (11 - i) + 1, c, 255);
+    } else if (dir == CHICK_BATTLE_DIR_UP) {
+        fill_rect(fb, cx - 3, cy - 5, 7, 18, c, 255);
+        for (int i = 0; i <= 11; ++i)
+            fill_rect(fb, cx - (11 - i), cy - 2 - i, 2 * (11 - i) + 1, 1, c, 255);
+    } else if (dir == CHICK_BATTLE_DIR_DOWN) {
+        fill_rect(fb, cx - 3, cy - 13, 7, 18, c, 255);
+        for (int i = 0; i <= 11; ++i)
+            fill_rect(fb, cx - (11 - i), cy + 2 + i, 2 * (11 - i) + 1, 1, c, 255);
+    }
+}
+
 static const chick_battle_glyph_t *find_glyph(uint32_t cp)
 {
     for (int i = 0; i < CHICK_BATTLE_GLYPH_COUNT; ++i)
@@ -326,22 +377,28 @@ void chick_battle_view_draw(chick_battle_view_t *view)
     }
     if (b->unblockable && (b->mode == CHICK_BATTLE_MODE_TELL || b->mode == CHICK_BATTLE_MODE_RING)) {
         fill_rect(fb, 70, 330, 270, 10, 0xC986, 180);
-        draw_text(fb, 188, 300, "危", 0xF800);
+        draw_text(fb, 194, 192, "危", 0xF800);
     }
-    if (b->mode == CHICK_BATTLE_MODE_RING && b->ring_dur) {
-        int p = (int)b->ring_ms * 100 / (int)b->ring_dur;
-        if (p > 100) p = 100;
-        int r = 42 - p * 22 / 100;
-        uint16_t col = b->unblockable ? 0xF800 : 0xFFE0;
-        for (int a = 0; a < 360; a += 8) {
-            /* cheap ring dots */
-            int cx = 176, cy = 308;
-            int dx = (a < 90 || a >= 270) ? r - (a % 90) * r / 90 : -r + (a % 90) * r / 90;
-            int dy = (a < 180) ? -r + (a % 90) * r / 45 : r - (a % 90) * r / 45;
-            (void)dx; (void)dy;
-            put_px(fb, cx + ((a / 8) % 2 ? r : -r) / 2, cy, col, 200);
+    if ((b->mode == CHICK_BATTLE_MODE_TELL || b->mode == CHICK_BATTLE_MODE_RING) &&
+        b->expect_dir != CHICK_BATTLE_DIR_NONE) {
+        const int cx = 205, cy = 268;
+        const int r_target = 23;
+        const int r_max = 56;
+        uint16_t base_col = b->unblockable ? 0xF800 : 0xFFE0;
+        draw_circle_fill(fb, cx, cy, r_target - 2, 0x10A2, 200);
+        draw_ring(fb, cx, cy, r_target, 3, b->unblockable ? 0xF800 : 0xFFFF, 235);
+        draw_dir_arrow(fb, cx, cy, b->expect_dir, base_col);
+        if (b->mode == CHICK_BATTLE_MODE_TELL) {
+            draw_ring(fb, cx, cy, r_max, 3, base_col, 130);
+        } else if (b->ring_dur) {
+            int p = (int)b->ring_ms * 100 / (int)b->ring_dur;
+            if (p > 100) p = 100;
+            int r = r_max - (r_max - r_target) * p / 100;
+            int rem = (int)b->ring_dur - (int)b->ring_ms;
+            bool in_perfect = (rem <= CHICK_BATTLE_PERFECT_MS);
+            uint16_t ring_col = in_perfect ? (b->unblockable ? 0xFBE0 : 0x07FF) : base_col;
+            draw_ring(fb, cx, cy, r, 4, ring_col, 245);
         }
-        fill_rect(fb, 150, 300, 52, 4, col, 220);
     }
 
     if (b->mode == CHICK_BATTLE_MODE_STAGGER) {
