@@ -116,6 +116,7 @@ const UI_EN: Record<string, string> = {
   "气浪震退! 架势 -1": "SHOCKWAVE! Posture -1",
   "风雷震退! 架势 -1.5": "GALE SHOCKWAVE! Posture -1.5",
   "暴击!": "CRIT!",
+  "破晓燃魂!": "DAWN SPIRIT!",
   "青岚破势! 架势 -1.5": "GALE BREAK! Posture -1.5",
   "青岚破势! 架势 -2": "GALE BREAK! Posture -2",
   "风雷追斩! -10": "GALE SLASH! -10",
@@ -312,7 +313,8 @@ export function mountPr5(hostCanvas: HTMLCanvasElement, onChange: () => void): P
         };
       };
       const playerMaxHp = (f = chickForm) => formStats(f).hp;
-      const formCritPct = (f = chickForm) => Math.round(formStats(f).agi * 1.25);
+      const isLowHpAwaken = () => !!state && state.playerHp > 0 && (state.playerHp / playerMaxHp()) <= 0.30;
+      const formCritPct = (f = chickForm) => Math.round(formStats(f).agi * 1.25) + (isLowHpAwaken() ? 15 : 0);
       function applyDefReduction(rawDmg: number) {
         if (rawDmg <= 0) return 0;
         return Math.max(1, Math.round(rawDmg * (1 - formStats().defPct)));
@@ -2572,7 +2574,8 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         } else if (grade === "PERFECT" && r.attackStyle === "rock" && dir === "up") {
           nextPerfectCount += 1;
           if (chickForm === 2) stage2PerfectCount += 1;
-          state.combo = Math.min(3, +(state.combo + 1.0).toFixed(1));
+          const perfectEnergyGain = isLowHpAwaken() ? 1.5 : 1.0;
+          state.combo = Math.min(3, +(state.combo + perfectEnergyGain).toFixed(1));
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
           shredPosture();
@@ -2596,7 +2599,8 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         } else if (grade === "PERFECT") {
           nextPerfectCount += 1;
           if (chickForm === 2) stage2PerfectCount += 1;
-          state.combo = Math.min(3, +(state.combo + 1.0).toFixed(1));
+          const perfectEnergyGain = isLowHpAwaken() ? 1.5 : 1.0;
+          state.combo = Math.min(3, +(state.combo + perfectEnergyGain).toFixed(1));
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
           shredPosture();
@@ -2681,8 +2685,14 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         } else {
           // 受击只扣除体力，保留已积累的连击点。
           const heavy = grade === "UNBLOCKABLE_HIT";
+          const wasLowHp = isLowHpAwaken();
           const dmg = applyDefReduction(enemyHitDamage(r, heavy));
           state.playerHp = Math.max(0, state.playerHp - dmg);
+          if (!wasLowHp && isLowHpAwaken()) {
+            spawnPopup(state.chick.x + 12, state.chick.y - 78, "破晓燃魂!", "#fb7185", 21);
+            spawnParticles(state.chick.x, state.chick.y - 16, "#fb7185", 16, 3.2);
+            spawnParticles(state.chick.x, state.chick.y - 16, "#fde047", 12, 2.8);
+          }
           if ((chickForm === 2 || chickForm === 3) && !chickFormLock2 && !chickFormLock3) drainStage2Energy(chickForm === 3 ? 0.6 : 0.5);
           haptic(heavy || r.unblockable ? [60, 30, 90] : 75, 9);
           state.enemy.attackMs = 260;
@@ -5460,6 +5470,22 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         }
         // Keep Chick shadow pinned on the ground plane (never flies up or tilts with jump/launch/rot)
         if (!isAvatar) {
+          if (isLowHpAwaken() && !evolveFx.active && state.mode !== "DEFEAT") {
+            // Subtle warm crimson-gold Dawn Spirit embers around grounded feet
+            const tSec = state.clockMs / 1000;
+            ctx.save();
+            ctx.translate(x + dx, y);
+            const pGlow = 0.5 + 0.5 * Math.sin(tSec * 6.5);
+            const rg = ctx.createRadialGradient(0, 26, 6, 0, 26, 46);
+            rg.addColorStop(0, "rgba(251, 113, 133, " + (0.20 + 0.12 * pGlow).toFixed(3) + ")");
+            rg.addColorStop(0.6, "rgba(251, 191, 36, " + (0.10 + 0.06 * pGlow).toFixed(3) + ")");
+            rg.addColorStop(1, "rgba(251, 113, 133, 0)");
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.ellipse(0, 26, 46, 14, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
           const s3UltAirborne = chickForm === 3 && (
             state.mode === "ULT_SWEEP" ||
             (state.mode === "ULT_ANIM" && (1 - Math.max(0, state.ult.animLeftMs / Math.max(1, state.ult.animDurationMs))) < 0.82)
@@ -7538,9 +7564,11 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
 
           const curMaxHp = playerMaxHp();
           const pRatio = Math.max(0, state.playerHp / curMaxHp);
-          hudText("HP", 86, 442, "left", numFont);
+          const lowHpNow = isLowHpAwaken();
+          const lowPulse = lowHpNow ? (0.5 + 0.5 * Math.sin(performance.now() / 140)) : 0;
+          hudText(lowHpNow ? "HP 🔥" : "HP", 86, 442, "left", numFont);
           hudText(state.playerHp + "/" + curMaxHp, 232, 442, "right", numFont);
-          hudBar(86, 451, 146, 10, pRatio, pRatio > 0.35 ? "#82b96b" : "#dfa04f");
+          hudBar(86, 451, 146, 10, pRatio, lowHpNow ? (lowPulse > 0.5 ? "#ef4444" : "#fb7185") : (pRatio > 0.35 ? "#82b96b" : "#dfa04f"));
 
           const energyGap = 5, energyW = (146 - 2 * energyGap) / 3, energyY = 465, energyH = 10, energySkew = 5;
           const energyReady = (chickForm === 1 ? state.combo >= 3 : state.combo > 0) && state.mode !== "INTRO";
@@ -7824,14 +7852,16 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             ctx.fillText(row.val + (row.bonus > 0 ? " +" + row.bonus : ""), cx0 + cw - 10, ry);
           });
 
-          const trait = chickForm === 3
+          const trait = isLowHpAwaken()
+            ? (isEn ? "DAWN SPIRIT: +0.5 Energy · +15% CRIT!" : "🔥 破晓燃魂：精准回能+0.5 · 暴击+15%")
+            : chickForm === 3
             ? (isEn ? "Twin Gale Slash · 1.5x Break · 1.5s Ult" : "风雷二连追斩 · 破势1.5× · 1.5s必杀")
             : chickForm === 2
             ? (isEn ? "Perfect +25% · 2 Perfects -> Awaken" : "精准+25% · 2次精准满能觉醒3阶")
             : (isEn ? "Fill 3 energy bars to Evolve" : "精准弹反攒满 3 格进化 2 阶");
           ctx.font = '600 10.5px system-ui, "PingFang SC", sans-serif';
           ctx.textAlign = "left";
-          ctx.fillStyle = "rgba(186, 230, 253, 0.88)";
+          ctx.fillStyle = isLowHpAwaken() ? "#fda4af" : "rgba(186, 230, 253, 0.88)";
           ctx.fillText(trait, cx0 + 12, cy0 + ch - 14, cw - 24);
           ctx.restore();
         }
