@@ -293,7 +293,24 @@ export function mountPr5(hostCanvas: HTMLCanvasElement, onChange: () => void): P
         2: { hp: 95,  atk: 20, def: 14, defPct: 0.15, agi: 15 },
         3: { hp: 115, atk: 26, def: 22, defPct: 0.25, agi: 22 },
       };
-      const formStats = (f = chickForm) => FORM_STATS[f] || FORM_STATS[1];
+      const MEDAL_STAT_BONUS: Record<string, { hp: number; atk: number; def: number; defPct: number; agi: number }> = {
+        headbutt:    { hp: 0,  atk: 3, def: 0, defPct: 0.00, agi: 0 },
+        air_double:  { hp: 10, atk: 0, def: 3, defPct: 0.04, agi: 0 },
+        claw_flurry: { hp: 0,  atk: 0, def: 0, defPct: 0.00, agi: 4 },
+      };
+      const medalBonus = (chip = state?.actionChip) => MEDAL_STAT_BONUS[chip || "headbutt"] || MEDAL_STAT_BONUS.headbutt;
+      const formStats = (f = chickForm) => {
+        const b = FORM_STATS[f] || FORM_STATS[1];
+        const m = medalBonus();
+        return {
+          hp: b.hp + m.hp,
+          atk: b.atk + m.atk,
+          def: b.def + m.def,
+          defPct: +(b.defPct + m.defPct).toFixed(2),
+          agi: b.agi + m.agi,
+          bonus: m,
+        };
+      };
       const playerMaxHp = (f = chickForm) => formStats(f).hp;
       const formCritPct = (f = chickForm) => Math.round(formStats(f).agi * 1.25);
       function applyDefReduction(rawDmg: number) {
@@ -7780,10 +7797,10 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           ctx.fillText("×", cx0 + cw - 11, cy0 + 19);
 
           const rows = [
-            { lbl: "HP", val: state.playerHp + "/" + st.hp, pct: st.hp / 120, col: "#4ade80" },
-            { lbl: isEn ? "ATK" : "攻击", val: String(st.atk), pct: st.atk / 30, col: "#fbbf24" },
-            { lbl: isEn ? "DEF" : "防御", val: st.def + (st.defPct > 0 ? " (-" + Math.round(st.defPct * 100) + "%)" : ""), pct: st.def / 26, col: "#60a5fa" },
-            { lbl: isEn ? "AGI" : "敏捷", val: st.agi + " (" + crit + (isEn ? "% CRIT)" : "%暴)"), pct: st.agi / 26, col: "#22d3ee" },
+            { lbl: "HP", val: state.playerHp + "/" + st.hp, bonus: st.bonus.hp, pct: st.hp / 130, col: "#4ade80" },
+            { lbl: isEn ? "ATK" : "攻击", val: String(st.atk), bonus: st.bonus.atk, pct: st.atk / 32, col: "#fbbf24" },
+            { lbl: isEn ? "DEF" : "防御", val: st.def + (st.defPct > 0 ? " (-" + Math.round(st.defPct * 100) + "%)" : ""), bonus: st.bonus.def, pct: st.def / 28, col: "#60a5fa" },
+            { lbl: isEn ? "AGI" : "敏捷", val: st.agi + " (" + crit + (isEn ? "% CRIT)" : "%暴)"), bonus: st.bonus.agi, pct: st.agi / 28, col: "#22d3ee" },
           ];
           rows.forEach((row, idx) => {
             const ry = cy0 + 44 + idx * 21;
@@ -7793,7 +7810,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             ctx.fillText(row.lbl, cx0 + 12, ry);
 
             // Mini bar
-            const bx = cx0 + 50, bw = 88, bh = 7;
+            const bx = cx0 + 50, bw = 78, bh = 7;
             ctx.fillStyle = "rgba(148, 163, 184, 0.22)";
             roundRectPath(ctx, bx, ry - bh / 2, bw, bh, 3.5);
             ctx.fill();
@@ -7801,10 +7818,10 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             roundRectPath(ctx, bx, ry - bh / 2, Math.max(6, Math.round(bw * Math.min(1, row.pct))), bh, 3.5);
             ctx.fill();
 
-            ctx.font = "700 11px ui-monospace, Menlo, monospace";
+            ctx.font = "700 10.5px ui-monospace, Menlo, monospace";
             ctx.textAlign = "right";
-            ctx.fillStyle = "#f8fafc";
-            ctx.fillText(row.val, cx0 + cw - 12, ry);
+            ctx.fillStyle = row.bonus > 0 ? "#86efac" : "#f8fafc";
+            ctx.fillText(row.val + (row.bonus > 0 ? " +" + row.bonus : ""), cx0 + cw - 10, ry);
           });
 
           const trait = chickForm === 3
@@ -9562,7 +9579,11 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           const chip = CHIP_CARDS[Number(id.slice(4))];
           if (!chip) return;
           haptic(12, 1);
+          const prevMax = playerMaxHp();
           state.actionChip = chip.id;
+          const nextMax = playerMaxHp();
+          if (nextMax > prevMax) state.playerHp = Math.min(nextMax, state.playerHp + (nextMax - prevMax));
+          else state.playerHp = Math.min(nextMax, state.playerHp);
           // If changed during a stagger, preserve progress while applying the new chip.
           if (state.mode === "STAGGER") {
             state.staggerChip = chip.id;
