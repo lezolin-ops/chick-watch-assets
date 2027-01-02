@@ -3,10 +3,13 @@
 Build Stage 3 Battle Hawk (青岚战鹰) 2x HD masters (horizontal strips + 2x Canvas grids),
 1x watch strips, and Canvas upload sheets from archived 1024x1024 RGBA raw masters.
 
-Currently builds:
+Automatically builds:
   - stage3_idle_8f: Pure open-eye 8-frame seamless breathing cycle with enhanced follow-through
-  - stage3_blink_2f: Standalone 2-frame eye-blink strip (half-blink, full-blink) for 3-5s random blink
+  - stage3_blink_2f: Standalone 2-frame eye-blink strip (half-blink, full-blink)
   - stage3_vfx_gale_slash_4f: 4-frame cyan-blue & gold gale-thunder slash VFX
+  - stage3_attack_6f: 6-frame attack (built automatically when crouch_attack + attack_1..5 exist)
+  - stage3_guard_4f: 4-frame feather-shield guard (built automatically when crouch_attack + guard_1..3 exist)
+  - stage3_ultimate_6f: 6-frame Gale Sky-Split Slash (built automatically when crouch_ultimate + ultimate_1..5 exist)
 """
 import json
 import math
@@ -76,6 +79,18 @@ def defringe(im: Image.Image) -> Image.Image:
     return clean(Image.fromarray(a, "RGBA"))
 
 
+def solidify_crevices(im: Image.Image) -> Image.Image:
+    arr = np.array(im.convert("RGBA"))
+    a = arr[:, :, 3]
+    interior_crevice = (
+        np.asarray(Image.fromarray(np.uint8(a > 32) * 255).filter(ImageFilter.MinFilter(7))) > 0
+    ) & (a < 255)
+    if interior_crevice.any():
+        arr[interior_crevice, 3] = 255
+    arr[arr[:, :, 3] == 0, :3] = 0
+    return clean(Image.fromarray(arr, "RGBA"))
+
+
 def resize_premul(im: Image.Image, size) -> Image.Image:
     size = (int(round(size[0])), int(round(size[1])))
     a = np.asarray(im.convert("RGBA"), dtype=np.float32) / 255.0
@@ -121,20 +136,17 @@ def sample_bilinear(arr: np.ndarray, sx: np.ndarray, sy: np.ndarray) -> np.ndarr
 
 
 def breath_curve(f: float) -> float:
-    """Smooth C-infinity period-8 asymmetric breathing curve in [0, 1]."""
     phi = 2.0 * math.pi * (f - 3.15) / 8.0
     v = 0.50 + 0.48 * math.cos(phi) - 0.08 * math.sin(2.0 * phi) + 0.03 * math.cos(2.0 * phi)
     return max(0.0, min(1.0, (v - 0.02) / 0.99))
 
 
 def wind_curve(f: float) -> float:
-    """Gentle continuous period-8 wind ripple in [-1, 1] for crest and tail tips."""
     phi = 2.0 * math.pi * (f - 1.2) / 8.0
     return math.sin(phi) + 0.25 * math.sin(2.0 * phi + 0.7)
 
 
 def render_idle_pose(masters, src_key: str, f: float, rig) -> Image.Image:
-    """Render one frame of the idle breathing rig for a given phase f and eye master key."""
     xx, yy = rig["xx"], rig["yy"]
     b_body = breath_curve(f)
     b_head = breath_curve(f - 0.45)
@@ -144,37 +156,29 @@ def render_idle_pose(masters, src_key: str, f: float, rig) -> Image.Image:
     b_tail = breath_curve(f - 1.50)
     w_rip = wind_curve(f)
 
-    # Enhanced breathing & follow-through amplitudes (clearly readable even at 1x 160x160 watch scale!)
     ux = np.zeros_like(xx)
     uy = -26.5 * b_body * rig["body_w"]
 
-    # Organic chest swell forward/up
     ux += 10.5 * b_body * rig["chest_w"]
     uy -= 3.5 * b_body * rig["chest_w"]
 
-    # Head & beak proud raptor poise tilt around neck pivot (645, 420)
     head_ang = math.radians(-2.8 * (b_head - 0.35))
-    hx = xx - 645.0
-    hy = yy - 420.0
+    hx = xx - 645.0; hy = yy - 420.0
     ca, sa = math.cos(head_ang), math.sin(head_ang)
     ux += ((ca * hx - sa * hy) - hx) * rig["head_w"]
     uy += ((sa * hx + ca * hy) - hy) * rig["head_w"]
     uy += -4.5 * (b_head - b_body) * rig["head_w"]
 
-    # Swept cyan-gold head crest follow-through & breeze wave around crown (680, 255)
     crest_ang = math.radians(-6.5 * (b_crest - 0.35) + 2.5 * w_rip)
-    kx = xx - 680.0
-    ky = yy - 255.0
+    kx = xx - 680.0; ky = yy - 255.0
     ck, sk = math.cos(crest_ang), math.sin(crest_ang)
     ux += ((ck * kx - sk * ky) - kx) * rig["crest_w"]
     uy += ((sk * kx + ck * ky) - ky) * rig["crest_w"]
     uy += (-5.5 * (b_crest - b_body) + 3.2 * w_rip) * rig["crest_w"] * rig["crest_tip_s"]
 
-    # Near wing shoulder poise lift + progressive outer cobalt primary-feather tip overlap
     wing_ang = math.radians(7.0 * (b_wing - 0.30))
     tip_ang = math.radians(6.2 * (b_wtip - b_wing) + 1.8 * w_rip)
-    wx = xx - 548.0
-    wy = yy - 492.0
+    wx = xx - 548.0; wy = yy - 492.0
     cw, sw = math.cos(wing_ang), math.sin(wing_ang)
     ux += ((cw * wx - sw * wy) - wx) * rig["wing_base_w"]
     uy += ((sw * wx + cw * wy) - wy) * rig["wing_base_w"]
@@ -182,26 +186,21 @@ def render_idle_pose(masters, src_key: str, f: float, rig) -> Image.Image:
     ux += ((ct * wx - st * wy) - wx) * rig["wing_tip_w"]
     uy += ((st * wx + ct * wy) - wy) * rig["wing_tip_w"]
 
-    # Far wingtip counter-poise
     ux += (8.5 * b_wing) * rig["far_wing_w"]
     uy += (-6.5 * b_wing) * rig["far_wing_w"]
 
-    # Layered cyan tail counter-balance pivot around (425, 660) + tip breeze wave
     tail_ang = math.radians(-6.8 * (b_tail - 0.35) + 2.6 * wind_curve(f - 0.8))
-    tx = xx - 425.0
-    ty = yy - 660.0
+    tx = xx - 425.0; ty = yy - 660.0
     cl, sl = math.cos(tail_ang), math.sin(tail_ang)
     ux += ((cl * tx - sl * ty) - tx) * rig["tail_w"]
     uy += ((sl * tx + cl * ty) - ty) * rig["tail_w"]
     uy += (4.5 * wind_curve(f - 1.4)) * rig["tail_tip_w"]
 
-    # Hard lock below ankle so both talons stay 100.0% grounded (foot_y = 303, 0px drift)
     ux *= (1.0 - rig["lock"])
     uy *= (1.0 - rig["lock"])
 
     mx_grid, my_grid = rig["mx_grid"], rig["my_grid"]
-    sx = mx_grid.copy()
-    sy = my_grid.copy()
+    sx, sy = mx_grid.copy(), my_grid.copy()
     for _ in range(2):
         u_x_s = sample_bilinear(ux[..., None], sx, sy)[..., 0]
         u_y_s = sample_bilinear(uy[..., None], sx, sy)[..., 0]
@@ -216,17 +215,9 @@ def render_idle_pose(masters, src_key: str, f: float, rig) -> Image.Image:
         "RGBA",
     )
     im_320 = defringe(resize_premul(im_640, (320, 320)))
-
     arr320 = np.array(im_320)
     arr320[BASE:] = 0
-    a320 = arr320[:, :, 3]
-    interior_crevice = (
-        np.asarray(Image.fromarray(np.uint8(a320 > 32) * 255).filter(ImageFilter.MinFilter(7))) > 0
-    ) & (a320 < 255)
-    if interior_crevice.any():
-        arr320[interior_crevice, 3] = 255
-    arr320[arr320[:, :, 3] == 0, :3] = 0
-    return clean(Image.fromarray(arr320, "RGBA"))
+    return solidify_crevices(Image.fromarray(arr320, "RGBA"))
 
 
 def prepare_idle_rig():
@@ -279,7 +270,6 @@ def prepare_idle_rig():
     lock = smoothstep(ankle_y - 4.0, ankle_y + 2.0, yy)
 
     REF_TOP, REF_BOTTOM, REF_LEFT, REF_RIGHT = 67.0, 980.0, 93.0, 813.0
-    # Slightly trimmed scale (272px instead of 276px) to keep >=16px top margin at higher peak breath
     SCALE = 272.0 / (REF_BOTTOM - REF_TOP)
     CELL_CX_OF_BBOX = 152.0
     MASTER_CX_OF_BBOX = 0.5 * (REF_LEFT + REF_RIGHT)
@@ -307,7 +297,29 @@ def edge_fade(im: Image.Image, m: int = 12) -> Image.Image:
     return clean(Image.fromarray(np.uint8(np.clip(a, 0, 255) + 0.5), "RGBA"), threshold=2)
 
 
-def pack_sheet(frames, name: str, cols_2x: int, rows_2x: int, grounded: bool = True):
+def load_cropped_raw(key: str) -> Image.Image:
+    im = Image.open(RAW_DIR / f"stage3_hawk_{key}_raw.png").convert("RGBA")
+    bb = im.getchannel("A").getbbox()
+    return im.crop(bb)
+
+
+def place_in_cell(src: Image.Image, target_h: int, cx: int = 160, bottom: int = BASE, max_w: int = 320 - 2 * MARGIN) -> Image.Image:
+    scale = min(target_h / src.height, max_w / src.width, (bottom - MARGIN) / src.height)
+    w = max(1, int(round(src.width * scale)))
+    h = max(1, int(round(src.height * scale)))
+    small = resize_premul(src, (w, h))
+    x = max(MARGIN, min(320 - MARGIN - w, int(round(cx - w / 2.0))))
+    y = max(MARGIN, int(bottom - h))
+    cell = Image.new("RGBA", (320, 320), (0, 0, 0, 0))
+    cell.alpha_composite(small, (x, y))
+    cell = defringe(cell)
+    arr = np.array(cell)
+    if bottom == BASE:
+        arr[BASE:] = 0
+    return solidify_crevices(Image.fromarray(arr, "RGBA"))
+
+
+def pack_sheet(frames, name: str, cols_2x: int, rows_2x: int, grounded: bool = True, expected_baselines=None):
     count = len(frames)
     strip_2x = Image.new("RGBA", (320 * count, 320), (0, 0, 0, 0))
     grid_2x = Image.new("RGBA", (320 * cols_2x, 320 * rows_2x), (0, 0, 0, 0))
@@ -318,7 +330,7 @@ def pack_sheet(frames, name: str, cols_2x: int, rows_2x: int, grounded: bool = T
         strip_2x.paste(fr, (i * 320, 0))
         grid_2x.paste(fr, ((i % cols_2x) * 320, (i // cols_2x) * 320))
         fr_1x = resize_premul(fr, (160, 160))
-        if grounded:
+        if grounded and (expected_baselines is None or expected_baselines[i] == 303):
             fr_1x = defringe(fr_1x)
             a1 = np.array(fr_1x)
             a1[152:] = 0
@@ -351,9 +363,12 @@ def pack_sheet(frames, name: str, cols_2x: int, rows_2x: int, grounded: bool = T
         },
         "watch_1x": {"path": f"watch_1x/{name}_1x.png", "cols": count, "rows": 1, "cell": [160, 160]},
         "grounded": grounded,
-        "baseline_2x": 303 if grounded else None,
-        "baseline_1x": 151 if grounded else None,
+        "expected_baselines_2x": expected_baselines if expected_baselines is not None else ([303] * count if grounded else None),
     }
+
+
+def has_raws(keys) -> bool:
+    return all((RAW_DIR / f"stage3_hawk_{k}_raw.png").exists() for k in keys)
 
 
 def main():
@@ -368,15 +383,11 @@ def main():
         masters[k] = arr
 
     rig = prepare_idle_rig()
-
-    # 1. Pure open-eye 8-frame breathing idle cycle (NO blink baked in!)
     idle_frames = [render_idle_pose(masters, "idle", float(f), rig) for f in range(8)]
-    # 2. Standalone 2-frame blink strip (aligned pixel-for-pixel with idle f0 rest stance for 3-5s random trigger)
     blink_frames = [
         render_idle_pose(masters, "blink_half", 0.0, rig),
         render_idle_pose(masters, "blink", 0.0, rig),
     ]
-    # 3. 4-frame Gale Slash VFX (cyan-blue & gold wind-thunder arc)
     vfx_frames = [
         edge_fade(resize_premul(Image.open(RAW_DIR / f"stage3_hawk_vfx_gale_slash_{i}_raw.png"), (320, 320)), m=12)
         for i in range(4)
@@ -387,15 +398,73 @@ def main():
         "stage3_blink_2f": pack_sheet(blink_frames, "stage3_blink_2f", cols_2x=2, rows_2x=1, grounded=True),
         "stage3_vfx_gale_slash_4f": pack_sheet(vfx_frames, "stage3_vfx_gale_slash_4f", cols_2x=2, rows_2x=2, grounded=False),
     }
+
+    manifest_uses = {
+        "idle": [f"stage3_idle_8f:f{i}" for i in range(8)],
+        "blink_half": ["stage3_blink_2f:f0"],
+        "blink": ["stage3_blink_2f:f1"],
+    }
+
+    # Optional full combat actions (automatically built once raw masters are ingested)
+    attack_keys = ["crouch_attack", "attack_1", "attack_2", "attack_3", "attack_4", "attack_5"]
+    if has_raws(attack_keys):
+        # All 6 attack frames stay grounded or low-skim within foot_y=303 (±2px)
+        atk_heights = [256, 272, 276, 274, 272, 274]
+        atk_cxs = [150, 158, 166, 164, 156, 154]
+        atk_bottoms = [304, 304, 302, 304, 304, 304]
+        atk_frames = [
+            place_in_cell(load_cropped_raw(k), atk_heights[i], atk_cxs[i], atk_bottoms[i])
+            for i, k in enumerate(attack_keys)
+        ]
+        layout["stage3_attack_6f"] = pack_sheet(
+            atk_frames, "stage3_attack_6f", cols_2x=2, rows_2x=3, grounded=True,
+            expected_baselines=[b - 1 for b in atk_bottoms],
+        )
+        for i, k in enumerate(attack_keys):
+            manifest_uses.setdefault(k, []).append(f"stage3_attack_6f:f{i}")
+
+    guard_keys = ["crouch_attack", "guard_1", "guard_2", "guard_3"]
+    if has_raws(guard_keys):
+        grd_heights = [256, 274, 268, 274]
+        grd_cxs = [152, 156, 148, 156]
+        grd_frames = [
+            place_in_cell(load_cropped_raw(k), grd_heights[i], grd_cxs[i], BASE)
+            for i, k in enumerate(guard_keys)
+        ]
+        layout["stage3_guard_4f"] = pack_sheet(
+            grd_frames, "stage3_guard_4f", cols_2x=2, rows_2x=2, grounded=True,
+            expected_baselines=[303, 303, 303, 303],
+        )
+        for i, k in enumerate(guard_keys):
+            manifest_uses.setdefault(k, []).append(f"stage3_guard_4f:f{i}")
+
+    ult_keys = ["crouch_ultimate", "ultimate_1", "ultimate_2", "ultimate_3", "ultimate_4", "ultimate_5"]
+    if has_raws(ult_keys):
+        # Grounded crouch (303) -> airborne takeoff/apex/dive/slash (293..285) -> grounded landing (303)
+        ult_heights = [254, 272, 272, 268, 268, 274]
+        ult_cxs = [150, 156, 160, 164, 162, 154]
+        ult_bottoms = [304, 294, 286, 288, 290, 304]
+        ult_frames = [
+            place_in_cell(load_cropped_raw(k), ult_heights[i], ult_cxs[i], ult_bottoms[i])
+            for i, k in enumerate(ult_keys)
+        ]
+        layout["stage3_ultimate_6f"] = pack_sheet(
+            ult_frames, "stage3_ultimate_6f", cols_2x=2, rows_2x=3, grounded=True,
+            expected_baselines=[b - 1 for b in ult_bottoms],
+        )
+        for i, k in enumerate(ult_keys):
+            manifest_uses.setdefault(k, []).append(f"stage3_ultimate_6f:f{i}")
+
     with open(OUT_DIR / "stage3_hawk_layout.json", "w") as f:
         json.dump(layout, f, indent=2)
 
     mpath = RAW_DIR / "stage3_hawk_manifest.json"
     if mpath.exists():
         manifest = json.load(open(mpath))
-        manifest["stage3_hawk_idle_raw"]["used_by"] = [f"stage3_idle_8f:f{i}" for i in range(8)]
-        manifest["stage3_hawk_blink_half_raw"]["used_by"] = ["stage3_blink_2f:f0"]
-        manifest["stage3_hawk_blink_raw"]["used_by"] = ["stage3_blink_2f:f1"]
+        for k, uses in manifest_uses.items():
+            rk = f"stage3_hawk_{k}_raw"
+            if rk in manifest:
+                manifest[rk]["used_by"] = uses
         with open(mpath, "w") as f:
             json.dump(manifest, f, indent=2)
 

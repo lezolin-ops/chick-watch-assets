@@ -17,6 +17,34 @@ PREVIEW_DIR = BATTLE_DIR / "stage3_preview"
 REPO_ROOT = OUT_DIR.parents[4]
 CANVAS_DIR = REPO_ROOT / "docs" / "battle_canvas_assets"
 
+ACTION_META = {
+    "stage3_idle_8f": {
+        "labels": ["f0 rest", "f1 inhale+", "f2 inhale++", "f3 apex", "f4 linger", "f5 exhale", "f6 settle", "f7 recover"],
+        "gif_ms": 90,
+        "blank_tail": 0,
+    },
+    "stage3_attack_6f": {
+        "labels": ["f0 crouch", "f1 launch", "f2 peak slash", "f3 follow", "f4 brake", "f5 recover"],
+        "gif_ms": 90,
+        "blank_tail": 0,
+    },
+    "stage3_guard_4f": {
+        "labels": ["f0 brace", "f1 feather shield", "f2 impact recoil", "f3 counter open"],
+        "gif_ms": 110,
+        "blank_tail": 0,
+    },
+    "stage3_ultimate_6f": {
+        "labels": ["f0 charge", "f1 takeoff", "f2 apex wings", "f3 dive", "f4 sky-split!", "f5 land"],
+        "gif_ms": 95,
+        "blank_tail": 0,
+    },
+    "stage3_vfx_gale_slash_4f": {
+        "labels": ["f0 ignite", "f1 peak slash", "f2 gale burst", "f3 dissipate"],
+        "gif_ms": 80,
+        "blank_tail": 3,
+    },
+}
+
 
 def count_components(mask: np.ndarray):
     h, w = mask.shape
@@ -60,13 +88,13 @@ def load_font(size: int):
     return ImageFont.load_default()
 
 
-def render_grid_and_gif(name: str, frames, stats, is_vfx: bool, title_note: str, frame_labels, gif_ms: int, vfx_blank_tail: int = 0):
+def render_grid_and_gif(name: str, frames, stats, is_vfx: bool, title_note: str, frame_labels, gif_ms: int, blank_tail: int = 0):
     font_title = load_font(20)
     font_lbl = load_font(15)
     font_sm = load_font(13)
 
     count = len(frames)
-    cols = min(4, count)
+    cols = min(4, count) if count != 6 else 3
     rows = (count + cols - 1) // cols
     cw, ch = 320, 320
     pad_x, pad_y = 14, 14
@@ -120,7 +148,6 @@ def render_grid_and_gif(name: str, frames, stats, is_vfx: bool, title_note: str,
     grid_path = PREVIEW_DIR / f"{name}_grid_2x.png"
     grid_img.convert("RGB").save(grid_path, optimize=True)
 
-    # Dynamic preview GIF on #000000
     gif_frames = []
     for i, cell_arr in enumerate(frames):
         bg = Image.new("RGBA", (320, 320), (0, 0, 0, 255))
@@ -132,7 +159,7 @@ def render_grid_and_gif(name: str, frames, stats, is_vfx: bool, title_note: str,
         d.text((10, 8), f"f{i}", font=font_sm, fill=(140, 145, 155, 255))
         gif_frames.append(bg.convert("RGB").quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE))
 
-    for _ in range(vfx_blank_tail):
+    for _ in range(blank_tail):
         blank = Image.new("RGB", (320, 320), (0, 0, 0))
         gif_frames.append(blank.quantize(colors=16, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE))
 
@@ -159,6 +186,7 @@ def main():
     for name, spec in layout.items():
         is_vfx = "_vfx_" in name
         grounded = bool(spec.get("grounded", not is_vfx))
+        expected_b2 = spec.get("expected_baselines_2x")
         count = spec["horizontal_2x"]["cols"]
 
         strip_2x = Image.open(OUT_DIR / spec["horizontal_2x"]["path"]).convert("RGBA")
@@ -234,10 +262,12 @@ def main():
                 errors.append([name, i, "margin", st["min_margin_alpha12"]])
             if border:
                 errors.append([name, i, "border", border])
-            if grounded and abs(b - 303) > 2:
-                errors.append([name, i, "baseline_2x", b, 303])
-            if grounded and abs(wb - 151) > 1:
-                errors.append([name, i, "baseline_1x", wb, 151])
+            if grounded and expected_b2 is not None:
+                exp = expected_b2[i]
+                if abs(b - exp) > 2:
+                    errors.append([name, i, "baseline_2x", b, exp])
+                if exp == 303 and abs(wb - 151) > 1:
+                    errors.append([name, i, "baseline_1x", wb, 151])
             if not is_vfx and (halo > 0 or int(neutral.sum()) > 0):
                 errors.append([name, i, "white_halo", halo, int(neutral.sum())])
             if holes > 0:
@@ -282,20 +312,16 @@ def main():
             "frames": stats,
         }
 
-        if name == "stage3_idle_8f":
-            render_grid_and_gif(
-                name, frames, stats, is_vfx=False,
-                title_note=f"Stage 3 青岚战鹰 stage3_idle_8f (pure open-eye) — 2x on #000000 | foot_y=303 (spread={spread_y}px) | CoM_x={spread_x}px | halo=0",
-                frame_labels=["f0 rest", "f1 inhale+", "f2 inhale++", "f3 apex", "f4 linger", "f5 exhale", "f6 settle", "f7 recover"],
-                gif_ms=90,
+        if name in ACTION_META:
+            meta = ACTION_META[name]
+            note = (
+                f"Stage 3 青岚战鹰 {name} — 2x (320x320/frame) on #000000 | Red: y=303 | halo=0"
+                if not is_vfx
+                else f"Stage 3 青岚战鹰 {name} — 2x (320x320/frame) on #000000 | cyan-gold wind-thunder slash | halo=0"
             )
-        elif name == "stage3_vfx_gale_slash_4f":
             render_grid_and_gif(
-                name, frames, stats, is_vfx=True,
-                title_note="Stage 3 青岚战鹰 stage3_vfx_gale_slash_4f — 2x (320x320/frame) on #000000 | cyan-gold wind-thunder slash | halo=0",
-                frame_labels=["f0 ignite", "f1 peak slash", "f2 gale burst", "f3 dissipate"],
-                gif_ms=80,
-                vfx_blank_tail=3,
+                name, frames, stats, is_vfx=is_vfx, title_note=note,
+                frame_labels=meta["labels"], gif_ms=meta["gif_ms"], blank_tail=meta["blank_tail"],
             )
 
         print(f"[{name}] 2x={strip_2x.size}, 1x={watch_im.size}, baseline={baselines}, com_x_spread={spread_x}, margin={report[name]['min_margin_alpha12']}, halo={report[name]['white_halo_total']}, holes={report[name]['translucent_interior_total']}, nz={report[name]['transparent_rgb_nonzero_total']}")
