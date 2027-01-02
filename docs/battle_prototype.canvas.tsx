@@ -7597,6 +7597,20 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           ctx.strokeStyle = chickStatsOpen ? "#67e8f9" : lowHpRing ? (lowRingPulse > 0.5 ? "#ef4444" : "#fde047") : "rgba(255,240,211,0.78)";
           ctx.lineWidth = chickStatsOpen ? 2.2 : lowHpRing ? 2.4 : 1.25;
           ctx.beginPath(); ctx.arc(58, 456, 19.375, 0, Math.PI * 2); ctx.stroke();
+          // Tiny refined "i" affordance badge on the portrait rim (gentle pulse only in INTRO)
+          if (!loadout.open) {
+            const introPulse = state.mode === "INTRO" ? (0.5 + 0.5 * Math.sin(performance.now() / 320)) : 0;
+            ctx.save();
+            ctx.fillStyle = chickStatsOpen ? "#0891b2" : "rgba(15, 23, 42, 0.84)";
+            ctx.strokeStyle = chickStatsOpen ? "#a5f3fc" : ("rgba(255, 240, 211, " + (0.62 + 0.32 * introPulse).toFixed(2) + ")");
+            ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.arc(73, 470, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#fffbeb";
+            ctx.font = "800 8px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("i", 73, 470.5);
+            ctx.restore();
+          }
 
           const curMaxHp = playerMaxHp();
           const pRatio = Math.max(0, state.playerHp / curMaxHp);
@@ -8237,22 +8251,57 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         const dirGlyph = r.unblockable ? "←" : r.expectedDir === "up" ? "↑" : r.expectedDir === "down" ? "↓" : "→";
 
         ctx.save();
-        ctx.strokeStyle = r.unblockable ? "rgba(248,113,113,0.95)" : nearPerfect ? "rgba(255,255,255,0.92)" : "rgba(254,240,138,0.48)";
-        ctx.lineWidth = r.unblockable ? 2.5 : nearPerfect ? 2 : 1.25;
-        ctx.beginPath(); ctx.arc(CLASH_X, cy, RING_TARGET_R * TIMING_VISUAL_SCALE, 0, Math.PI * 2); ctx.stroke();
+        const tgtR = RING_TARGET_R * TIMING_VISUAL_SCALE;
+        if (nearPerfect && !r.unblockable) {
+          ctx.save();
+          ctx.shadowColor = "rgba(255, 251, 235, 0.9)";
+          ctx.shadowBlur = 9;
+          ctx.strokeStyle = "rgba(255, 251, 235, 0.96)";
+          ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(CLASH_X, cy, tgtR, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.strokeStyle = r.unblockable ? "rgba(248,113,113,0.95)" : "rgba(254,240,138,0.52)";
+          ctx.lineWidth = r.unblockable ? 2.5 : 1.4;
+          ctx.beginPath(); ctx.arc(CLASH_X, cy, tgtR, 0, Math.PI * 2); ctx.stroke();
+        }
         if (r.unblockable) {
           ctx.strokeStyle = "rgba(220,38,38,0.85)";
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(CLASH_X, cy, RING_TARGET_R * TIMING_VISUAL_SCALE + 8, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(CLASH_X, cy, tgtR + 7, 0, Math.PI * 2); ctx.stroke();
         }
 
-        // Subtle directional counter cue inside the clash ring (hidden when hideArrows is checked!)
+        // Refined tap-vs-swipe directional cue inside the clash ring (hidden when hideArrows is checked)
         if (!config.hideArrows) {
-          ctx.fillStyle = nearPerfect ? "#ffffff" : "rgba(254, 240, 138, 0.85)";
-          ctx.font = "700 15px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(dirGlyph, CLASH_X, cy + 1);
+          const phase = (performance.now() % 640) / 640;
+          const isTapDir = !r.unblockable && r.expectedDir === "right";
+          if (isTapDir) {
+            // Soft concentric tap ripple intuitively signaling "tap"
+            ctx.save();
+            ctx.strokeStyle = nearPerfect ? "rgba(255,255,255,0.65)" : "rgba(254,240,138,0.38)";
+            ctx.lineWidth = 1.25;
+            ctx.globalAlpha = (1 - phase) * 0.85;
+            ctx.beginPath(); ctx.arc(CLASH_X, cy, 6 + phase * 13, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = nearPerfect ? "#ffffff" : "rgba(254, 240, 138, 0.92)";
+            ctx.font = "800 15px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(dirGlyph, CLASH_X, cy + 1);
+          } else {
+            // Subtle directional glide + translucent trail intuitively signaling "swipe"
+            const vx = r.unblockable ? -1 : 0;
+            const vy = r.unblockable ? 0 : r.expectedDir === "up" ? -1 : 1;
+            const glide = (phase - 0.5) * 6.5;
+            ctx.font = "800 15px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.save();
+            ctx.globalAlpha = 0.28;
+            ctx.fillStyle = r.unblockable ? "#fca5a5" : "#fef08a";
+            ctx.fillText(dirGlyph, CLASH_X + vx * (glide - 5.5), cy + 1 + vy * (glide - 5.5));
+            ctx.restore();
+            ctx.fillStyle = nearPerfect ? "#ffffff" : r.unblockable ? "#fecaca" : "rgba(254, 240, 138, 0.95)";
+            ctx.fillText(dirGlyph, CLASH_X + vx * glide, cy + 1 + vy * glide);
+          }
         }
 
         let color = r.unblockable ? "#ef4444" : r.expectedDir === "up" ? "#fb923c" : r.expectedDir === "down" ? "#38bdf8" : "#facc15";
@@ -8303,11 +8352,23 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           const done = u.hitFlags ? u.hitFlags[i] : u.dotStates[i] === "hit";
           const active = !done && i === u.qteIndex;
           const wrong = active && u.qteWrongMs > 0;
-          const scale = active ? 1 + 0.06 * (0.5 + 0.5 * Math.sin(now / 130)) : 1;
+          const pulse = 0.5 + 0.5 * Math.sin(now / 120);
+          const scale = active ? 1.10 + 0.05 * pulse : done ? 0.98 : 0.92;
           const shake = wrong ? Math.sin((140 - u.qteWrongMs) * 0.13) * 4 * (u.qteWrongMs / 140) : 0;
           ctx.save();
+          if (!active && !done) ctx.globalAlpha = 0.44;
           ctx.translate(x + w / 2 + shake, y + h / 2);
           ctx.scale(scale, scale);
+          if (active && !wrong) {
+            ctx.save();
+            ctx.shadowColor = chickForm === 3 ? "rgba(103, 232, 249, 0.85)" : "rgba(255, 224, 138, 0.85)";
+            ctx.shadowBlur = 10 + 5 * pulse;
+            roundRectPath(ctx, -w / 2 - 2, -h / 2 - 2, w + 4, h + 4, 14);
+            ctx.strokeStyle = chickForm === 3 ? "rgba(165, 243, 252, 0.65)" : "rgba(255, 240, 170, 0.65)";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.restore();
+          }
           roundRectPath(ctx, -w / 2, -h / 2, w, h, 12);
           if (done) {
             const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
@@ -8316,9 +8377,9 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             ctx.fillStyle = g;
             ctx.strokeStyle = "#d8d49b"; ctx.lineWidth = 1.5;
           } else if (active) {
-            ctx.fillStyle = wrong ? "rgba(92,35,32,0.88)" : "rgba(53,48,29,0.88)";
-            ctx.strokeStyle = wrong ? "#f87171" : "#ffe08a";
-            ctx.lineWidth = 2.4;
+            ctx.fillStyle = wrong ? "rgba(92,35,32,0.92)" : (chickForm === 3 ? "rgba(16,46,62,0.92)" : "rgba(56,48,26,0.92)");
+            ctx.strokeStyle = wrong ? "#f87171" : (chickForm === 3 ? "#67e8f9" : "#ffe08a");
+            ctx.lineWidth = 2.6;
           } else {
             ctx.fillStyle = "rgba(20,27,23,0.72)";
             ctx.strokeStyle = "rgba(255,255,255,0.20)"; ctx.lineWidth = 1;
@@ -8849,6 +8910,35 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         drawBossSkillBack();
         drawEnemy(state.enemy.x, state.enemy.y, state.stageIndex, 1, false);
         if (state.mode === "STAGGER" && state.stageIndex === 0) drawDizzyStars();
+        if (state.mode === "STAGGER" && !loadout.open) {
+          // Minimalist tactile tap-target rings on the staggered Boss + quiet bottom heal pill
+          const ev = enemyVisualPos();
+          const stNow = performance.now();
+          ctx.save();
+          for (let rIdx = 0; rIdx < 2; rIdx++) {
+            const rp = ((stNow / 780) + rIdx * 0.5) % 1;
+            ctx.globalAlpha = (1 - rp) * 0.48;
+            ctx.strokeStyle = chickForm === 3 ? "#67e8f9" : "#fde047";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(ev.x, ev.y - 8, 16 + rp * 26, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          if (!state.staggerHealed && state.playerHp < playerMaxHp()) {
+            const bob = Math.sin(stNow / 240) * 2;
+            ctx.globalAlpha = 0.72;
+            ctx.fillStyle = "rgba(12, 32, 24, 0.78)";
+            ctx.strokeStyle = "rgba(134, 239, 172, 0.65)";
+            ctx.lineWidth = 1.1;
+            roundRectPath(ctx, W / 2 - 34, 386 + bob, 68, 22, 11);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#bbf7d0";
+            ctx.font = "700 11px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("↓ +HP", W / 2, 397 + bob);
+          }
+          ctx.restore();
+        }
         if (state.mode === "ENEMY_RING") drawClashRing();
         else if (state.mode === "PLAYER_RING") drawPlayerRing();
         drawActiveProjectiles();
