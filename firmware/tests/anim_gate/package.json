@@ -1,0 +1,7 @@
+{
+  "name": "chick-anim-gate",
+  "private": true,
+  "description": "Frame-by-frame motion gate for docs/battle_prototype.html",
+  "scripts": { "gate": "node battle.js" },
+  "dependencies": { "playwright": "1.49.1" }
+}
