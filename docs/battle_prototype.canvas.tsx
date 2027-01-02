@@ -116,6 +116,9 @@ const UI_EN: Record<string, string> = {
   "气浪震退! 架势 -1": "SHOCKWAVE! Posture -1",
   "风雷震退! 架势 -1.5": "GALE SHOCKWAVE! Posture -1.5",
   "青岚破势! 架势 -1.5": "GALE BREAK! Posture -1.5",
+  "青岚破势! 架势 -2": "GALE BREAK! Posture -2",
+  "风雷追斩! -10": "GALE SLASH! -10",
+  "架势 -1.5": "Posture -1.5",
   "必杀技 · 青岚裂空斩": "Ult · Gale Sky-Split",
   "青岚裂空斩": "Gale Sky-Split",
   "踩石腾空！卡点追击！": "Airborne! Time your follow-up!", "踩石腾空！[→ / 空格] 顺带平A！": "Airborne! [→ / Space] to strike!",
@@ -1756,16 +1759,16 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         u.bonusApplied = true;
         const now = performance.now();
         if (chickForm === 3) {
-          state.posture = Math.max(0, +(state.posture - 1.5).toFixed(1));
-          spawnPopup(state.enemy.x + s1EnemyOffset().x - 36, state.enemy.y - 54, "青岚破势! 架势 -1.5", "#67e8f9", 18);
+          state.posture = Math.max(0, +(state.posture - 2).toFixed(1));
+          spawnPopup(state.enemy.x + s1EnemyOffset().x - 36, state.enemy.y - 54, "青岚破势! 架势 -2", "#67e8f9", 19);
           if (state.posture <= 0) {
             u.bonusKind = "break";
             state.combo = 0;
             triggerStagger();
-            state.bannerText = "青岚破势! 架势 -1.5";
-            state.ultBonusBanner = { text: "青岚裂空斩", sub: "青岚破势! 架势 -1.5", color: "#67e8f9", at: now };
-            spawnParticles(state.enemy.x, state.enemy.y - 10, "#67e8f9", 28, 4.4);
-            spawnParticles(state.enemy.x, state.enemy.y - 10, "#fde047", 18, 3.8);
+            state.bannerText = "青岚破势! 架势 -2";
+            state.ultBonusBanner = { text: "青岚裂空斩", sub: "青岚破势! 架势 -2", color: "#67e8f9", at: now };
+            spawnParticles(state.enemy.x, state.enemy.y - 10, "#67e8f9", 34, 4.8);
+            spawnParticles(state.enemy.x, state.enemy.y - 10, "#fde047", 24, 4.2);
             return true;
           }
         }
@@ -1840,8 +1843,10 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       }
 
       function chickDamage(base) {
-        if (state.bossVulnerableTurns > 0) return Math.max(1, Math.round(base * 1.35));
-        return base;
+        let d = base;
+        if (chickForm === 3) d = Math.max(1, Math.round(d * 1.30));
+        if (state.bossVulnerableTurns > 0) d = Math.max(1, Math.round(d * 1.35));
+        return d;
       }
 
       function tickBossVulnerable() {
@@ -1855,7 +1860,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       }
       function ultDamage(base) {
         let d = ultWeaknessMatch() ? Math.round(base * 1.05) : base;
-        if (chickForm === 3) d = Math.round(d * 1.25);
+        if (chickForm === 3) d = Math.round(d * 1.20);
         if (state.ultContext === "stagger") d = Math.round(d * 1.35);
         return chickDamage(d);
       }
@@ -1945,8 +1950,15 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       }
 
       function shredPosture() {
-        state.posture = Math.max(0, state.posture - 1);
-        spawnPopup(state.enemy.x + s1EnemyOffset().x, state.enemy.y + s1EnemyOffset().y - 78, "架势 -1", "#fbbf24", 16);
+        const cut = chickForm === 3 ? 1.5 : 1;
+        state.posture = Math.max(0, +(state.posture - cut).toFixed(1));
+        spawnPopup(
+          state.enemy.x + s1EnemyOffset().x,
+          state.enemy.y + s1EnemyOffset().y - 78,
+          chickForm === 3 ? "架势 -1.5" : "架势 -1",
+          chickForm === 3 ? "#67e8f9" : "#fbbf24",
+          chickForm === 3 ? 18 : 16
+        );
       }
 
       function startPlayerAttackTurn() {
@@ -2544,7 +2556,16 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           state.enemy.hurtHeavy = isPatternFinisher;
           bossHit(false);
           s2Action("parry", 360);
-          if (dmg > 0) s2Slash(112, 110);
+          if (dmg > 0) {
+            s2Slash(chickForm === 3 ? 132 : 112, chickForm === 3 ? 55 : 110);
+            if (chickForm === 3) {
+              // Stage 3 signature: automatic twin gale-thunder follow-up slash (+10 dmg)
+              s2Slash(142, 145);
+              state.chipPending.push({ left: 145, dmg: 10 });
+              spawnPopup(state.enemy.x + s1EnemyOffset().x - 62, state.enemy.y + s1EnemyOffset().y - 44, "风雷追斩! -10", "#67e8f9", 19);
+              spawnParticles(state.enemy.x, state.enemy.y - 12, "#67e8f9", 16, 3.8);
+            }
+          }
           showPerfectParry(cy, dir);
           const sh = isPatternFinisher ? Math.round(config.shakePx * 1.45) : Math.round(config.shakePx * 0.75);
           triggerJuice(0, sh, "#fff7cc", isPatternFinisher ? 0.18 : 0.08, isPatternFinisher ? 0.05 : 0.025, 0);
@@ -2682,7 +2703,8 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           state.ultBeatAt = performance.now();
           state.ultBeatIndex = bestIdx;
           state.ultBeatFinisher = finisher;
-          s2Slash(finisher ? 110 : 96);
+          s2Slash(finisher ? (chickForm === 3 ? 156 : 110) : (chickForm === 3 ? 128 : 96));
+          if (chickForm === 3) s2Slash(finisher ? 140 : 108, 70);
           state.chick.attackMs = finisher ? 320 : 220;
           state.chick.actionDir = "right";
           state.chick.actionMs = finisher ? 340 : 240;
@@ -3055,7 +3077,8 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
             const segDmg = skipLive || rawSeg <= 0 ? 0 : ultDamage(rawSeg);
             u.appliedDmg += skipLive ? rawSeg : segDmg;
             if (!skipLive) state.enemyHp = Math.max(0, state.enemyHp - segDmg);
-            s2Slash(isFinal ? 160 : 100);
+            s2Slash(isFinal ? (chickForm === 3 ? 188 : 160) : (chickForm === 3 ? 132 : 100));
+            if (chickForm === 3) s2Slash(isFinal ? 168 : 114, 72);
             bossHit(isFinal && u.hits >= 3);
             addHitFx(config.ultId === 0 ? "peck" : config.ultId === 1 ? "wing" : "head", state.enemy.x - 8, state.enemy.y - 8, 140);
             state.enemy.hurtMs = isFinal ? 460 : 210;
@@ -4180,7 +4203,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       }
 
       function stage2PerfectDamage(dmg: number, perfect: boolean) {
-        if (chickForm === 3 && perfect && dmg > 0) return Math.max(1, Math.round(dmg * 1.35));
+        if (chickForm === 3 && perfect && dmg > 0) return Math.max(1, Math.round(dmg * 1.28));
         if (chickForm === 2 && perfect && dmg > 0) return Math.max(1, Math.round(dmg * 1.25));
         return dmg;
       }
@@ -4664,6 +4687,31 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           sy = 1 + 0.004 * breath;
         }
         ctx.save();
+        if (!isAvatar && !evolveFx.active && state.mode !== "DEFEAT") {
+          // Subtle persistent Stage 3 cyan-gold gale aura & rising wind-feather motes (low-noise)
+          const tSec = s2Anim.clock / 1000;
+          ctx.save();
+          const pulse = 0.5 + 0.5 * Math.sin(tSec * 3.8);
+          const gRing = ctx.createRadialGradient(0, foot - 4, 8, 0, foot - 4, 48);
+          gRing.addColorStop(0, "rgba(103, 232, 249, " + (0.14 + 0.08 * pulse).toFixed(3) + ")");
+          gRing.addColorStop(0.65, "rgba(253, 224, 71, " + (0.08 + 0.05 * pulse).toFixed(3) + ")");
+          gRing.addColorStop(1, "rgba(103, 232, 249, 0)");
+          ctx.fillStyle = gRing;
+          ctx.beginPath();
+          ctx.ellipse(0, foot - 4, 48, 13, 0, 0, Math.PI * 2);
+          ctx.fill();
+          for (let m = 0; m < 3; m++) {
+            const p = (tSec * 0.58 + m * 0.333) % 1;
+            const mx = Math.sin(tSec * 2.4 + m * 2.1) * 34 + (m - 1) * 14;
+            const my = foot - 10 - p * 105;
+            ctx.globalAlpha = Math.sin(p * Math.PI) * 0.72;
+            ctx.fillStyle = m % 2 === 0 ? "#67e8f9" : "#fde047";
+            ctx.beginPath();
+            ctx.ellipse(mx, my, 3.2, 1.4, -0.5 + Math.sin(tSec * 3 + m) * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
         ctx.translate(0, foot);
         ctx.scale(sx, sy);
         ctx.translate(0, -foot);
