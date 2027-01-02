@@ -68,6 +68,7 @@ sh firmware/tests/bsp_patches/run.sh
 
 echo ""
 echo "=== [2/5] Firmware subsystem host tests (settings_ui / panel / steps / power / weather / idle_diag / battery_log) ==="
+sh firmware/tests/chick_battle/run.sh
 sh firmware/tests/settings_ui/run.sh
 sh firmware/tests/panel/run.sh
 sh firmware/tests/steps/run.sh

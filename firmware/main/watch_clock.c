@@ -18,6 +18,7 @@
 #if CHICK_USE_VEC_PET
 #include "chick_vec/chick_scene.h"
 #include "chick_vec/chick_frame_prof.h"
+#include "chick_vec/chick_battle_runtime.h"
 #endif
 #include "bsp/esp-bsp.h"
 #include "bsp/display.h"
@@ -289,7 +290,21 @@ static void pet_manual_poll(void)
                 }
             } else if(!overflow && strcmp(line,"PET_SLEEP_STATUS")==0)
                 ESP_LOGI("pet_sleep","phase=%d",pet_get_sleep_phase());
-            else if(!overflow && strcmp(line,"FRAME_PROF_ON")==0) {
+            else if(!overflow && strcmp(line,"BATTLE_START")==0) {
+#if CHICK_USE_VEC_PET
+                if(s_showing || s_blanked) { s_showing = true; wake_cb(NULL); }
+                lv_display_trigger_activity(NULL);
+                chick_battle_request_start();
+                printf("BATTLE,start=1\n");
+                fflush(stdout);
+#endif
+            } else if(!overflow && strcmp(line,"BATTLE_EXIT")==0) {
+#if CHICK_USE_VEC_PET
+                chick_battle_request_stop();
+                printf("BATTLE,start=0\n");
+                fflush(stdout);
+#endif
+            } else if(!overflow && strcmp(line,"FRAME_PROF_ON")==0) {
 #if CHICK_USE_VEC_PET
                 chick_frame_prof_set_enabled(true);
                 printf("FRAME_PROF,enabled=1,window_ms=%u\n", (unsigned)CHICK_FRAME_PROF_WINDOW_MS);
@@ -387,7 +402,11 @@ static void tick_cb(lv_timer_t *timer)
             apply_blank_timers(true);
         } else { update_labels(); update_power(false); }
     }
+#if CHICK_USE_VEC_PET
+    else if(!chick_battle_runtime_active() && lv_display_get_inactive_time(NULL) >= 15000) show_clock();
+#else
     else if(lv_display_get_inactive_time(NULL) >= 15000) show_clock();
+#endif
 }
 void watch_clock_settings_open(lv_obj_t *screen)
 {

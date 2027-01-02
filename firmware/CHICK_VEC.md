@@ -88,6 +88,7 @@ PU-112 同步优化场景光影与细节：`chick_sky.h` 在夜间小屋与亮�
 ## 性能与构建卫生（Category 2 / 3）
 
 - USB 命令 `FRAME_PROF_ON` / `FRAME_PROF_OFF`：默认关闭；开启后每 1 秒打印一行 `FRAME_PROF,fps=...,decode_us=...,render_us=...,heap_free=...,psram_free=...`。
+- USB 命令 `BATTLE_START` / `BATTLE_EXIT`：进入/退出第 1 关岩石甲虫对战。设置页「对战」同样可进。战斗素材 `battle_stage1.bin` 仅在进入时解码到 PSRAM，退出后释放。详见 `firmware/BATTLE_STAGE1.md`。
 - `CBG1` 背景仍共用单块 410×502 RGB565 缓冲，但启动不再预解码夜间鸡舍；夏季分层草地会释放该缓冲，切回季节/鸡舍时按需解压，失败回退夏季草地。
 - 真机活跃屏在 `sit_sleep` / 打盹循环把场景定时器降到 80 ms，静态 idle hold 与天气步进降到 100 ms；触摸、转场、抓捕和未完成动作仍保持 33 ms。主机视觉回归固定 33 ms。
 - 旧 192×192 精灵路线已在 PU-124 从 `firmware/main/` 退役。`firmware/main/pet.c` 仍是向量运行时入口；`lvgl-simulator/src/pet.c` 仅留给可选 `animation-preview` 实验室目标。

@@ -7,6 +7,16 @@
 ## 更新记录
 
 
+### PU-137 · 2027-01-02 · 功能 · 第 1 关岩石甲虫对战移植到手表固件
+
+- **用户可见变化**：
+  - 设置页新增「对战 / 岩石甲虫试玩」，进入 410×502 第 1 关：左下小鸡、右侧甲虫、森林底图与对角 HUD。
+  - 点按格挡、上滑跳滚石、左滑闪红色地裂、破防后连点或下滑调息 +16 HP；满 3 格能量可点「进化」，2 阶可随时点「必杀」做 1.8 秒三向连招。
+  - USB 串口 `BATTLE_START` / `BATTLE_EXIT` 可进出；战斗中左上「返回」退出。失败/胜利可立即重试。
+- **原因或依据**：Joe 需要把 Canvas 原型刷上手表，实测 FT3168 触摸手感。判定窗按原型街机档再加 40 ms，补偿触摸轮询与 QSPI 刷新延迟。无振动马达，改用顿帧、白闪、微震屏和弹反环。
+- **状态**：**已实现（待验收）**。主机 `sh firmware/tests/run_all.sh` 全绿：战斗单测通过，既有核心/子系统/视觉回归无新增失败（16/17 WARN 与同一 Linux 基线一致）。本环境无 ESP-IDF 产物、无 USB 手表，未刷真机。
+- **相关文件**：`firmware/main/chick_vec/chick_battle*.c`、`firmware/assets_vec/battle_stage1.bin`、`firmware/BATTLE_STAGE1.md`、`firmware/tools/pack_battle_assets.py`、`PRODUCT_UPDATES.md`。
+
 ### PU-136 · 2027-01-02 · 工程收口 · 合并 PR #2/#3/#4 并入库三层战斗素材归档
 
 - **具体变化**：

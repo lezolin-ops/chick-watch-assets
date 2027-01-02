@@ -4,6 +4,7 @@
 #include "chick_peck_dust.h"
 #include "chick_frame_prof.h"
 #include "chick_tick_policy.h"
+#include "chick_battle_runtime.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -61,6 +62,11 @@ static void chick_scene_sync_tick_period(void)
 {
 #ifdef ESP_PLATFORM
     if (!s.timer) return;
+    if (chick_battle_runtime_active()) {
+        /* 16 ms avoids 33+33=66 ms phase-lock with LVGL's 33 ms refr timer. */
+        lv_timer_set_period(s.timer, 16u);
+        return;
+    }
     chick_tick_hint_t hint = {
         .pressed = s.pressed,
         .fading = (s.fade_ms > 0) || (s.coop_fade_dir != 0),
@@ -428,6 +434,10 @@ static void handle_catch_event(chick_catch_event_t cev, uint32_t now)
 static void feed_touch(bool pressed)
 {
     uint32_t now = now_ms();
+    if (chick_battle_runtime_active()) {
+        chick_battle_runtime_touch(pressed, s.px, s.py);
+        return;
+    }
     chick_touch_set_blocked(&s.touch, watch_settings_active());
     chick_rect_t hb = chick_fsm_get_hit_box(&s.fsm);
     chick_gesture_event_t gev = chick_touch_update(&s.touch, pressed, s.px, s.py, now, &hb);
@@ -548,6 +558,14 @@ static void tick_cb(lv_timer_t *t)
     s.last_tick_ms = now;
     if (dt > 200u) dt = 200u;
 
+    chick_battle_runtime_poll_requests();
+    if (chick_battle_runtime_active()) {
+        chick_scene_sync_tick_period();
+        if (s.pressed) chick_battle_runtime_touch(true, s.px, s.py);
+        chick_battle_runtime_tick(dt);
+        if (tick_t0) chick_frame_prof_note_tick(now, now_us() - tick_t0);
+        return;
+    }
     if (s.pressed) feed_touch(true);
     chick_coop_poll_step_rewards(now);
     float prev_scale = chick_pose_scale(&s.fsm);
@@ -760,6 +778,7 @@ void chick_scene_create(lv_obj_t *parent)
     lv_obj_add_event_cb(touch_layer, touch_cb, LV_EVENT_RELEASED, NULL);
     lv_obj_add_event_cb(touch_layer, touch_cb, LV_EVENT_PRESS_LOST, NULL);
     s.ready = true;
+    chick_battle_runtime_create(parent);
 
     update_day_night(0);
     chick_scene_apply_pending_anim();

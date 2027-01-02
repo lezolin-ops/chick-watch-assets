@@ -27,6 +27,15 @@ typedef enum {
     CHICK_SFX_CATCH_PERFECT,   /* Perfect catch: combo chime + dual crisp high sparkle */
     CHICK_SFX_CATCH_STUNG,     /* Bee/wasp sting: low buzz-thud */
     CHICK_SFX_TEST_TONE,       /* Settings audition: deterministic friendly double chirp */
+    CHICK_SFX_BATTLE_PARRY,    /* Guard clang */
+    CHICK_SFX_BATTLE_PERFECT,  /* Perfect parry chime */
+    CHICK_SFX_BATTLE_HIT,      /* Chick hurt */
+    CHICK_SFX_BATTLE_DANGER,   /* Red unblockable warning */
+    CHICK_SFX_BATTLE_STAGGER,  /* Posture break */
+    CHICK_SFX_BATTLE_EVOLVE,   /* Stage 1 -> 2 burst */
+    CHICK_SFX_BATTLE_QTE,      /* Ultimate QTE tick */
+    CHICK_SFX_BATTLE_HEAL,     /* Stagger meditate heal */
+    CHICK_SFX_BATTLE_DODGE,    /* Left evade whoosh */
     CHICK_SFX_COUNT
 } chick_sfx_id_t;
 
