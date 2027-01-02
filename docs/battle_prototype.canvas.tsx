@@ -3207,6 +3207,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       let chickFormLock3 = false;
       let stage2PerfectCount = 0;
       let evolveTargetForm = 2;
+      let chickStatsOpen = false;
       let evolvedThisBattle = false;
       let evolveFinishing = false;
       const evolveFx = { active: false, elapsed: 0, morphed: false, next: "ultimate" };
@@ -7514,7 +7515,8 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           drawingChickPortrait = true;
           try { drawChick(58, 456, 0.34, true); } finally { drawingChickPortrait = false; }
           ctx.restore();
-          ctx.strokeStyle = "rgba(255,240,211,0.78)"; ctx.lineWidth = 1.25;
+          ctx.strokeStyle = chickStatsOpen ? "#67e8f9" : "rgba(255,240,211,0.78)";
+          ctx.lineWidth = chickStatsOpen ? 2.2 : 1.25;
           ctx.beginPath(); ctx.arc(58, 456, 19.375, 0, Math.PI * 2); ctx.stroke();
 
           const curMaxHp = playerMaxHp();
@@ -7740,6 +7742,81 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             }
             ctx.restore();
           }
+        }
+
+        if (chickStatsOpen && !loadout.open) {
+          const st = formStats();
+          const crit = formCritPct();
+          const isEn = uiLang === "en";
+          const cx0 = 34, cy0 = 276, cw = 232, ch = 148, cr = 14;
+          ctx.save();
+          // Pointer triangle toward bottom-left portrait (58, 456)
+          ctx.fillStyle = "rgba(10, 20, 30, 0.92)";
+          ctx.strokeStyle = chickForm === 3 ? "rgba(103, 232, 249, 0.85)" : "rgba(253, 224, 71, 0.78)";
+          ctx.lineWidth = 1.5;
+          roundRectPath(ctx, cx0, cy0, cw, ch, cr);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(50, cy0 + ch - 1);
+          ctx.lineTo(58, cy0 + ch + 9);
+          ctx.lineTo(66, cy0 + ch - 1);
+          ctx.closePath();
+          ctx.fill();
+
+          const formTitle = chickForm === 3
+            ? (isEn ? "F3 · Azure Gale Hawk" : "3阶 · 青岚战鹰")
+            : chickForm === 2
+            ? (isEn ? "F2 · Sprout Chick" : "2阶 · 青芽小斗鸡")
+            : (isEn ? "F1 · Chick" : "1阶 · 萌鸡");
+          ctx.font = '800 13px system-ui, "PingFang SC", sans-serif';
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = chickForm === 3 ? "#a5f3fc" : "#fef08a";
+          ctx.fillText(formTitle, cx0 + 12, cy0 + 20);
+          ctx.font = "700 11px system-ui, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillStyle = "rgba(203, 213, 225, 0.75)";
+          ctx.fillText("×", cx0 + cw - 11, cy0 + 19);
+
+          const rows = [
+            { lbl: "HP", val: state.playerHp + "/" + st.hp, pct: st.hp / 120, col: "#4ade80" },
+            { lbl: isEn ? "ATK" : "攻击", val: String(st.atk), pct: st.atk / 30, col: "#fbbf24" },
+            { lbl: isEn ? "DEF" : "防御", val: st.def + (st.defPct > 0 ? " (-" + Math.round(st.defPct * 100) + "%)" : ""), pct: st.def / 26, col: "#60a5fa" },
+            { lbl: isEn ? "AGI" : "敏捷", val: st.agi + " (" + crit + (isEn ? "% CRIT)" : "%暴)"), pct: st.agi / 26, col: "#22d3ee" },
+          ];
+          rows.forEach((row, idx) => {
+            const ry = cy0 + 44 + idx * 21;
+            ctx.font = '700 11px system-ui, "PingFang SC", sans-serif';
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillText(row.lbl, cx0 + 12, ry);
+
+            // Mini bar
+            const bx = cx0 + 50, bw = 88, bh = 7;
+            ctx.fillStyle = "rgba(148, 163, 184, 0.22)";
+            roundRectPath(ctx, bx, ry - bh / 2, bw, bh, 3.5);
+            ctx.fill();
+            ctx.fillStyle = row.col;
+            roundRectPath(ctx, bx, ry - bh / 2, Math.max(6, Math.round(bw * Math.min(1, row.pct))), bh, 3.5);
+            ctx.fill();
+
+            ctx.font = "700 11px ui-monospace, Menlo, monospace";
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillText(row.val, cx0 + cw - 12, ry);
+          });
+
+          const trait = chickForm === 3
+            ? (isEn ? "Twin Gale Slash · 1.5x Break · 1.5s Ult" : "风雷二连追斩 · 破势1.5× · 1.5s必杀")
+            : chickForm === 2
+            ? (isEn ? "Perfect +25% · 2 Perfects -> Awaken" : "精准+25% · 2次精准满能觉醒3阶")
+            : (isEn ? "Fill 3 energy bars to Evolve" : "精准弹反攒满 3 格进化 2 阶");
+          ctx.font = '600 10.5px system-ui, "PingFang SC", sans-serif';
+          ctx.textAlign = "left";
+          ctx.fillStyle = "rgba(186, 230, 253, 0.88)";
+          ctx.fillText(trait, cx0 + 12, cy0 + ch - 14, cw - 24);
+          ctx.restore();
         }
 
         if (state.ambigCueMs > 0) {
@@ -9172,9 +9249,22 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         } catch (_) {}
         const menuId = loadoutHit(e);
         if (loadout.open || menuId || state.mode === "VICTORY" || state.mode === "DEFEAT") {
+          chickStatsOpen = false;
           loadoutPress = { id: menuId, pointerId: e.pointerId };
           swipe.active = false; swipe.fired = false;
           return;
+        }
+        const tapPt = loadoutPoint(e);
+        if (tapPt && Math.hypot(tapPt.x - PLAYER_PORTRAIT.x, tapPt.y - PLAYER_PORTRAIT.y) <= 26) {
+          chickStatsOpen = !chickStatsOpen;
+          swipe.active = false; swipe.fired = false;
+          haptic(10, 1);
+          render();
+          return;
+        }
+        if (chickStatsOpen) {
+          chickStatsOpen = false;
+          render();
         }
         loadoutPress = null;
         if (!COMBAT_POINTER_MODES[state.mode] && state.mode !== "ULT_SWEEP") { onPrimaryInput("right"); return; }
