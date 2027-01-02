@@ -1,0 +1,520 @@
+{
+  "stage3_hawk_idle_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_idle_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_idle_raw_original.jpg",
+    "native_bbox": [
+      93,
+      67,
+      813,
+      980
+    ],
+    "content_size": [
+      720,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "fb7ab716591c329cabe1fd7e0b9d1da6895359cdc1b56f830fabd90b34435cf9",
+    "used_by": [
+      "stage3_idle_8f:f0",
+      "stage3_idle_8f:f1",
+      "stage3_idle_8f:f2",
+      "stage3_idle_8f:f3",
+      "stage3_idle_8f:f4",
+      "stage3_idle_8f:f5",
+      "stage3_idle_8f:f6",
+      "stage3_idle_8f:f7"
+    ]
+  },
+  "stage3_hawk_blink_half_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_blink_half_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_blink_half_raw_original.jpg",
+    "native_bbox": [
+      93,
+      67,
+      813,
+      980
+    ],
+    "content_size": [
+      720,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "441ba525f846164ebcc437aea89f5845727944bfb0430cffcc6eaf46a9d5092b",
+    "used_by": [
+      "stage3_blink_2f:f0"
+    ]
+  },
+  "stage3_hawk_blink_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_blink_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_blink_raw_original.jpg",
+    "native_bbox": [
+      93,
+      67,
+      813,
+      980
+    ],
+    "content_size": [
+      720,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "9442fb9d090faae27e9f9ddbe6dc8042b23d9238b76df6a4848b0b723ecbea7b",
+    "used_by": [
+      "stage3_blink_2f:f1"
+    ]
+  },
+  "stage3_hawk_vfx_gale_slash_0_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_vfx_gale_slash_0_raw.png",
+    "source": "procedural_vfx_1024",
+    "native_bbox": [
+      560,
+      126,
+      888,
+      713
+    ],
+    "content_size": [
+      328,
+      587
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Stage 3 cyan-blue & gold gale-thunder slash VFX rendered natively at 1024x1024 RGBA.",
+    "sha256": "b03a3f949944705a857779be8966f644102c762636e5d36b1dc03007b67cbc4f",
+    "used_by": [
+      "stage3_vfx_gale_slash_4f:f0"
+    ]
+  },
+  "stage3_hawk_vfx_gale_slash_1_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_vfx_gale_slash_1_raw.png",
+    "source": "procedural_vfx_1024",
+    "native_bbox": [
+      422,
+      39,
+      941,
+      968
+    ],
+    "content_size": [
+      519,
+      929
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Stage 3 cyan-blue & gold gale-thunder slash VFX rendered natively at 1024x1024 RGBA.",
+    "sha256": "51be7d396c098def853ce896d6bff508054111862225b87f831246709b7eff1e",
+    "used_by": [
+      "stage3_vfx_gale_slash_4f:f1"
+    ]
+  },
+  "stage3_hawk_vfx_gale_slash_2_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_vfx_gale_slash_2_raw.png",
+    "source": "procedural_vfx_1024",
+    "native_bbox": [
+      394,
+      38,
+      953,
+      984
+    ],
+    "content_size": [
+      559,
+      946
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Stage 3 cyan-blue & gold gale-thunder slash VFX rendered natively at 1024x1024 RGBA.",
+    "sha256": "093b21de636d2914b64d1d6d3b5b5360817c384910e535661923955458a6cb5f",
+    "used_by": [
+      "stage3_vfx_gale_slash_4f:f2"
+    ]
+  },
+  "stage3_hawk_vfx_gale_slash_3_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_vfx_gale_slash_3_raw.png",
+    "source": "procedural_vfx_1024",
+    "native_bbox": [
+      464,
+      38,
+      954,
+      960
+    ],
+    "content_size": [
+      490,
+      922
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Stage 3 cyan-blue & gold gale-thunder slash VFX rendered natively at 1024x1024 RGBA.",
+    "sha256": "2bd671a3d9ad8cff51aebc206b832977a54a3a4596aa79e0fa5c199eed5cfe7f",
+    "used_by": [
+      "stage3_vfx_gale_slash_4f:f3"
+    ]
+  },
+  "stage3_hawk_crouch_attack_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_crouch_attack_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_crouch_attack_raw_original.png",
+    "native_bbox": [
+      76,
+      213,
+      909,
+      980
+    ],
+    "content_size": [
+      833,
+      767
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "61a47fbd2eae53ad51c9d3fd563efbb141faf401365d4ed38fdb7cb8ac3ad609",
+    "used_by": [
+      "stage3_attack_6f:f0",
+      "stage3_guard_4f:f0"
+    ]
+  },
+  "stage3_hawk_attack_1_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_attack_1_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_attack_1_raw_original.png",
+    "native_bbox": [
+      87,
+      58,
+      952,
+      984
+    ],
+    "content_size": [
+      865,
+      926
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "7de21c5d218542edb64ba71a464a557836b17810b690dd52033ceab6eb65fcd8",
+    "used_by": [
+      "stage3_attack_6f:f1"
+    ]
+  },
+  "stage3_hawk_attack_2_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_attack_2_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_attack_2_raw_original.png",
+    "native_bbox": [
+      71,
+      71,
+      918,
+      963
+    ],
+    "content_size": [
+      847,
+      892
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "ff505fcb941fa497eb3c160e002828a385d3ee5e67c67f28d749b273452289bc",
+    "used_by": [
+      "stage3_attack_6f:f2"
+    ]
+  },
+  "stage3_hawk_attack_3_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_attack_3_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_attack_3_raw_original.png",
+    "native_bbox": [
+      57,
+      184,
+      968,
+      887
+    ],
+    "content_size": [
+      911,
+      703
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "dfe9268e729c85ade30e3e2174acee90e96b0cf15bc4309c9823f0612c2a2282",
+    "used_by": [
+      "stage3_attack_6f:f3"
+    ]
+  },
+  "stage3_hawk_attack_4_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_attack_4_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_attack_4_raw_original.png",
+    "native_bbox": [
+      94,
+      67,
+      936,
+      980
+    ],
+    "content_size": [
+      842,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "837b56804b57b7a8f644b17e508834319aa33f4882c0279a1243ce8c9eef044f",
+    "used_by": [
+      "stage3_attack_6f:f4"
+    ]
+  },
+  "stage3_hawk_attack_5_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_attack_5_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_attack_5_raw_original.png",
+    "native_bbox": [
+      84,
+      67,
+      813,
+      980
+    ],
+    "content_size": [
+      729,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "41cdfd9349d7a15470b8e3daa6feaf5cb88147d0d5c28f467ad5dd7620faba28",
+    "used_by": [
+      "stage3_attack_6f:f5"
+    ]
+  },
+  "stage3_hawk_guard_1_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_guard_1_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_guard_1_raw_original.png",
+    "native_bbox": [
+      157,
+      67,
+      895,
+      980
+    ],
+    "content_size": [
+      738,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "b36b068d62d2e06ee0304a4eecb51edcf8afa60a18bf26da5408f90e299debb7",
+    "used_by": [
+      "stage3_guard_4f:f1"
+    ]
+  },
+  "stage3_hawk_guard_2_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_guard_2_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_guard_2_raw_original.png",
+    "native_bbox": [
+      79,
+      70,
+      907,
+      980
+    ],
+    "content_size": [
+      828,
+      910
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "9dccb5a3726166c3f160ac067399115f3ab44410b186d15225366cdd63998db2",
+    "used_by": [
+      "stage3_guard_4f:f2"
+    ]
+  },
+  "stage3_hawk_guard_3_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_guard_3_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_guard_3_raw_original.png",
+    "native_bbox": [
+      50,
+      67,
+      975,
+      980
+    ],
+    "content_size": [
+      925,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "4a6c61ed315697f6b3a5eb926249454eed8063fa7e9284387129e6316e05f10c",
+    "used_by": [
+      "stage3_guard_4f:f3"
+    ]
+  },
+  "stage3_hawk_crouch_ultimate_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_crouch_ultimate_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_crouch_ultimate_raw_original.png",
+    "native_bbox": [
+      46,
+      223,
+      930,
+      910
+    ],
+    "content_size": [
+      884,
+      687
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "3f02a822ddc5b45ba584a5588e2689cd2f7997bf215a15c2fd62b06797985ca8",
+    "used_by": [
+      "stage3_ultimate_6f:f0"
+    ]
+  },
+  "stage3_hawk_ultimate_1_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_ultimate_1_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_ultimate_1_raw_original.png",
+    "native_bbox": [
+      82,
+      66,
+      948,
+      955
+    ],
+    "content_size": [
+      866,
+      889
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "43c72e362ff207ae7c68062f83da4aa056a45f68b35343b531dad3299a97c0a4",
+    "used_by": [
+      "stage3_ultimate_6f:f1"
+    ]
+  },
+  "stage3_hawk_ultimate_2_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_ultimate_2_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_ultimate_2_raw_original.png",
+    "native_bbox": [
+      63,
+      79,
+      969,
+      917
+    ],
+    "content_size": [
+      906,
+      838
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "aa429d0703fee71ba6c49480ff602d7e3a1e6245b6b9c126b9dc65b6e639ce16",
+    "used_by": [
+      "stage3_ultimate_6f:f2"
+    ]
+  },
+  "stage3_hawk_ultimate_3_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_ultimate_3_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_ultimate_3_raw_original.png",
+    "native_bbox": [
+      73,
+      103,
+      897,
+      909
+    ],
+    "content_size": [
+      824,
+      806
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "be39dcdc938e8613949770542ebdb4410ae068e49e25b74b898a5bd675b9747f",
+    "used_by": [
+      "stage3_ultimate_6f:f3"
+    ]
+  },
+  "stage3_hawk_ultimate_4_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_ultimate_4_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_ultimate_4_raw_original.png",
+    "native_bbox": [
+      58,
+      95,
+      932,
+      913
+    ],
+    "content_size": [
+      874,
+      818
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "75603620039b62d503dc1e2aa1443f29a19f9cf7ee2ec5bb8d94327dc881e3ab",
+    "used_by": [
+      "stage3_ultimate_6f:f4"
+    ]
+  },
+  "stage3_hawk_ultimate_5_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_ultimate_5_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_ultimate_5_raw_original.png",
+    "native_bbox": [
+      94,
+      67,
+      935,
+      980
+    ],
+    "content_size": [
+      841,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "2779279ea71dea15ae0bc8f62aa25c31023f1a035d0bb3a15c8e1d3af8d80400",
+    "used_by": [
+      "stage3_ultimate_6f:f5"
+    ]
+  }
+}

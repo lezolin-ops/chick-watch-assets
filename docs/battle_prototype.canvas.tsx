@@ -97,7 +97,7 @@ const UI_EN: Record<string, string> = {
   "节奏 [哒 - 哒 - 哒] · 动作 嘴啄 → 爪挠 → 头槌。450ms 预备拍；滑动途中切换必杀技会重开滑槽。": "Rhythm [tap - tap - tap] · Moves: Peck → Claw → Headbutt. 450ms lead-in; switching Ultimates mid-sweep restarts the track.",
   "节奏 [哒哒 —— 哒！] · 动作 嘴啄 → 爪挠 → 头槌。450ms 预备拍；滑动途中切换必杀技会重开滑槽。": "Rhythm [tap-tap —— tap!] · Moves: Peck → Claw → Headbutt. 450ms lead-in; switching Ultimates mid-sweep restarts the track.",
   "节奏 [（蓄力）… 咚-咚-咚！] · 动作 嘴啄 → 爪挠 → 头槌。450ms 预备拍；滑动途中切换必杀技会重开滑槽。": "Rhythm [(charge)… thump-thump-thump!] · Moves: Peck → Claw → Headbutt. 450ms lead-in; switching Ultimates mid-sweep restarts the track.",
-  "危": "!", "装配": "Gear", "进化": "Evolve", "必杀": "Ult", "必杀 +35%": "Ult +35%", "必杀打断": "Break!",
+  "危": "!", "装配": "Gear", "进化": "Evolve", "觉醒": "Awaken", "必杀": "Ult", "必杀 +35%": "Ult +35%", "必杀打断": "Break!",
   "精准!": "PERFECT", "格挡": "GUARD", "闪避": "EVADE", "闪避 ←": "DODGE ←", "漏接": "MISS", "失误": "MISS",
   "太早了!": "TOO EARLY!", "空挥!": "WHIFF!", "空挥落回": "WHIFF", "方向错误": "WRONG WAY", "追击!": "FOLLOW-UP!",
   "破防!": "STAGGER!", "克制!": "WEAK!", "易伤!": "VULNERABLE!", "羽盾!": "FEATHER SHIELD!", "破甲!": "ARMOR BREAK!",
@@ -105,12 +105,41 @@ const UI_EN: Record<string, string> = {
   "青羽追击! +14": "AZURE PECK! +14", "破防必杀 +35%!": "STAGGER ULT +35%!", "必杀打断!": "INTERRUPT!",
   "破防硬直！轮到你进攻！": "STAGGERED! Your turn to attack!", "破防！连点猛攻 · 下划调息回血": "STAGGER! Tap Flurry · Swipe ↓ Heal",
   "点击「进化」开始进化": "Tap \"Evolve\" to evolve", "破防结束，点击「进化」开始进化": "Stagger over. Tap \"Evolve\" to evolve",
+  "点击「觉醒」进化 3 阶": "Tap \"Awaken\" for Form 3",
   "必杀就绪！点击「必杀」或按空格释放": "Ult Ready! Tap \"Ult\" or press Space",
   "2阶进化！再攒3格释放必杀": "Evolved! Fill 3 bars for Ult",
   "2阶变身！能量耗尽前随时放「必杀」": "Evolved! Fire Ult before energy runs out",
+  "3阶觉醒！1.5秒三向「青岚裂空斩」就绪": "Sky Awakened! 1.5s Gale Sky-Split ready",
   "变身结束": "FORM ENDED",
+  "退回2阶 · 保留余能": "FORM 2 · ENERGY KEPT",
   "必杀收尾 · 回归1阶": "FINISHER · STAGE 1",
   "气浪震退! 架势 -1": "SHOCKWAVE! Posture -1",
+  "风雷震退! 架势 -1.5": "GALE SHOCKWAVE! Posture -1.5",
+  "暴击!": "CRIT!",
+  "破晓燃魂!": "DAWN SPIRIT!",
+  "灵巧闪避!": "EVADED!",
+  "青岚破势! 架势 -1.5": "GALE BREAK! Posture -1.5",
+  "青岚破势! 架势 -2": "GALE BREAK! Posture -2",
+  "风雷追斩! -10": "GALE SLASH! -10",
+  "架势 -1.5": "Posture -1.5",
+  "必杀技 · 青岚裂空斩": "Ult · Gale Sky-Split",
+  "青岚裂空斩": "Gale Sky-Split",
+  "青岚龙卷风": "Azure Cyclone",
+  "破晓天降斩": "Dawn Dive Slash",
+  "青羽连斩": "Azure Slash",
+  "青岚护翼": "Gale Wing",
+  "青冠重击": "Crest Smash",
+  "必杀技 · 青岚龙卷风": "Ult · Azure Cyclone",
+  "必杀技 · 破晓天降斩": "Ult · Dawn Dive Slash",
+  "必杀技 · 青羽连斩": "Ult · Azure Slash",
+  "必杀技 · 青岚护翼": "Ult · Gale Wing",
+  "必杀技 · 青冠重击": "Ult · Crest Smash",
+  "羽盾反震! 架势 -1": "SHIELD SHOCK! Posture -1",
+  "疾风追羽!": "GALE COUNTER!",
+  "苍穹龙卷！": "AZURE CYCLONE!",
+  "风盾反震 · 破盾削架势": "Shield shocks -1 posture on break",
+  "裂甲易伤 +40%！": "ARMOR CRACK +40%!",
+  "裂空破甲！架势 -3": "GALE BREAK! Posture -3",
   "踩石腾空！卡点追击！": "Airborne! Time your follow-up!", "踩石腾空！[→ / 空格] 顺带平A！": "Airborne! [→ / Space] to strike!",
   "三关全部制霸！": "VICTORY! All 3 Bosses Down!", "体力耗尽，再试一次！": "Out of HP. Try again!", "挑战失败": "DEFEAT",
   "战斗开始！": "FIGHT!", "恢复正常对战": "Back to battle", "循环必杀技练习…": "Ult practice loop…", "点击继续下一关": "Tap for Next Stage",
@@ -122,8 +151,9 @@ const UI_EN: Record<string, string> = {
   "看地面/头顶/冲锋线拆招，危招向左闪": "Read ground, overhead & charge tells; dodge reds to the left",
   "精准 +1 · 普通格挡 +0.5 · 满 3 点必杀技": "PERFECT +1 · GUARD +0.5 · 3 pts = Ult", "点击手表开始": "Tap the watch to start",
   "破晓进化 · 青芽小斗鸡": "EVOLVED! · Sprout Chick",
+  "苍穹觉醒 · 青岚战鹰": "SKY AWAKENED! · Azure Gale Hawk",
   "重试本关": "Retry Stage", "再来一局": "Play Again", "换装再战": "Loadout",
-  "1阶": "F1", "2阶": "F2", "青芽小斗鸡": "Sprout Chick", "战中进化": "Evolves in battle",
+  "1阶": "F1", "2阶": "F2", "3阶": "F3", "青芽小斗鸡": "Sprout Chick", "青岚战鹰": "Azure Gale Hawk", "战中进化": "Evolves in battle",
   "技能勋章": "Skill Medal", "必杀技": "Ultimate", "试听": "Preview", "开始对战": "Start Battle", "返回对战": "Back to Battle",
   "重头槌反击": "Heavy Headbutt", "精准流": "Perfect", "精准反击增伤 +45%，适合高手": "PERFECT parries: +45% counter",
   "二连啄": "Double Peck", "稳健流": "Steady", "普通格挡/闪避也能追啄，求稳首选": "Peck after GUARD / EVADE",
@@ -274,12 +304,63 @@ export function mountPr5(hostCanvas: HTMLCanvasElement, onChange: () => void): P
       const RING_START_R = 92;
       const RING_TARGET_R = 30;
       const PLAYER_MAX_HP = 80;
+      // Four-stat single source of truth (HP / ATK / DEF / AGI); CRIT rate & flurry speed derive from AGI.
+      // Perfect timing window stays invariant across all forms to preserve rhythm muscle memory.
+      const FORM_STATS: Record<number, { hp: number; atk: number; def: number; defPct: number; agi: number }> = {
+        1: { hp: 80,  atk: 16, def: 8,  defPct: 0.00, agi: 10 },
+        2: { hp: 95,  atk: 20, def: 14, defPct: 0.15, agi: 15 },
+        3: { hp: 115, atk: 26, def: 22, defPct: 0.25, agi: 22 },
+      };
+      const MEDAL_STAT_BONUS: Record<string, { hp: number; atk: number; def: number; defPct: number; agi: number }> = {
+        headbutt:    { hp: 0,  atk: 3, def: 0, defPct: 0.00, agi: 0 },
+        air_double:  { hp: 10, atk: 0, def: 3, defPct: 0.04, agi: 0 },
+        claw_flurry: { hp: 0,  atk: 0, def: 0, defPct: 0.00, agi: 4 },
+      };
+      const medalBonus = (chip = state?.actionChip) => MEDAL_STAT_BONUS[chip || "headbutt"] || MEDAL_STAT_BONUS.headbutt;
+      const formStats = (f = chickForm) => {
+        const b = FORM_STATS[f] || FORM_STATS[1];
+        const m = medalBonus();
+        return {
+          hp: b.hp + m.hp,
+          atk: b.atk + m.atk,
+          def: b.def + m.def,
+          defPct: +(b.defPct + m.defPct).toFixed(2),
+          agi: b.agi + m.agi,
+          bonus: m,
+        };
+      };
+      const playerMaxHp = (f = chickForm) => formStats(f).hp;
+      const isLowHpAwaken = () => !!state && state.playerHp > 0 && (state.playerHp / playerMaxHp()) <= 0.30;
+      const formCritPct = (f = chickForm) => Math.round(formStats(f).agi * 1.25) + (isLowHpAwaken() ? 15 : 0);
+      const formEvadePct = (f = chickForm) => Math.min(25, Math.round(formStats(f).agi * 0.75));
+      function applyDefReduction(rawDmg: number) {
+        if (rawDmg <= 0) return 0;
+        return Math.max(1, Math.round(rawDmg * (1 - formStats().defPct)));
+      }
+      function rollCrit(dmg: number, bonusPct = 0): { dmg: number; crit: boolean } {
+        if (dmg <= 0) return { dmg: 0, crit: false };
+        const chance = Math.min(95, formCritPct() + bonusPct);
+        if (Math.random() * 100 < chance) {
+          return { dmg: Math.max(1, Math.round(dmg * 1.5)), crit: true };
+        }
+        return { dmg, crit: false };
+      }
+      function syncPlayerHpForForm(prevForm: number, nextForm: number) {
+        const prevMax = playerMaxHp(prevForm);
+        const nextMax = playerMaxHp(nextForm);
+        if (nextMax > prevMax) {
+          state.playerHp = Math.min(nextMax, state.playerHp + (nextMax - prevMax));
+        } else {
+          state.playerHp = Math.min(nextMax, state.playerHp);
+        }
+      }
       const PERFECT_COUNTER_DMG = 10;
       const GOOD_COUNTER_DMG = 7;
       const DANGER_ATTACK_DMG = 28;
       const STAGE_HEAL_PCT = 35;
       const ULT_LEADIN_MS = 180;
       const ULT_QTE_MS = 1800;
+      const ULT_QTE_MS_S3 = 1500;
       
       const POSTURE_MAX = 3;
       
@@ -357,6 +438,19 @@ export function mountPr5(hostCanvas: HTMLCanvasElement, onChange: () => void): P
         { id: 1, damage: [15, 15, 22], shortName: "疾风翅闪", dots: [0.20, 0.36, 0.74], notesHz: [659, 831, 988],  desc: "三连提示：↑ → ↓。1.8 秒内按顺序点按或滑动。" },
         { id: 2, damage: [16, 18, 26], shortName: "蓄力头槌", dots: [0.30, 0.64, 0.80], notesHz: [659, 831, 988], desc: "三连提示：← → →。1.8 秒内按顺序点按或滑动。" }
       ];
+      function ultFormName(ultId = config.ultId, form = chickForm): string {
+        if (form === 3) return ultId === 1 ? "青岚龙卷风" : ultId === 2 ? "破晓天降斩" : "青岚裂空斩";
+        if (form === 2) return ultId === 1 ? "青岚护翼" : ultId === 2 ? "青冠重击" : "青羽连斩";
+        return (ULTS[ultId] || ULTS[0]).shortName;
+      }
+      const tornadoFx = { active: false, age: 0, duration: 2400, x: 298, y: 306 };
+      function spawnTornado(x: number, y: number, duration = 2400) {
+        tornadoFx.active = true;
+        tornadoFx.age = 0;
+        tornadoFx.duration = duration;
+        tornadoFx.x = x;
+        tornadoFx.y = y;
+      }
 
       const config = {
         ...PRESETS.arcade,
@@ -754,6 +848,66 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       function s2MasterReady(): boolean {
         return chickForm === 2 && s2Loaded("idle") && s2Loaded("guard") && s2Loaded("attack") && s2Loaded("ultimate");
       }
+
+      /* Stage 3 master animation (青岚战鹰 / Azure Gale Hawk): independent open-eye idle + random 3-5s blink + Gale Slash VFX. */
+      type S3Sheet = "idle" | "blink" | "guard" | "attack" | "ultimate" | "slash";
+      const s3MasterRefs: Record<S3Sheet, string> = {
+        idle: "asset:stage3_idle_8f.png",
+        blink: "asset:stage3_blink_2f.png",
+        guard: "asset:stage3_guard_4f.png",
+        attack: "asset:stage3_attack_6f.png",
+        ultimate: "asset:stage3_ultimate_6f.png",
+        slash: "asset:stage3_vfx_gale_slash_4f.png"
+      };
+      const s3Master = {} as Record<S3Sheet, HTMLImageElement>;
+      (Object.keys(s3MasterRefs) as S3Sheet[]).forEach((key: S3Sheet) => {
+        const img = document.createElement("img");
+        img.decoding = "async";
+        s3Master[key] = img;
+      });
+      function s3Loaded(key: S3Sheet): boolean {
+        const img = s3Master[key];
+        return !!img && img.complete && img.naturalWidth > 0;
+      }
+      function s3MasterReady(): boolean {
+        return chickForm === 3 && s3Loaded("idle") && s3Loaded("guard") && s3Loaded("attack") && s3Loaded("ultimate");
+      }
+      const s3HdGrid: Record<S3Sheet, { cols: number; rows: number }> = {
+        idle: { cols: 2, rows: 4 },
+        blink: { cols: 2, rows: 1 },
+        guard: { cols: 2, rows: 2 },
+        attack: { cols: 2, rows: 3 },
+        ultimate: { cols: 2, rows: 3 },
+        slash: { cols: 2, rows: 2 }
+      };
+      function s3HdRect(key: S3Sheet, frame: number): [number, number, number, number] {
+        const img = s3Master[key];
+        const { cols, rows } = s3HdGrid[key];
+        const cellW = img.naturalWidth / cols;
+        const cellH = img.naturalHeight / rows;
+        const index = Math.max(0, Math.min(cols * rows - 1, Math.floor(frame)));
+        const sx = (index % cols) * cellW;
+        const sy = Math.floor(index / cols) * cellH;
+        return [sx, sy, cellW, cellH];
+      }
+      function s3SyncAssets() {
+        if (s2LoaderDisposed) return;
+        const names: Record<S3Sheet, string> = {
+          idle: "stage3_idle_8f.png", blink: "stage3_blink_2f.png",
+          guard: "stage3_guard_4f.png", attack: "stage3_attack_6f.png",
+          ultimate: "stage3_ultimate_6f.png", slash: "stage3_vfx_gale_slash_4f.png"
+        };
+        (Object.keys(s3MasterRefs) as S3Sheet[]).forEach((key: S3Sheet) => {
+          const img = s3Master[key];
+          const ref = s3MasterRefs[key];
+          const name = names[key];
+          const url = resolveBattleAsset(name) || (ref.indexOf(":") === 5 ? "" : ref);
+          if (url && img.getAttribute("src") !== url) {
+            img.dataset.stage3Asset = name;
+            img.src = url;
+          }
+        });
+      }
       const s2HdGrid: Record<S2Sheet, { cols: number; rows: number }> = {
         idle: { cols: 2, rows: 4 },
         guard: { cols: 2, rows: 2 },
@@ -807,14 +961,14 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         s2Vfx = [];
       }
       function s2Action(kind: "attack" | "parry" | "guard" | "prep", duration: number) {
-        if (chickForm !== 2) return;
+        if (chickForm !== 2 && chickForm !== 3) return;
         s2Anim.kind = kind;
         s2Anim.age = 0;
         s2Anim.duration = duration;
         s2Anim.contact = kind === "parry" || kind === "guard" ? 0 : -1;
       }
       function s2Spawn(kind: "slash" | "parry", x: number, y: number, size: number) {
-        if (chickForm !== 2) return;
+        if (chickForm !== 2 && chickForm !== 3) return;
         if (kind === "slash") {
           const same = s2Vfx.find((v) => v.kind === "slash" && v.age === 0);
           if (same) {
@@ -835,7 +989,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         };
       }
       function s2Slash(size = 108, delay = 0) {
-        if (chickForm !== 2) return;
+        if (chickForm !== 2 && chickForm !== 3) return;
         const ev = enemyVisualPos();
         const x = ev.x - 16;
         const y = ev.y - 6;
@@ -890,6 +1044,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       function s2Update(dt: number) {
         if (loadout.open || dt < 0) return;
         s2SyncAssets();
+        s3SyncAssets();
         s2Anim.clock += dt;
         // Breathing pauses its visual phase during a blink only in the displayed frame;
         // the underlying ping-pong continues without skipping poses.
@@ -899,7 +1054,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           s2Anim.idleClock += dt;
           if (s2Anim.clock >= s2Anim.blinkNext) {
             s2Anim.blinkStart = s2Anim.clock;
-            s2Anim.blinkNext = s2Anim.clock + 2400 + Math.random() * 1800;
+            s2Anim.blinkNext = s2Anim.clock + (chickForm === 3 ? (3000 + Math.random() * 2000) : (2400 + Math.random() * 1800));
           }
         }
         if (s2Anim.kind) {
@@ -929,21 +1084,40 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         const [sx, sy, cellW, cellH] = s2HdRect(key, frame);
         drawEvolveSprite(img, sx, sy, cellW, cellH, dx, dy, size, size, isAvatar);
       }
+      function s3BlinkFrame(): number {
+        const b = s2Anim.blinkStart;
+        if (b < 0 || !s3Loaded("blink")) return -1;
+        const age = s2Anim.clock - b;
+        if (age < 55) return 0;
+        if (age < 140) return 1;
+        if (age < 195) return 0;
+        return -1;
+      }
+      function s3IdleFrame(): number {
+        return Math.floor(s2Anim.idleClock * 11 / 1000) % 8;
+      }
+      function s3DrawCell(key: S3Sheet, frame: number, dx: number, dy: number, size: number, isAvatar: boolean) {
+        const img = s3Master[key];
+        const [sx, sy, cellW, cellH] = s3HdRect(key, frame);
+        drawEvolveSprite(img, sx, sy, cellW, cellH, dx, dy, size, size, isAvatar);
+      }
       function s2DrawVfx() {
         if (!s2Vfx.length || evolveFx.active) return;
         for (const v of s2Vfx) {
           const f = s2VfxFrame(v);
-          if (f < 0 || !s2Loaded(v.kind)) continue;
-          const img = s2Master[v.kind];
+          const useS3Slash = v.kind === "slash" && chickForm === 3 && s3Loaded("slash");
+          if (f < 0 || (!useS3Slash && !s2Loaded(v.kind))) continue;
+          const img = useS3Slash ? s3Master.slash : s2Master[v.kind];
           ctx.save();
           ctx.translate(v.x, v.y);
           // Mirror alternate slashes vertically while keeping the crescent facing the Boss.
           if (v.flip) ctx.scale(1, -1);
-          const [sx, sy, cellW, cellH] = s2HdRect(v.kind, f);
+          const [sx, sy, cellW, cellH] = useS3Slash ? s3HdRect("slash", f) : s2HdRect(v.kind, f);
           // Align the painted crescent's visual center with the Boss impact point.
           const cx = v.kind === "slash" ? 8 / 128 * v.size : 0;
           const cy = v.kind === "slash" ? 7 / 128 * v.size : 0;
-          ctx.drawImage(img, sx, sy, cellW, cellH, -v.size / 2 + cx, -v.size / 2 + cy, v.size, v.size);
+          const drawSz = useS3Slash ? v.size * 1.12 : v.size;
+          ctx.drawImage(img, sx, sy, cellW, cellH, -drawSz / 2 + cx, -drawSz / 2 + cy, drawSz, drawSz);
           ctx.restore();
         }
       }
@@ -1069,9 +1243,14 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       }
 
       function triggerJuice(hitstopMs, shakePx, flashColor = null, flashAlpha = 0, zoomPunch = 0, impactFrameMs = 0) {
-        if (hitstopMs > 0) state.hitstopMs = Math.max(state.hitstopMs, hitstopMs);
+        if (hitstopMs > 0) {
+          const hsBoost = chickForm === 3 && state.chick.hurtMs <= 0 ? 15 : 0;
+          state.hitstopMs = Math.max(state.hitstopMs, hitstopMs + hsBoost);
+        }
         if (shakePx > 0) {
-          const boosted = chickForm === 2 && state.chick.hurtMs <= 0 ? shakePx * 1.3 : shakePx;
+          const boosted = state.chick.hurtMs <= 0
+            ? (chickForm === 3 ? shakePx * 1.45 : chickForm === 2 ? shakePx * 1.3 : shakePx)
+            : shakePx;
           state.shakeMs = 220;
           state.shakeMag = Math.max(state.shakeMag, boosted);
         }
@@ -1149,7 +1328,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       // Send only the strongest feedback generated by the same action.
       function haptic(pattern: number | number[], priority = 1) {
         if (!state.haptics) return;
-        if (chickForm === 2 && priority >= 3 && state.chick.hurtMs <= 0) {
+        if ((chickForm === 2 || chickForm === 3) && priority >= 3 && state.chick.hurtMs <= 0) {
           pattern = Array.isArray(pattern) ? pattern.map((n) => Math.round(n * 1.25)) : Math.round(pattern * 1.25);
         }
         if (hapticBatchDepth > 0) {
@@ -1166,7 +1345,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         s2Clear();
         state.chipPending = []; state.chipFx = []; state.chipMove.age = 9999;
         state.stageIndex = stageIdx;
-        state.playerHp = PLAYER_MAX_HP;
+        state.playerHp = playerMaxHp();
         state.enemyHp = STAGES[stageIdx].maxHp;
         state.combo = 0;
         state.maxCombo = 0;
@@ -1607,7 +1786,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       function startUltimate(fromTestBtn = false) {
         if (!fromTestBtn && !evolveFinishing && shouldEvolveNow()) {
           if (!["ULT_LEADIN", "ULT_SWEEP", "ULT_ANIM"].includes(state.mode)) {
-            scheduleGap(680, () => startEnemyAttack(), "点击「进化」开始进化");
+            scheduleGap(680, () => startEnemyAttack(), chickForm === 2 ? "点击「觉醒」进化 3 阶" : "点击「进化」开始进化");
             return;
           }
         }
@@ -1617,7 +1796,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           if (state.mode === "INTRO" || state.mode === "VICTORY" || state.mode === "DEFEAT") {
             state.battleMs = 0;
             state.bossBattleMs = 0;
-            state.playerHp = PLAYER_MAX_HP;
+            state.playerHp = playerMaxHp();
             state.enemyHp = currentStage().maxHp;
           }
           if (state.enemyHp <= 93) state.enemyHp = currentStage().maxHp;
@@ -1627,12 +1806,16 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         s2Anim.kind = "";
         state.mode = "ULT_LEADIN"; duckForestBgm(420); state.camZoom = Math.max(state.camZoom, 1.13);
         state.ring.active = false;
-        state.bannerText = `必杀技 · ${ultDef.shortName}`;
+        state.bannerText = `必杀技 · ${ultFormName()}`;
+        if (chickForm === 3 && config.ultId === 1) {
+          const ev = enemyVisualPos();
+          spawnTornado(ev.x, ev.y, 3200);
+        }
         state.ult = {
           leadInLeftMs: ULT_LEADIN_MS, leadInTickIndex: 0,
           qteSeq: ["right", "right", "right"], qteIndex: 0, qteHits: 0, qteWrongMs: 0,
           hitFlags: [false, false, false],
-          elapsedMs: 0, durationMs: ULT_QTE_MS,
+          elapsedMs: 0, durationMs: chickForm === 3 ? ULT_QTE_MS_S3 : ULT_QTE_MS,
           dots: [...ultDef.dots], dotStates: ["pending", "pending", "pending"],
           dotGrade: ["", "", ""], dotHitAt: [-1, -1, -1], dotMissAt: [-1, -1, -1],
           tapsUsed: 0, hits: 0, animLeftMs: 0, animDurationMs: 1080,
@@ -1661,8 +1844,23 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (u.bonusApplied || u.hits < 3 || state.enemyHp <= 0) return false;
         u.bonusApplied = true;
         const now = performance.now();
+        if (chickForm === 3) {
+          state.posture = Math.max(0, +(state.posture - 2).toFixed(1));
+          spawnPopup(state.enemy.x + s1EnemyOffset().x - 36, state.enemy.y - 54, "青岚破势! 架势 -2", "#67e8f9", 19);
+          if (state.posture <= 0) {
+            u.bonusKind = "break";
+            state.combo = 0;
+            triggerStagger();
+            state.bannerText = "青岚破势! 架势 -2";
+            state.ultBonusBanner = { text: "青岚裂空斩", sub: "青岚破势! 架势 -2", color: "#67e8f9", at: now };
+            spawnParticles(state.enemy.x, state.enemy.y - 10, "#67e8f9", 34, 4.8);
+            spawnParticles(state.enemy.x, state.enemy.y - 10, "#fde047", 24, 4.2);
+            return true;
+          }
+        }
         if (config.ultId === 2) {
-          state.posture = Math.max(0, state.posture - 2);
+          const armorCut = chickForm === 3 ? 3 : 2;
+          state.posture = Math.max(0, state.posture - armorCut);
           if (state.posture <= 0) {
             u.bonusKind = "break";
             state.combo = 0;
@@ -1673,23 +1871,31 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
             return true;
           }
           u.bonusKind = "armor"; notifyUltBonus("armor");
-          state.ultBonusBanner = { text: "重锤破甲！", sub: "架势 -2", color: "#fde047", at: now };
-          state.bannerText = "重锤破甲！架势 -2";
+          state.ultBonusBanner = { text: chickForm === 3 ? "破晓天降斩" : "重锤破甲！", sub: chickForm === 3 ? "裂空破甲！架势 -3" : "架势 -2", color: "#fde047", at: now };
+          state.bannerText = chickForm === 3 ? "裂空破甲！架势 -3" : "重锤破甲！架势 -2";
           spawnParticles(state.enemy.x, state.enemy.y - 8, "#fbbf24", 18, 3.6);
           return false;
         }
         if (config.ultId === 0) {
           state.bossVulnerableTurns = 2;
           u.bonusKind = "vuln"; notifyUltBonus("vuln");
-          state.ultBonusBanner = { text: "裂甲易伤 +35%！", sub: "持续 2 回合", color: "#fb7185", at: now };
-          state.bannerText = "裂甲易伤 +35%！";
+          const vulnLbl = chickForm === 3 ? "裂甲易伤 +40%！" : "裂甲易伤 +35%！";
+          state.ultBonusBanner = { text: vulnLbl, sub: "持续 2 回合", color: "#fb7185", at: now };
+          state.bannerText = vulnLbl;
           spawnParticles(state.enemy.x, state.enemy.y - 6, "#fb7185", 22, 3.8);
           return false;
         }
         state.playerFeatherShield = 1;
         u.bonusKind = "shield"; notifyUltBonus("shield");
-        state.ultBonusBanner = { text: "顺风羽盾！", sub: "抵消下一次受击", color: "#67e8f9", at: now };
-        state.bannerText = "顺风羽盾！";
+        if (chickForm === 3) {
+          const ev = enemyVisualPos();
+          spawnTornado(ev.x, ev.y, 2600);
+          state.ultBonusBanner = { text: "苍穹龙卷！", sub: "风盾反震 · 破盾削架势", color: "#67e8f9", at: now };
+          state.bannerText = "苍穹龙卷！";
+        } else {
+          state.ultBonusBanner = { text: "顺风羽盾！", sub: "抵消下一次受击", color: "#67e8f9", at: now };
+          state.bannerText = "顺风羽盾！";
+        }
         spawnParticles(state.chick.x, state.chick.y - 8, "#67e8f9", 22, 3.6);
         spawnParticles(state.chick.x, state.chick.y - 4, "#fde68a", 10, 2.8);
         return false;
@@ -1732,21 +1938,29 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       }
 
       function chickDamage(base) {
-        if (state.bossVulnerableTurns > 0) return Math.max(1, Math.round(base * 1.35));
-        return base;
+        let d = Math.max(1, Math.round(base * (formStats().atk / 16)));
+        if (state.bossVulnerableTurns > 0) d = Math.max(1, Math.round(d * (chickForm === 3 ? 1.40 : 1.35)));
+        return d;
       }
 
       function tickBossVulnerable() {
         if (state.bossVulnerableTurns > 0) state.bossVulnerableTurns -= 1;
       }
 
-      function staggerMaxHits() { return state.staggerChip === "claw_flurry" ? 7 : STAGGER_MAX_HITS; }
-      function staggerCooldown() { return state.staggerChip === "claw_flurry" ? 105 : STAGGER_HIT_CD_MS; }
+      function staggerMaxHits() {
+        const base = state.staggerChip === "claw_flurry" ? 7 : STAGGER_MAX_HITS;
+        return chickForm === 3 ? base + 1 : base;
+      }
+      function staggerCooldown() {
+        const base = state.staggerChip === "claw_flurry" ? 105 : STAGGER_HIT_CD_MS;
+        return chickForm === 3 ? Math.round(base * 0.80) : chickForm === 2 ? Math.round(base * 0.90) : base;
+      }
       function ultWeaknessMatch(stage = state.stageIndex, ult = config.ultId) {
         return !!BOSS_WEAKNESS[stage] && BOSS_WEAKNESS[stage].ult === ult;
       }
       function ultDamage(base) {
         let d = ultWeaknessMatch() ? Math.round(base * 1.05) : base;
+        if (chickForm === 3) d = Math.round(d * 1.20);
         if (state.ultContext === "stagger") d = Math.round(d * 1.35);
         return chickDamage(d);
       }
@@ -1836,8 +2050,15 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       }
 
       function shredPosture() {
-        state.posture = Math.max(0, state.posture - 1);
-        spawnPopup(state.enemy.x + s1EnemyOffset().x, state.enemy.y + s1EnemyOffset().y - 78, "架势 -1", "#fbbf24", 16);
+        const cut = chickForm === 3 ? 1.5 : 1;
+        state.posture = Math.max(0, +(state.posture - cut).toFixed(1));
+        spawnPopup(
+          state.enemy.x + s1EnemyOffset().x,
+          state.enemy.y + s1EnemyOffset().y - 78,
+          chickForm === 3 ? "架势 -1.5" : "架势 -1",
+          chickForm === 3 ? "#67e8f9" : "#fbbf24",
+          chickForm === 3 ? 18 : 16
+        );
       }
 
       function startPlayerAttackTurn() {
@@ -1899,7 +2120,10 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
 
         const idx = state.staggerHits;
         const staggerBase = (state.staggerChip === "claw_flurry" ? CLAW_STAGGER_DAMAGE : STAGGER_DAMAGE)[idx];
-        const dmg = chickDamage(state.staggerChip === "claw_flurry" ? Math.round(staggerBase * 1.25) : staggerBase);
+        const rawStagger = chickDamage(state.staggerChip === "claw_flurry" ? Math.round(staggerBase * 1.25) : staggerBase);
+        const guaranteedClawCrit = chickForm === 3 && state.staggerChip === "claw_flurry" && finisher;
+        const { dmg, crit: staggerCrit } = guaranteedClawCrit ? { dmg: Math.round(rawStagger * 1.5), crit: true } : rollCrit(rawStagger, 5);
+        if (staggerCrit) spawnPopup(state.enemy.x + s1EnemyOffset().x - 24, state.enemy.y + s1EnemyOffset().y - 68, "暴击!", "#fb7185", 21);
         state.staggerHits += 1;
         state.staggerLastHitAt = now;
         state.staggerDamage += dmg;
@@ -1984,9 +2208,9 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (state.mode !== "STAGGER" || state.staggerHealed) return;
         if (state.staggerMs <= 0) return;
         state.staggerHealed = true;
-        const heal = Math.round(PLAYER_MAX_HP * 0.20);
+        const heal = Math.round(playerMaxHp() * 0.20);
         const before = state.playerHp;
-        state.playerHp = Math.min(PLAYER_MAX_HP, state.playerHp + heal);
+        state.playerHp = Math.min(playerMaxHp(), state.playerHp + heal);
         const gained = state.playerHp - before;
         sfx.stageClear();
         haptic([18, 40, 18], 3);
@@ -2133,7 +2357,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           spawnDust(state.enemy.x, state.enemy.y + 28, -1, 4);
         }
         tickBossVulnerable();
-        if (chickForm === 2 && !chickFormLock2) drainStage2Energy(0.5);
+        if ((chickForm === 2 || chickForm === 3) && !chickFormLock2 && !chickFormLock3) drainStage2Energy(chickForm === 3 ? 0.6 : 0.5);
         if (state.combo >= 3 && shouldEvolveNow()) {
           state.turnCount += 1;
           scheduleGap(680, () => startEnemyAttack(), "点击「进化」开始进化");
@@ -2355,6 +2579,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if ((grade === "PERFECT" || grade === "GOOD") && dir === "left" && r.unblockable) {
           if (grade === "PERFECT") {
             nextPerfectCount += 1;
+          if (chickForm === 2) stage2PerfectCount += 1;
             state.combo = Math.min(3, +(state.combo + 1.0).toFixed(1));
             state.maxCombo = Math.max(state.maxCombo, state.combo);
             state.perfectCount += 1;
@@ -2395,7 +2620,9 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           }
         } else if (grade === "PERFECT" && r.attackStyle === "rock" && dir === "up") {
           nextPerfectCount += 1;
-          state.combo = Math.min(3, +(state.combo + 1.0).toFixed(1));
+          if (chickForm === 2) stage2PerfectCount += 1;
+          const perfectEnergyGain = isLowHpAwaken() ? 1.5 : 1.0;
+          state.combo = Math.min(3, +(state.combo + perfectEnergyGain).toFixed(1));
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
           shredPosture();
@@ -2418,13 +2645,21 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           return;
         } else if (grade === "PERFECT") {
           nextPerfectCount += 1;
-          state.combo = Math.min(3, +(state.combo + 1.0).toFixed(1));
+          if (chickForm === 2) stage2PerfectCount += 1;
+          const perfectEnergyGain = isLowHpAwaken() ? 1.5 : 1.0;
+          state.combo = Math.min(3, +(state.combo + perfectEnergyGain).toFixed(1));
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
           shredPosture();
           const isPatternFinisher = r.pecksRemaining === 0 && nextPerfectCount >= r.stepTotal;
-          const dmg = stage2PerfectDamage(applyActionChip(grade, dir, chickDamage(PERFECT_COUNTER_DMG)), true);
+          const rawDmg = stage2PerfectDamage(applyActionChip(grade, dir, chickDamage(PERFECT_COUNTER_DMG)), true);
+          const headbuttS3Crit = chickForm === 3 && state.actionChip === "headbutt" ? 5 : 0;
+          const { dmg, crit } = rollCrit(rawDmg, 10 + headbuttS3Crit);
           state.enemyHp = Math.max(0, state.enemyHp - dmg);
+          if (crit) {
+            spawnPopup(state.enemy.x + s1EnemyOffset().x - 28, state.enemy.y + s1EnemyOffset().y - 62, "暴击!", "#fb7185", 22);
+            spawnHitSparks(state.enemy.x, state.enemy.y - 12, "#fb7185", 16);
+          }
           state.chick.actionDir = dir;
           state.chick.actionMs = 340;
           state.chick.attackMs = 300;
@@ -2432,7 +2667,16 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           state.enemy.hurtHeavy = isPatternFinisher;
           bossHit(false);
           s2Action("parry", 360);
-          if (dmg > 0) s2Slash(112, 110);
+          if (dmg > 0) {
+            s2Slash(chickForm === 3 ? 132 : 112, chickForm === 3 ? 55 : 110);
+            if (chickForm === 3) {
+              // Stage 3 signature: automatic twin gale-thunder follow-up slash (+10 dmg)
+              s2Slash(142, 145);
+              state.chipPending.push({ left: 145, dmg: 10 });
+              spawnPopup(state.enemy.x + s1EnemyOffset().x - 62, state.enemy.y + s1EnemyOffset().y - 44, "风雷追斩! -10", "#67e8f9", 19);
+              spawnParticles(state.enemy.x, state.enemy.y - 12, "#67e8f9", 16, 3.8);
+            }
+          }
           showPerfectParry(cy, dir);
           const sh = isPatternFinisher ? Math.round(config.shakePx * 1.45) : Math.round(config.shakePx * 0.75);
           triggerJuice(0, sh, "#fff7cc", isPatternFinisher ? 0.18 : 0.08, isPatternFinisher ? 0.05 : 0.025, 0);
@@ -2485,13 +2729,44 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           triggerJuice(Math.round(config.hitstopMs * 0.45), Math.round(config.shakePx * 0.4), "#67e8f9", 0.16, 0.02);
           spawnParticles(state.chick.x, state.chick.y - 6, "#67e8f9", 18, 3.4);
           spawnParticles(state.chick.x + 8, state.chick.y - 10, "#fde68a", 10, 2.6);
-          spawnPopup(CLASH_X, cy - 44, "羽盾!", "#67e8f9", 22);
+          if (chickForm === 3) {
+            state.posture = Math.max(0, state.posture - 1);
+            spawnImpactWave(state.enemy.x, state.enemy.y - 10, "#67e8f9", false);
+            spawnPopup(CLASH_X, cy - 44, "羽盾反震! 架势 -1", "#67e8f9", 20);
+          } else {
+            spawnPopup(CLASH_X, cy - 44, "羽盾!", "#67e8f9", 22);
+          }
+        } else if (grade !== "UNBLOCKABLE_HIT" && !r.unblockable && Math.random() * 100 < formEvadePct()) {
+          // AGI-derived nimble evade (non-DANGER attacks only): 0 damage + wind afterimage
+          state.chick.actionDir = "left";
+          state.chick.actionMs = 260;
+          state.enemy.attackMs = 220;
+          state.dodgeGhosts.push({ x: state.chick.x, y: state.chick.y, life: 1 });
+          sfx.good();
+          haptic(14, 2);
+          spawnParticles(state.chick.x + 8, state.chick.y - 12, "#67e8f9", 14, 3.2);
+          spawnPopup(CLASH_X, cy - 46, "灵巧闪避!", "#67e8f9", 21);
+          if (chickForm === 3 && state.actionChip === "air_double") {
+            // Stage 3 Double Peck ascension: nimble evade triggers an automatic Gale Counter feather blade!
+            s2Slash(118, 50);
+            state.chipPending.push({ left: 85, dmg: 12 });
+            spawnPopup(state.enemy.x + s1EnemyOffset().x - 50, state.enemy.y - 52, "疾风追羽!", "#67e8f9", 19);
+          }
         } else {
           // 受击只扣除体力，保留已积累的连击点。
           const heavy = grade === "UNBLOCKABLE_HIT";
-          const dmg = enemyHitDamage(r, heavy);
+          const wasLowHp = isLowHpAwaken();
+          const dmg = applyDefReduction(enemyHitDamage(r, heavy));
           state.playerHp = Math.max(0, state.playerHp - dmg);
-          if (chickForm === 2 && !chickFormLock2) drainStage2Energy(0.5);
+          if (!wasLowHp && isLowHpAwaken()) {
+            spawnImpactWave(state.chick.x + 8, state.chick.y - 16, "#fb7185", true);
+            spawnPopup(state.chick.x + 12, state.chick.y - 84, "破晓燃魂!", "#fb7185", 24);
+            spawnParticles(state.chick.x, state.chick.y - 16, "#ef4444", 22, 4.0);
+            spawnParticles(state.chick.x, state.chick.y - 16, "#fde047", 18, 3.6);
+            state.flashColor = "#fecdd3";
+            state.flashAlpha = Math.max(state.flashAlpha, 0.28);
+          }
+          if ((chickForm === 2 || chickForm === 3) && !chickFormLock2 && !chickFormLock3) drainStage2Energy(chickForm === 3 ? 0.6 : 0.5);
           haptic(heavy || r.unblockable ? [60, 30, 90] : 75, 9);
           state.enemy.attackMs = 260;
           if (r.attackStyle === "sweep") {
@@ -2562,15 +2837,20 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           const segments = ULTS[config.ultId].damage;
           const before = segments.slice(0, u.hits - 1).reduce((a, b) => a + b, 0);
           const scaled = (v: number) => v > 0 ? ultDamage(v) : 0;
-          const seg = scaled(before + segments[u.hits - 1]) - scaled(before);
+          const rawSeg = scaled(before + segments[u.hits - 1]) - scaled(before);
+          const { dmg: seg, crit: ultCrit } = rollCrit(rawSeg, bestIdx === 2 ? 10 : 0);
           state.enemyHp = Math.max(0, state.enemyHp - seg);
+          if (ultCrit) {
+            spawnPopup(state.enemy.x + s1EnemyOffset().x - 36, state.enemy.y + s1EnemyOffset().y - 68, "暴击!", "#fb7185", 23);
+          }
           if (u.hits === 1 && ultWeaknessMatch()) spawnPopup(state.enemy.x + s1EnemyOffset().x - 72, state.enemy.y + s1EnemyOffset().y - 44, "克制!", "#fde047", 21);
           const finisher = bestIdx === 2;
           haptic(bestIdx === 0 ? 24 : bestIdx === 1 ? 30 : [45, 30, 80], bestIdx === 2 ? 11 : 7);
           state.ultBeatAt = performance.now();
           state.ultBeatIndex = bestIdx;
           state.ultBeatFinisher = finisher;
-          s2Slash(finisher ? 110 : 96);
+          s2Slash(finisher ? (chickForm === 3 ? 156 : 110) : (chickForm === 3 ? 128 : 96));
+          if (chickForm === 3) s2Slash(finisher ? 140 : 108, 70);
           state.chick.attackMs = finisher ? 320 : 220;
           state.chick.actionDir = "right";
           state.chick.actionMs = finisher ? 340 : 240;
@@ -2629,6 +2909,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (state.enemyHp <= 0) {
           state.enemyHp = 0;
           state.ring.active = false;
+          state.endBannerAt = performance.now();
           sfx.stageClear();
           // Celebratory golden confetti burst
           for (let i = 0; i < 24; i++) {
@@ -2655,6 +2936,9 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (state.playerHp <= 0) {
           state.playerHp = 0;
           state.ring.active = false;
+          state.endBannerAt = performance.now();
+          // Devolve to Stage 1 hurt chick on KO so all forms share the clean >< defeat pose
+          if (chickForm > 1) { chickForm = 1; state.evolved = false; }
           state.mode = "DEFEAT";
           state.bannerText = "体力耗尽，再试一次！";
           return true;
@@ -2666,9 +2950,9 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         syncBattleClock();
         state.bossBattleMs = 0;
         state.chipPending = []; state.chipFx = []; state.chipMove.age = 9999;
-        const heal = Math.round(PLAYER_MAX_HP * (STAGE_HEAL_PCT / 100));
+        const heal = Math.round(playerMaxHp() * (STAGE_HEAL_PCT / 100));
         state.stageIndex += 1;
-        state.playerHp = Math.min(PLAYER_MAX_HP, state.playerHp + heal);
+        state.playerHp = Math.min(playerMaxHp(), state.playerHp + heal);
         state.enemyHp = currentStage().maxHp;
         state.bossFlashMs = 0;
         state.hitFx = [];
@@ -2717,9 +3001,18 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (state.mode === "ENEMY_RING") { handleRingAction(dir, elapsedOverride); return; }
         if (state.mode === "PLAYER_RING") { handlePlayerRingAction(elapsedOverride); return; }
         if (state.mode === "ULT_SWEEP") { handleUltTap(dir); return; }
-        if (state.mode === "STAGE_CLEAR") { sfx.click(); proceedNextStage(); return; }
-        if (state.mode === "DEFEAT") { sfx.click(); resetStage(state.stageIndex, false); return; }
-        if (state.mode === "VICTORY") { sfx.click(); resetStage(0, false); }
+        if (state.mode === "STAGE_CLEAR") {
+          if (performance.now() - (state.endBannerAt || 0) < 850) return;
+          sfx.click(); proceedNextStage(); return;
+        }
+        if (state.mode === "DEFEAT") {
+          if (performance.now() - (state.endBannerAt || 0) < 850) return;
+          sfx.click(); resetStage(state.stageIndex, false); return;
+        }
+        if (state.mode === "VICTORY") {
+          if (performance.now() - (state.endBannerAt || 0) < 850) return;
+          sfx.click(); resetStage(0, false);
+        }
       }
 
       /* =====================================================================
@@ -2758,11 +3051,14 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
             if (p.life <= 0) state.particles.splice(i, 1);
           }
           if (!evolveFx.morphed && evolveFx.elapsed >= 1060) {
+            const prevF = chickForm;
             evolveFx.morphed = true;
-            chickForm = 2;
+            chickForm = evolveTargetForm;
+            syncPlayerHpForForm(prevF, chickForm);
+            stage2PerfectCount = 0;
             evolvedThisBattle = true;
             sfx.evolveChirp();
-            vibrate([25, 35, 65]);
+            vibrate(chickForm === 3 ? [30, 30, 80] : [25, 35, 65]);
           }
           if (evolveFx.elapsed >= 1760) finishEvolve();
           return;
@@ -2773,6 +3069,13 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         for (let i = state.hitFx.length - 1; i >= 0; i--) {
           state.hitFx[i].age += dtMs;
           if (state.hitFx[i].age >= state.hitFx[i].duration) state.hitFx.splice(i, 1);
+        }
+        if (tornadoFx.active) {
+          tornadoFx.age += dtMs;
+          const ev = enemyVisualPos();
+          tornadoFx.x += (ev.x - tornadoFx.x) * Math.min(1, dtMs * 0.015);
+          tornadoFx.y += (ev.y - tornadoFx.y) * Math.min(1, dtMs * 0.015);
+          if (tornadoFx.age >= tornadoFx.duration) tornadoFx.active = false;
         }
         if (state.shakeMs > 0) { state.shakeMs = Math.max(0, state.shakeMs - dtMs); if (state.shakeMs === 0) state.shakeMag = 0; }
         if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dtMs * 0.0018);
@@ -2942,7 +3245,8 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
             const segDmg = skipLive || rawSeg <= 0 ? 0 : ultDamage(rawSeg);
             u.appliedDmg += skipLive ? rawSeg : segDmg;
             if (!skipLive) state.enemyHp = Math.max(0, state.enemyHp - segDmg);
-            s2Slash(isFinal ? 160 : 100);
+            s2Slash(isFinal ? (chickForm === 3 ? 188 : 160) : (chickForm === 3 ? 132 : 100));
+            if (chickForm === 3) s2Slash(isFinal ? 168 : 114, 72);
             bossHit(isFinal && u.hits >= 3);
             addHitFx(config.ultId === 0 ? "peck" : config.ultId === 1 ? "wing" : "head", state.enemy.x - 8, state.enemy.y - 8, 140);
             state.enemy.hurtMs = isFinal ? 460 : 210;
@@ -2985,7 +3289,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
               scheduleGap(650, () => startUltimate(true), "循环必杀技练习…");
             } else if (!checkBattleEnd()) {
               state.ultContext = "normal";
-              if (chickForm === 2 && !chickFormLock2) revertToStage1("必杀收尾 · 回归1阶");
+              if ((chickForm === 2 && !chickFormLock2) || (chickForm === 3 && !chickFormLock3)) revertToStage1("必杀收尾 · 回归1阶");
               scheduleGap(540, () => startEnemyAttack(1), `${currentStage().name}准备进攻…`);
             }
           }
@@ -3020,6 +3324,10 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       // Stage 2 青芽小斗鸡：0 待机，1 护翼，2 突进，3 必杀。全部朝右。
       let chickForm = 1;
       let chickFormLock2 = false;
+      let chickFormLock3 = false;
+      let stage2PerfectCount = 0;
+      let evolveTargetForm = 2;
+      let chickStatsOpen = false;
       let evolvedThisBattle = false;
       let evolveFinishing = false;
       const evolveFx = { active: false, elapsed: 0, morphed: false, next: "ultimate" };
@@ -3054,7 +3362,9 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         beetleRoll: S1_BEETLE_ROLL,
         mantisIdle: S2_MANTIS_IDLE, mantisWindup: S2_MANTIS_WINDUP, mantisAttack: S2_MANTIS_ATTACK, mantisHurt: S2_MANTIS_HURT,
         birdIdle: S3_BIRD_IDLE, birdWindup: S3_BIRD_WINDUP, birdAttack: S3_BIRD_ATTACK, birdHurt: S3_BIRD_HURT,
-        bgBase: S1_BG_BASE, bgSun: S1_BG_SUN, bgLeaves: S1_BG_LEAVES
+        bgBase: S1_BG_BASE, bgSun: S1_BG_SUN, bgLeaves: S1_BG_LEAVES,
+        bgBamboo: "asset:bg_bamboo_stage2_2x.png",
+        bgCliff: "asset:bg_cliff_stage3_2x.png"
       };
       const s1HdGrid: Record<string, { cols: number; rows: number }> = {
         chickIdle: { cols: 2, rows: 4 },
@@ -3327,7 +3637,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         return s1Ready("bgBase") && s1Ready("bgSun") && s1Ready("bgLeaves");
       }
       function s1Stage1Chick() {
-        return (state.stageIndex === 0 || state.stageIndex === 1 || state.stageIndex === 2) && chickForm !== 2;
+        return (state.stageIndex === 0 || state.stageIndex === 1 || state.stageIndex === 2) && chickForm === 1;
       }
         function s1ChickOffset() {
             return (state.stageIndex === 0 || state.stageIndex === 1 || state.stageIndex === 2) ? { x: -36, y: 50 } : { x: 0, y: 0 };
@@ -3355,6 +3665,10 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           const cycle = Math.floor(state.clockMs / 150) % 8;
           return { key: "chickIdle", frame: cycle, count: 8 };
         }
+        if (state.playerHp <= 0 || state.mode === "DEFEAT") {
+          const wobble = 1 + (Math.floor(state.clockMs / 220) % 2);
+          return { key: "chickHurt", frame: wobble, count: 4 };
+        }
         if (state.chick.hurtMs > 0) {
           const p = 1 - Math.min(1, state.chick.hurtMs / 300);
           return { key: "chickHurt", frame: Math.min(3, Math.floor(p * 4)), count: 4 };
@@ -3372,7 +3686,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         return { key: "chickIdle", frame: Math.floor(state.clockMs / 150) % 8, count: 8 };
       }
       function drawStage1ChickSheet(isAvatar) {
-        if (chickForm === 2 || !s1ChickReady()) return false;
+        if (chickForm !== 1 || !s1ChickReady()) return false;
         if (!isAvatar && !(state.stageIndex === 0 || state.stageIndex === 1 || state.stageIndex === 2)) return false;
         const pick = s1ChickFrame();
         const img = s1Imgs[pick.key];
@@ -3397,7 +3711,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         return true;
       }
       function s1BeetleFrame() {
-        if (state.mode === "STAGGER") {
+        if (state.enemyHp <= 0 || state.mode === "STAGGER") {
           const loop = 2 + (Math.floor(state.clockMs / 140) % 4);
           return { key: "beetleHurt", frame: loop };
         }
@@ -3492,25 +3806,86 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       function drawStage1Forest() {
         if (!s1ForestReady()) return false;
         const t = state.clockMs * 0.001;
-        const bgImg = s1Imgs.bgBase;
-        const bgW = bgImg.naturalWidth || 640;
-        const bgH = Math.floor((bgImg.naturalHeight || 1567) / 2);
-        ctx.drawImage(bgImg, 0, 0, bgW, bgH, 0, 0, W, H);
-        const sun = 0.40 + 0.40 * (0.5 + 0.5 * Math.sin(t * 0.7));
-        ctx.save();
-        ctx.globalAlpha = sun;
-        ctx.drawImage(s1Imgs.bgSun, 0, bgH, bgW, bgH, 0, 0, W, H);
-        ctx.restore();
-        const leaves = s1Imgs.bgLeaves;
-        for (let i = 0; i < 5; i++) {
-          const frame = Math.floor(t * 3 + i) % 4;
-          const lx = ((t * (10 + i * 3) + i * 86) % (W + 50)) - 24;
-          const ly = 120 + ((t * (16 + i * 2) + i * 47) % 250) + Math.sin(t * 1.3 + i) * 8;
+        const stgId = state.stageIndex;
+        const customBg = stgId === 1 && s1Ready("bgBamboo") ? s1Imgs.bgBamboo
+          : stgId === 2 && s1Ready("bgCliff") ? s1Imgs.bgCliff
+          : null;
+        if (customBg) {
+          ctx.drawImage(customBg, 0, 0, customBg.naturalWidth || 820, customBg.naturalHeight || 1004, 0, 0, W, H);
+        } else {
+          const bgImg = s1Imgs.bgBase;
+          const bgW = bgImg.naturalWidth || 640;
+          const bgH = Math.floor((bgImg.naturalHeight || 1567) / 2);
+          ctx.drawImage(bgImg, 0, 0, bgW, bgH, 0, 0, W, H);
+          if (stgId === 0) {
+            const sun = 0.40 + 0.40 * (0.5 + 0.5 * Math.sin(t * 0.7));
+            ctx.save();
+            ctx.globalAlpha = sun;
+            ctx.drawImage(s1Imgs.bgSun, 0, bgH, bgW, bgH, 0, 0, W, H);
+            ctx.restore();
+          } else if (stgId === 1) {
+            // Stage 2 fallback jade-bamboo atmospheric wash until bg_bamboo_stage2_2x.png lands
+            const jade = ctx.createLinearGradient(0, 0, 0, H);
+            jade.addColorStop(0, "rgba(12, 74, 62, 0.34)");
+            jade.addColorStop(0.55, "rgba(20, 83, 74, 0.22)");
+            jade.addColorStop(1, "rgba(15, 42, 38, 0.30)");
+            ctx.fillStyle = jade;
+            ctx.fillRect(0, 0, W, H);
+          } else if (stgId === 2) {
+            // Stage 3 fallback breezy cliff sky wash until bg_cliff_stage3_2x.png lands
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            sky.addColorStop(0, "rgba(56, 132, 198, 0.38)");
+            sky.addColorStop(0.46, "rgba(147, 197, 233, 0.24)");
+            sky.addColorStop(1, "rgba(45, 72, 88, 0.22)");
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+          }
+        }
+        // Per-stage subtle atmospheric particles (works on both custom paintings and fallback)
+        if (stgId === 0) {
+          const leaves = s1Imgs.bgLeaves;
+          for (let i = 0; i < 5; i++) {
+            const frame = Math.floor(t * 3 + i) % 4;
+            const lx = ((t * (10 + i * 3) + i * 86) % (W + 50)) - 24;
+            const ly = 120 + ((t * (16 + i * 2) + i * 47) % 250) + Math.sin(t * 1.3 + i) * 8;
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(Math.sin(t * 0.9 + i) * 0.5);
+            ctx.globalAlpha = 0.88;
+            ctx.drawImage(leaves, frame * 128, 0, 128, 128, -9, -9, 18, 18);
+            ctx.restore();
+          }
+        } else if (stgId === 1) {
+          // Stage 2: slender drifting jade bamboo leaves
           ctx.save();
-          ctx.translate(lx, ly);
-          ctx.rotate(Math.sin(t * 0.9 + i) * 0.5);
-          ctx.globalAlpha = 0.88;
-          ctx.drawImage(leaves, frame * 128, 0, 128, 128, -9, -9, 18, 18);
+          for (let i = 0; i < 7; i++) {
+            const lx = W + 20 - (((t * (28 + i * 5) + i * 74) % (W + 50)));
+            const ly = 96 + ((t * (18 + i * 3) + i * 53) % 270) + Math.sin(t * 2.1 + i) * 7;
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(-0.45 + Math.sin(t * 1.8 + i) * 0.35);
+            ctx.fillStyle = i % 2 === 0 ? "rgba(110, 231, 183, 0.55)" : "rgba(52, 211, 153, 0.42)";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 8.5, 2.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        } else if (stgId === 2) {
+          // Stage 3: breezy cliffside wind streaks & soft cloud wisps
+          ctx.save();
+          ctx.lineCap = "round";
+          for (let i = 0; i < 6; i++) {
+            const wx = W + 60 - (((t * (115 + i * 22) + i * 95) % (W + 140)));
+            const wy = 78 + (i * 34) + Math.sin(t * 1.6 + i) * 6;
+            const len = 34 + (i % 3) * 16;
+            ctx.strokeStyle = "rgba(224, 242, 254, 0.30)";
+            ctx.lineWidth = i % 2 === 0 ? 1.8 : 1.2;
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.quadraticCurveTo(wx - len * 0.5, wy - 4, wx - len, wy + 2);
+            ctx.stroke();
+          }
           ctx.restore();
         }
         return true;
@@ -3824,7 +4199,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       s2SyncAssets();
 
       function setChickForm(form: number) {
-        const next = form === 1 ? 1 : 2;
+        const next = form === 3 ? 3 : form === 2 ? 2 : 1;
         if (next !== chickForm) s2Clear();
         const wasEvolving = evolveFx.active;
         if (evolveFx.active) {
@@ -3833,14 +4208,23 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           syncBattleClock();
         }
         chickFormLock2 = next === 2;
+        chickFormLock3 = next === 3;
+        stage2PerfectCount = 0;
         if (next === 1) evolvedThisBattle = false;
         if (next !== chickForm) {
+          const prevF = chickForm;
           chickForm = next;
+          syncPlayerHpForForm(prevF, next);
+          if (state.mode === "INTRO") state.playerHp = playerMaxHp(next);
+          if (next === 3 && state.combo < 3) state.combo = 3;
           haptic(12, 1);
         }
         if (wasEvolving) {
           if (state.posture <= 0) state.posture = STAGES[state.stageIndex].postureMax;
-          if (next === 2) {
+          if (next === 3) {
+            state.combo = 3;
+            scheduleGap(680, () => startEnemyAttack(), "3阶觉醒！1.5秒三向「青岚裂空斩」就绪");
+          } else if (next === 2) {
             state.combo = 0;
             scheduleGap(680, () => startEnemyAttack(), "2阶进化！再攒3格释放必杀");
           } else {
@@ -3856,11 +4240,16 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         evolveFx.elapsed = 0;
         evolveFx.morphed = false;
         evolvedThisBattle = false;
-        chickForm = chickFormLock2 ? 2 : 1;
+        stage2PerfectCount = 0;
+        chickForm = chickFormLock3 ? 3 : chickFormLock2 ? 2 : 1;
+        if (chickForm === 3) state.combo = 3;
       }
 
       function shouldEvolveNow() {
-        return chickForm === 1 && !evolveFx.active && state.combo >= 3 && state.enemyHp > 0;
+        if (evolveFx.active || state.combo < 3 || state.enemyHp <= 0) return false;
+        if (chickForm === 1) return true;
+        if (chickForm === 2 && !chickFormLock2 && stage2PerfectCount >= 2) return true;
+        return false;
       }
 
       function canTriggerEvolve() {
@@ -3887,7 +4276,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       }
 
       function canTriggerManualUlt() {
-        return chickForm === 2 && state.combo > 0 && !evolveFx.active && !loadout.open &&
+        return (chickForm === 2 || chickForm === 3) && state.combo > 0 && !evolveFx.active && !loadout.open &&
           state.playerHp > 0 && state.enemyHp > 0 &&
           ["READY_GAP", "ENEMY_TELL", "ENEMY_RING", "PLAYER_RING", "STAGGER"].includes(state.mode) &&
           !skillFx.returning;
@@ -3941,6 +4330,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
 
       function beginEvolve(next: string) {
         s2Clear();
+        evolveTargetForm = chickForm === 2 ? 3 : 2;
         evolveFx.active = true;
         duckForestBgm(450);
         state.camZoom = 1;
@@ -3982,9 +4372,12 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       }
 
       function revertToStage1(reasonText: string) {
-        if (chickForm !== 2 || chickFormLock2) return;
+        if ((chickForm !== 2 && chickForm !== 3) || (chickForm === 2 && chickFormLock2) || (chickForm === 3 && chickFormLock3)) return;
+        const prevF = chickForm;
         chickForm = 1;
+        syncPlayerHpForForm(prevF, 1);
         evolvedThisBattle = false;
+        stage2PerfectCount = 0;
         state.combo = 0;
         s2Clear();
         spawnParticles(state.chick.x, state.chick.y - 22, "#67e8f9", 14, 2.8);
@@ -3993,7 +4386,22 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       }
 
       function drainStage2Energy(amount: number) {
-        if (chickForm !== 2 || chickFormLock2 || evolveFx.active) return;
+        if (evolveFx.active) return;
+        if (chickForm === 3) {
+          if (chickFormLock3) return;
+          state.combo = Math.max(0, +(state.combo - amount).toFixed(1));
+          if (state.combo <= 0) {
+            chickForm = 2;
+            syncPlayerHpForForm(3, 2);
+            stage2PerfectCount = 0;
+            state.combo = 1.5;
+            s2Clear();
+            spawnParticles(state.chick.x, state.chick.y - 22, "#67e8f9", 16, 3.0);
+            spawnPopup(state.chick.x + 8, state.chick.y - 68, "退回2阶 · 保留余能", "#67e8f9", 16);
+          }
+          return;
+        }
+        if (chickForm !== 2 || chickFormLock2) return;
         state.combo = Math.max(0, +(state.combo - amount).toFixed(1));
         if (state.combo <= 0) {
           revertToStage1("变身结束");
@@ -4007,29 +4415,29 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         syncBattleClock();
         evolveFinishing = true;
         try {
-          // Enter Stage 2 with a full 3-bar energy pool + knockback shockwave (-1 posture).
-          // Energy drains per Boss turn / hit, extends on PERFECT, and can be cashed out anytime for Ultimate!
+          const isS3 = chickForm === 3;
           state.combo = 3;
           const cx = state.chick.x + 12, cy = state.chick.y - 16;
           const ex = state.enemy.x, ey = state.enemy.y - 24;
           spawnImpactWave(cx, cy, "#67e8f9", true);
           spawnImpactWave(ex, ey, "#fde047", false);
-          spawnParticles(cx, cy, "#67e8f9", 22, 3.6);
-          spawnParticles(ex, ey, "#fde047", 14, 3.0);
-          state.flashColor = "#e0f2fe";
-          state.flashAlpha = Math.max(state.flashAlpha, 0.34);
-          state.shakeMs = Math.max(state.shakeMs, 180);
-          state.shakeMag = Math.max(state.shakeMag, 6);
-          haptic(25, 1);
-          state.enemy.hurtMs = Math.max(state.enemy.hurtMs, 320);
+          spawnParticles(cx, cy, "#67e8f9", isS3 ? 30 : 22, isS3 ? 4.2 : 3.6);
+          spawnParticles(ex, ey, "#fde047", isS3 ? 22 : 14, isS3 ? 3.6 : 3.0);
+          state.flashColor = isS3 ? "#cffafe" : "#e0f2fe";
+          state.flashAlpha = Math.max(state.flashAlpha, isS3 ? 0.42 : 0.34);
+          state.shakeMs = Math.max(state.shakeMs, isS3 ? 220 : 180);
+          state.shakeMag = Math.max(state.shakeMag, isS3 ? 8 : 6);
+          haptic(isS3 ? 35 : 25, 1);
+          state.enemy.hurtMs = Math.max(state.enemy.hurtMs, isS3 ? 380 : 320);
           state.enemy.retreatMs = Math.max(state.enemy.retreatMs, 260);
-          state.enemy.x = Math.min(W - 44, state.enemy.homeX + 26);
-          state.posture = Math.max(0, state.posture - 1);
-          spawnPopup(ex, ey - 32, "气浪震退! 架势 -1", "#67e8f9", 18);
+          state.enemy.x = Math.min(W - 44, state.enemy.homeX + (isS3 ? 32 : 26));
+          const postureCut = isS3 ? 1.5 : 1;
+          state.posture = Math.max(0, +(state.posture - postureCut).toFixed(1));
+          spawnPopup(ex, ey - 32, isS3 ? "风雷震退! 架势 -1.5" : "气浪震退! 架势 -1", "#67e8f9", 18);
           if (state.posture <= 0) {
             triggerStagger();
           } else {
-            scheduleGap(680, () => startEnemyAttack(), "2阶变身！能量耗尽前随时放「必杀」");
+            scheduleGap(680, () => startEnemyAttack(), isS3 ? "3阶觉醒！1.5秒三向「青岚裂空斩」就绪" : "2阶变身！能量耗尽前随时放「必杀」");
           }
         } finally {
           evolveFinishing = false;
@@ -4037,6 +4445,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       }
 
       function stage2PerfectDamage(dmg: number, perfect: boolean) {
+        if (chickForm === 3 && perfect && dmg > 0) return Math.max(1, Math.round(dmg * 1.28));
         if (chickForm === 2 && perfect && dmg > 0) return Math.max(1, Math.round(dmg * 1.25));
         return dmg;
       }
@@ -4421,7 +4830,140 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         return true;
       }
 
+      function drawChickStage3Master(isAvatar: boolean): boolean {
+        const ultimate = s2IsUltimate();
+        let key: S3Sheet = "idle";
+        let frame = s3IdleFrame();
+        let useBlink = false;
+
+        if (drawingChickPortrait) {
+          const b = s3BlinkFrame();
+          const img = b >= 0 ? s3Master.blink : s3Master.idle;
+          const [portraitX, portraitY, sw, cellH] = b >= 0 ? s3HdRect("blink", b) : s3HdRect("idle", 0);
+          // Center head crest, fierce hawk eye, and golden beak cleanly inside the 34x34 portrait circle (zero clipping)
+          ctx.save();
+          const dpr = canvas.width / W;
+          ctx.setTransform(dpr, 0, 0, canvas.height / H, 0, 0);
+          ctx.beginPath();
+          ctx.arc(PLAYER_PORTRAIT.x, PLAYER_PORTRAIT.y, 19.5, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(
+            img,
+            portraitX + 0.36 * sw, portraitY + 0.04 * cellH,
+            sw * 0.56, cellH * 0.56,
+            PLAYER_PORTRAIT.x - 17.5, PLAYER_PORTRAIT.y - 17.5, 35, 35
+          );
+          ctx.restore();
+          return true;
+        }
+
+        const select = (k: S3Sheet, f: number) => { key = k; frame = f; };
+        if (!isAvatar) {
+          if (evolveFx.active) {
+            const et = evolveFx.elapsed;
+            if (et >= 1500) select("ultimate", 5);
+            else if (et >= 1150) select("ultimate", 2);
+            else if (et >= 1050) select("ultimate", 1);
+            else select("idle", 0);
+          } else if ((state.mode === "VICTORY" || state.mode === "STAGE_CLEAR") && (s2Anim.kind === "attack" || s2Anim.kind === "parry")) {
+            const age = s2Anim.age;
+            const offset = s2Anim.kind === "parry" ? 65 : 0;
+            if (age < offset) select("guard", 2);
+            else select("attack", s2AttackFrame((age - offset) / Math.max(1, s2Anim.duration - offset)));
+          } else if (state.mode === "VICTORY" || state.mode === "STAGE_CLEAR") {
+            select("ultimate", Math.floor(s2Anim.clock / 360) % 2 === 0 ? 2 : 5);
+          } else if (state.mode === "DEFEAT") {
+            select("guard", 0);
+          } else if (state.chick.hurtMs > 0 && !ultimate) {
+            select("guard", 2);
+          } else if (ultimate) {
+            const u = state.ult;
+            if (state.mode === "ULT_LEADIN") {
+              const elapsed = ULT_LEADIN_MS - u.leadInLeftMs;
+              select("ultimate", elapsed < ULT_LEADIN_MS * 0.36 ? 0 : 1);
+            } else if (state.mode === "ULT_SWEEP") {
+              const beat = u.hits - 1;
+              if (beat < 0) select("ultimate", u.elapsedMs < 100 ? 1 : 2);
+              else if (beat === 1) select("ultimate", 3);
+              else select("ultimate", 2);
+            } else {
+              const p = 1 - Math.max(0, u.animLeftMs / Math.max(1, u.animDurationMs));
+              const finisherAt = config.ultId === 2 ? 0.58 : 0.66;
+              if (p < finisherAt) select("ultimate", p < finisherAt * 0.5 ? 2 : 3);
+              else if (p < 0.82) select("ultimate", 4);
+              else select("ultimate", 5);
+            }
+          } else if (s2Anim.kind) {
+            const age = s2Anim.age;
+            const p = Math.max(0, Math.min(0.9999, age / Math.max(1, s2Anim.duration)));
+            if (s2Anim.kind === "attack") select("attack", s2AttackFrame(p));
+            else if (s2Anim.kind === "parry") {
+              if (age < 65) select("guard", 2);
+              else select("attack", s2AttackFrame((age - 65) / Math.max(1, s2Anim.duration - 65)));
+            } else if (s2Anim.kind === "guard") select("guard", age < 175 ? 2 : 3);
+            else if (s2Anim.kind === "prep") select("guard", age < 45 ? 0 : 1);
+            else if (s2Anim.kind === "recover") select("guard", 3);
+          } else if (state.mode === "AIR_FOLLOWUP") {
+            const af = state.airFollow;
+            if (af.missed || af.struck) select("ultimate", 5);
+            else if (af.elapsedMs < 140) select("ultimate", 1);
+            else select("ultimate", Math.floor((af.elapsedMs - 140) / 180) % 2 === 0 ? 2 : 3);
+          } else if (state.chick.actionMs > 0) {
+            if (state.chick.actionDir === "left") select("guard", state.chick.actionMs > 140 ? 1 : 3);
+            else select("attack", s2AttackFrame(1 - Math.min(1, state.chick.actionMs / 360)));
+          } else {
+            const b = s3BlinkFrame();
+            if (b >= 0) { key = "blink"; frame = b; useBlink = true; }
+          }
+        } else {
+          if (state.chick.actionDir === "left" && state.chick.actionMs > 0) select("guard", 1);
+        }
+
+        const size = isAvatar ? 128 : 198;
+        const foot = isAvatar ? 30 : 40;
+        const top = foot - size * 151 / 160;
+        let sx = 1, sy = 1;
+        if (!isAvatar && (key === "idle" || useBlink) && state.mode !== "DEFEAT" && !evolveFx.active) {
+          const breath = Math.sin(s2Anim.idleClock / 1000 * 4.2);
+          sx = 1 - 0.003 * breath;
+          sy = 1 + 0.004 * breath;
+        }
+        ctx.save();
+        if (!isAvatar && !evolveFx.active && state.mode !== "DEFEAT") {
+          // Subtle persistent Stage 3 cyan-gold gale aura & rising wind-feather motes (low-noise)
+          const tSec = s2Anim.clock / 1000;
+          ctx.save();
+          const pulse = 0.5 + 0.5 * Math.sin(tSec * 3.8);
+          const gRing = ctx.createRadialGradient(0, foot - 4, 8, 0, foot - 4, 48);
+          gRing.addColorStop(0, "rgba(103, 232, 249, " + (0.14 + 0.08 * pulse).toFixed(3) + ")");
+          gRing.addColorStop(0.65, "rgba(253, 224, 71, " + (0.08 + 0.05 * pulse).toFixed(3) + ")");
+          gRing.addColorStop(1, "rgba(103, 232, 249, 0)");
+          ctx.fillStyle = gRing;
+          ctx.beginPath();
+          ctx.ellipse(0, foot - 4, 48, 13, 0, 0, Math.PI * 2);
+          ctx.fill();
+          for (let m = 0; m < 3; m++) {
+            const p = (tSec * 0.58 + m * 0.333) % 1;
+            const mx = Math.sin(tSec * 2.4 + m * 2.1) * 34 + (m - 1) * 14;
+            const my = foot - 10 - p * 105;
+            ctx.globalAlpha = Math.sin(p * Math.PI) * 0.72;
+            ctx.fillStyle = m % 2 === 0 ? "#67e8f9" : "#fde047";
+            ctx.beginPath();
+            ctx.ellipse(mx, my, 3.2, 1.4, -0.5 + Math.sin(tSec * 3 + m) * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.translate(0, foot);
+        ctx.scale(sx, sy);
+        ctx.translate(0, -foot);
+        s3DrawCell(key, frame, -size / 2, top, size, isAvatar);
+        ctx.restore();
+        return true;
+      }
+
       function drawChickStage2(isAvatar: boolean): boolean {
+        if (s3MasterReady()) return drawChickStage3Master(isAvatar);
         if (s2MasterReady()) return drawChickStage2Master(isAvatar);
         if (chickForm !== 2 || !chickStage2Ready) return false;
         const now = performance.now();
@@ -4868,25 +5410,27 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         drawEvolveRingHalf(m, false);
 
         try {
+          const fromForm = evolveTargetForm === 3 ? 2 : 1;
+          const toForm = evolveTargetForm;
           if (t < 0.36) {
-            chickForm = 1;
+            chickForm = fromForm;
             drawChick(state.chick.x, state.chick.y, 1, false);
           } else if (scanActive) {
-            // Above scan line: native-proportion Stage 1 Chick (zero distortion)
+            // Above scan line: native-proportion source form
             ctx.save();
             ctx.beginPath();
             ctx.rect(bx - 130, by - 190, 260, Math.max(0, scanY - (by - 190)));
             ctx.clip();
-            chickForm = 1;
+            chickForm = fromForm;
             drawChick(state.chick.x, state.chick.y, 1, false);
             ctx.restore();
 
-            // Below scan line: native-proportion Stage 2 Evolved Chick revealed from feet to crest
+            // Below scan line: native-proportion evolved form revealed from feet to crest
             ctx.save();
             ctx.beginPath();
             ctx.rect(bx - 130, scanY, 260, (by + 90) - scanY);
             ctx.clip();
-            chickForm = 2;
+            chickForm = toForm;
             drawChick(state.chick.x, state.chick.y, 1, false);
             ctx.restore();
 
@@ -4902,8 +5446,8 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             ctx.fill();
             ctx.restore();
           } else {
-            // Stage 2 reveal complete
-            chickForm = 2;
+            // Evolved reveal complete
+            chickForm = toForm;
             drawChick(state.chick.x, state.chick.y, 1, false);
           }
         } finally {
@@ -5078,7 +5622,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             dy = -10 - 4 * Math.sin(u * Math.PI * 1.6) - 12 * end * end;
           }
         }
-        if (!isAvatar && s2MasterReady() && !evolveFx.active) {
+        if (!isAvatar && (s2MasterReady() || s3MasterReady()) && !evolveFx.active) {
           // Preserve screen-space movement while letting the hand-drawn frames carry deformation.
           sqX = 1 + (sqX - 1) * 0.35;
           sqY = 1 + (sqY - 1) * 0.35;
@@ -5086,18 +5630,61 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         }
         // Keep Chick shadow pinned on the ground plane (never flies up or tilts with jump/launch/rot)
         if (!isAvatar) {
-          const lift = Math.max(0, -dy);
+          if (isLowHpAwaken() && !evolveFx.active && state.mode !== "DEFEAT") {
+            // Vivid Dawn Spirit flame-gold aura & rising flame wisps behind the character
+            const tSec = state.clockMs / 1000;
+            ctx.save();
+            ctx.translate(x + dx, y);
+            const pGlow = 0.5 + 0.5 * Math.sin(tSec * 7.2);
+            // Vertical flame-gold back aura behind body
+            const bodyG = ctx.createRadialGradient(0, -24, 10, 0, -24, 72);
+            bodyG.addColorStop(0, "rgba(251, 146, 60, " + (0.30 + 0.14 * pGlow).toFixed(3) + ")");
+            bodyG.addColorStop(0.55, "rgba(239, 68, 68, " + (0.22 + 0.10 * pGlow).toFixed(3) + ")");
+            bodyG.addColorStop(1, "rgba(239, 68, 68, 0)");
+            ctx.fillStyle = bodyG;
+            ctx.beginPath();
+            ctx.ellipse(0, -24, 62, 74, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Ground blazing ring
+            const rg = ctx.createRadialGradient(0, 30, 8, 0, 30, 56);
+            rg.addColorStop(0, "rgba(253, 224, 71, " + (0.32 + 0.14 * pGlow).toFixed(3) + ")");
+            rg.addColorStop(0.6, "rgba(239, 68, 68, " + (0.26 + 0.12 * pGlow).toFixed(3) + ")");
+            rg.addColorStop(1, "rgba(239, 68, 68, 0)");
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.ellipse(0, 30, 56, 16, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // 7 rising crimson-gold flame wisps
+            for (let k = 0; k < 7; k++) {
+              const p = (tSec * 1.15 + k * 0.143) % 1;
+              const wx = Math.sin(tSec * 4.5 + k * 1.9) * 34 + (k - 3) * 11;
+              const wy = 24 - p * 126;
+              ctx.globalAlpha = Math.sin(p * Math.PI) * 0.92;
+              ctx.fillStyle = k % 2 === 0 ? "#fb7185" : "#fde047";
+              ctx.beginPath();
+              ctx.ellipse(wx, wy, 3.6 * (1 - p * 0.4), 7.5 * (1 - p * 0.35), Math.sin(tSec * 5 + k) * 0.25, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+          const s3UltAirborne = chickForm === 3 && (
+            state.mode === "ULT_SWEEP" ||
+            (state.mode === "ULT_ANIM" && (1 - Math.max(0, state.ult.animLeftMs / Math.max(1, state.ult.animDurationMs))) < 0.82)
+          );
+          const s3AirLift = s3UltAirborne ? 28 : 0;
+          const lift = Math.max(0, -dy) + s3AirLift;
           const shScale = Math.max(0.42, 1 - lift / 180);
-          const baseRx = chickForm === 2 ? 34 : 28;
-          const baseRy = chickForm === 2 ? 10 : 8.5;
+          const baseRx = chickForm === 3 ? 44 : chickForm === 2 ? 34 : 28;
+          const baseRy = chickForm === 3 ? 11.5 : chickForm === 2 ? 10 : 8.5;
+          const shadowY = chickForm === 3 ? 34 : 32;
           ctx.save();
           ctx.translate(x + dx, y);
           ctx.globalAlpha = Math.max(0.32, 1 - lift / 150);
           if (state.stageIndex === 0 || state.stageIndex === 1 || state.stageIndex === 2) {
-            s1Shadow(32, baseRx * shScale * scale, baseRy * shScale * scale);
+            s1Shadow(shadowY, baseRx * shScale * scale, baseRy * shScale * scale);
           } else {
             ctx.fillStyle = "rgba(0,0,0,0.22)";
-            ctx.beginPath(); ctx.ellipse(0, 32, baseRx * shScale * scale, baseRy * shScale * scale, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(0, shadowY, baseRx * shScale * scale, baseRy * shScale * scale, 0, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
         }
@@ -6974,7 +7561,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           let pose = 0;
           if (!isAvatar) {
             const s = state.ring.attackStyle;
-            if (state.mode === "STAGGER" || state.enemy.hurtMs > 0) {
+            if (state.enemyHp <= 0 || state.mode === "STAGGER" || state.enemy.hurtMs > 0) {
               pose = 3;
             } else if (state.enemy.glowMs > 0 || state.mode === "ENEMY_TELL" || (state.mode === "ENEMY_RING" && s === "sweep")) {
               pose = 1;
@@ -7152,13 +7739,43 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           drawingChickPortrait = true;
           try { drawChick(58, 456, 0.34, true); } finally { drawingChickPortrait = false; }
           ctx.restore();
-          ctx.strokeStyle = "rgba(255,240,211,0.78)"; ctx.lineWidth = 1.25;
+          const lowHpRing = isLowHpAwaken();
+          const lowRingPulse = lowHpRing ? (0.5 + 0.5 * Math.sin(performance.now() / 130)) : 0;
+          if (lowHpRing && !loadout.open && state.mode !== "DEFEAT") {
+            // Heartbeat crimson edge vignette around the watch face
+            ctx.save();
+            const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.36, W / 2, H / 2, W * 0.72);
+            vg.addColorStop(0, "rgba(220, 38, 38, 0)");
+            vg.addColorStop(1, "rgba(220, 38, 38, " + (0.16 + 0.14 * lowRingPulse).toFixed(3) + ")");
+            ctx.fillStyle = vg;
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+          }
+          ctx.strokeStyle = chickStatsOpen ? "#67e8f9" : lowHpRing ? (lowRingPulse > 0.5 ? "#ef4444" : "#fde047") : "rgba(255,240,211,0.78)";
+          ctx.lineWidth = chickStatsOpen ? 2.2 : lowHpRing ? 2.4 : 1.25;
           ctx.beginPath(); ctx.arc(58, 456, 19.375, 0, Math.PI * 2); ctx.stroke();
+          // Tiny refined "i" affordance badge on the portrait rim (gentle pulse only in INTRO)
+          if (!loadout.open) {
+            const introPulse = state.mode === "INTRO" ? (0.5 + 0.5 * Math.sin(performance.now() / 320)) : 0;
+            ctx.save();
+            ctx.fillStyle = chickStatsOpen ? "#0891b2" : "rgba(15, 23, 42, 0.84)";
+            ctx.strokeStyle = chickStatsOpen ? "#a5f3fc" : ("rgba(255, 240, 211, " + (0.62 + 0.32 * introPulse).toFixed(2) + ")");
+            ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.arc(73, 470, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#fffbeb";
+            ctx.font = "800 8px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("i", 73, 470.5);
+            ctx.restore();
+          }
 
-          const pRatio = Math.max(0, state.playerHp / PLAYER_MAX_HP);
-          hudText("HP", 86, 442, "left", numFont);
-          hudText(state.playerHp + "/" + PLAYER_MAX_HP, 232, 442, "right", numFont);
-          hudBar(86, 451, 146, 10, pRatio, pRatio > 0.35 ? "#82b96b" : "#dfa04f");
+          const curMaxHp = playerMaxHp();
+          const pRatio = Math.max(0, state.playerHp / curMaxHp);
+          const lowHpNow = isLowHpAwaken();
+          const lowPulse = lowHpNow ? (0.5 + 0.5 * Math.sin(performance.now() / 140)) : 0;
+          hudText(lowHpNow ? "HP 🔥" : "HP", 86, 442, "left", numFont);
+          hudText(state.playerHp + "/" + curMaxHp, 232, 442, "right", numFont);
+          hudBar(86, 451, 146, 10, pRatio, lowHpNow ? (lowPulse > 0.5 ? "#ef4444" : "#fb7185") : (pRatio > 0.35 ? "#82b96b" : "#dfa04f"));
 
           const energyGap = 5, energyW = (146 - 2 * energyGap) / 3, energyY = 465, energyH = 10, energySkew = 5;
           const energyReady = (chickForm === 1 ? state.combo >= 3 : state.combo > 0) && state.mode !== "INTRO";
@@ -7344,10 +7961,10 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
 
             // 5) Crisp glowing label
             const rawLabel = showEvolveBtn
-              ? "进化"
+              ? (chickForm === 2 ? "觉醒" : "进化")
               : (state.mode === "STAGGER" ? "必杀 +35%" : manualUltIsRedInterrupt() ? "必杀打断" : "必杀");
             const btnText = (showEvolveBtn ? "⚡ " : "") + trUi(rawLabel);
-            const isLong = rawLabel !== "进化" && rawLabel !== "必杀";
+            const isLong = rawLabel !== "进化" && rawLabel !== "觉醒" && rawLabel !== "必杀";
             ctx.font = "900 " + (isLong ? 14 : 16) + "px system-ui, sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
@@ -7377,6 +7994,84 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             }
             ctx.restore();
           }
+        }
+
+        if (chickStatsOpen && !loadout.open) {
+          const st = formStats();
+          const crit = formCritPct();
+          const evade = formEvadePct();
+          const isEn = uiLang === "en";
+          const cx0 = 34, cy0 = 276, cw = 232, ch = 148, cr = 14;
+          ctx.save();
+          // Pointer triangle toward bottom-left portrait (58, 456)
+          ctx.fillStyle = "rgba(10, 20, 30, 0.92)";
+          ctx.strokeStyle = chickForm === 3 ? "rgba(103, 232, 249, 0.85)" : "rgba(253, 224, 71, 0.78)";
+          ctx.lineWidth = 1.5;
+          roundRectPath(ctx, cx0, cy0, cw, ch, cr);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(50, cy0 + ch - 1);
+          ctx.lineTo(58, cy0 + ch + 9);
+          ctx.lineTo(66, cy0 + ch - 1);
+          ctx.closePath();
+          ctx.fill();
+
+          const formTitle = chickForm === 3
+            ? (isEn ? "F3 · Azure Gale Hawk" : "3阶 · 青岚战鹰")
+            : chickForm === 2
+            ? (isEn ? "F2 · Sprout Chick" : "2阶 · 青芽小斗鸡")
+            : (isEn ? "F1 · Chick" : "1阶 · 萌鸡");
+          ctx.font = '800 13px system-ui, "PingFang SC", sans-serif';
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = chickForm === 3 ? "#a5f3fc" : "#fef08a";
+          ctx.fillText(formTitle, cx0 + 12, cy0 + 20);
+          ctx.font = "700 11px system-ui, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillStyle = "rgba(203, 213, 225, 0.75)";
+          ctx.fillText("×", cx0 + cw - 11, cy0 + 19);
+
+          const rows = [
+            { lbl: "HP", val: state.playerHp + "/" + st.hp, bonus: st.bonus.hp, pct: st.hp / 130, col: "#4ade80" },
+            { lbl: isEn ? "ATK" : "攻击", val: String(st.atk), bonus: st.bonus.atk, pct: st.atk / 32, col: "#fbbf24" },
+            { lbl: isEn ? "DEF" : "防御", val: st.def + (st.defPct > 0 ? " (-" + Math.round(st.defPct * 100) + "%)" : ""), bonus: st.bonus.def, pct: st.def / 28, col: "#60a5fa" },
+            { lbl: isEn ? "AGI" : "敏捷", val: st.agi + " (" + crit + (isEn ? "%C/" : "%暴/") + evade + (isEn ? "%E)" : "%闪)"), bonus: st.bonus.agi, pct: st.agi / 28, col: "#22d3ee" },
+          ];
+          rows.forEach((row, idx) => {
+            const ry = cy0 + 44 + idx * 21;
+            ctx.font = '700 11px system-ui, "PingFang SC", sans-serif';
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillText(row.lbl, cx0 + 12, ry);
+
+            // Mini bar
+            const bx = cx0 + 50, bw = 78, bh = 7;
+            ctx.fillStyle = "rgba(148, 163, 184, 0.22)";
+            roundRectPath(ctx, bx, ry - bh / 2, bw, bh, 3.5);
+            ctx.fill();
+            ctx.fillStyle = row.col;
+            roundRectPath(ctx, bx, ry - bh / 2, Math.max(6, Math.round(bw * Math.min(1, row.pct))), bh, 3.5);
+            ctx.fill();
+
+            ctx.font = "700 10.5px ui-monospace, Menlo, monospace";
+            ctx.textAlign = "right";
+            ctx.fillStyle = row.bonus > 0 ? "#86efac" : "#f8fafc";
+            ctx.fillText(row.val + (row.bonus > 0 ? " +" + row.bonus : ""), cx0 + cw - 10, ry);
+          });
+
+          const trait = isLowHpAwaken()
+            ? (isEn ? "DAWN SPIRIT: +0.5 Energy · +15% CRIT!" : "🔥 破晓燃魂：精准回能+0.5 · 暴击+15%")
+            : chickForm === 3
+            ? (isEn ? "Twin Gale Slash · 1.5x Break · 1.5s Ult" : "风雷二连追斩 · 破势1.5× · 1.5s必杀")
+            : chickForm === 2
+            ? (isEn ? "Perfect +25% · 2 Perfects -> Awaken" : "精准+25% · 2次精准满能觉醒3阶")
+            : (isEn ? "Fill 3 energy bars to Evolve" : "精准弹反攒满 3 格进化 2 阶");
+          ctx.font = '600 10.5px system-ui, "PingFang SC", sans-serif';
+          ctx.textAlign = "left";
+          ctx.fillStyle = isLowHpAwaken() ? "#fda4af" : "rgba(186, 230, 253, 0.88)";
+          ctx.fillText(trait, cx0 + 12, cy0 + ch - 14, cw - 24);
+          ctx.restore();
         }
 
         if (state.ambigCueMs > 0) {
@@ -7714,22 +8409,57 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         const dirGlyph = r.unblockable ? "←" : r.expectedDir === "up" ? "↑" : r.expectedDir === "down" ? "↓" : "→";
 
         ctx.save();
-        ctx.strokeStyle = r.unblockable ? "rgba(248,113,113,0.95)" : nearPerfect ? "rgba(255,255,255,0.92)" : "rgba(254,240,138,0.48)";
-        ctx.lineWidth = r.unblockable ? 2.5 : nearPerfect ? 2 : 1.25;
-        ctx.beginPath(); ctx.arc(CLASH_X, cy, RING_TARGET_R * TIMING_VISUAL_SCALE, 0, Math.PI * 2); ctx.stroke();
+        const tgtR = RING_TARGET_R * TIMING_VISUAL_SCALE;
+        if (nearPerfect && !r.unblockable) {
+          ctx.save();
+          ctx.shadowColor = "rgba(255, 251, 235, 0.9)";
+          ctx.shadowBlur = 9;
+          ctx.strokeStyle = "rgba(255, 251, 235, 0.96)";
+          ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(CLASH_X, cy, tgtR, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.strokeStyle = r.unblockable ? "rgba(248,113,113,0.95)" : "rgba(254,240,138,0.52)";
+          ctx.lineWidth = r.unblockable ? 2.5 : 1.4;
+          ctx.beginPath(); ctx.arc(CLASH_X, cy, tgtR, 0, Math.PI * 2); ctx.stroke();
+        }
         if (r.unblockable) {
           ctx.strokeStyle = "rgba(220,38,38,0.85)";
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(CLASH_X, cy, RING_TARGET_R * TIMING_VISUAL_SCALE + 8, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(CLASH_X, cy, tgtR + 7, 0, Math.PI * 2); ctx.stroke();
         }
 
-        // Subtle directional counter cue inside the clash ring (hidden when hideArrows is checked!)
+        // Refined tap-vs-swipe directional cue inside the clash ring (hidden when hideArrows is checked)
         if (!config.hideArrows) {
-          ctx.fillStyle = nearPerfect ? "#ffffff" : "rgba(254, 240, 138, 0.85)";
-          ctx.font = "700 15px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(dirGlyph, CLASH_X, cy + 1);
+          const phase = (performance.now() % 640) / 640;
+          const isTapDir = !r.unblockable && r.expectedDir === "right";
+          if (isTapDir) {
+            // Soft concentric tap ripple intuitively signaling "tap"
+            ctx.save();
+            ctx.strokeStyle = nearPerfect ? "rgba(255,255,255,0.65)" : "rgba(254,240,138,0.38)";
+            ctx.lineWidth = 1.25;
+            ctx.globalAlpha = (1 - phase) * 0.85;
+            ctx.beginPath(); ctx.arc(CLASH_X, cy, 6 + phase * 13, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = nearPerfect ? "#ffffff" : "rgba(254, 240, 138, 0.92)";
+            ctx.font = "800 15px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(dirGlyph, CLASH_X, cy + 1);
+          } else {
+            // Subtle directional glide + translucent trail intuitively signaling "swipe"
+            const vx = r.unblockable ? -1 : 0;
+            const vy = r.unblockable ? 0 : r.expectedDir === "up" ? -1 : 1;
+            const glide = (phase - 0.5) * 6.5;
+            ctx.font = "800 15px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.save();
+            ctx.globalAlpha = 0.28;
+            ctx.fillStyle = r.unblockable ? "#fca5a5" : "#fef08a";
+            ctx.fillText(dirGlyph, CLASH_X + vx * (glide - 5.5), cy + 1 + vy * (glide - 5.5));
+            ctx.restore();
+            ctx.fillStyle = nearPerfect ? "#ffffff" : r.unblockable ? "#fecaca" : "rgba(254, 240, 138, 0.95)";
+            ctx.fillText(dirGlyph, CLASH_X + vx * glide, cy + 1 + vy * glide);
+          }
         }
 
         let color = r.unblockable ? "#ef4444" : r.expectedDir === "up" ? "#fb923c" : r.expectedDir === "down" ? "#38bdf8" : "#facc15";
@@ -7780,11 +8510,23 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           const done = u.hitFlags ? u.hitFlags[i] : u.dotStates[i] === "hit";
           const active = !done && i === u.qteIndex;
           const wrong = active && u.qteWrongMs > 0;
-          const scale = active ? 1 + 0.06 * (0.5 + 0.5 * Math.sin(now / 130)) : 1;
+          const pulse = 0.5 + 0.5 * Math.sin(now / 120);
+          const scale = active ? 1.10 + 0.05 * pulse : done ? 0.98 : 0.92;
           const shake = wrong ? Math.sin((140 - u.qteWrongMs) * 0.13) * 4 * (u.qteWrongMs / 140) : 0;
           ctx.save();
+          if (!active && !done) ctx.globalAlpha = 0.44;
           ctx.translate(x + w / 2 + shake, y + h / 2);
           ctx.scale(scale, scale);
+          if (active && !wrong) {
+            ctx.save();
+            ctx.shadowColor = chickForm === 3 ? "rgba(103, 232, 249, 0.85)" : "rgba(255, 224, 138, 0.85)";
+            ctx.shadowBlur = 10 + 5 * pulse;
+            roundRectPath(ctx, -w / 2 - 2, -h / 2 - 2, w + 4, h + 4, 14);
+            ctx.strokeStyle = chickForm === 3 ? "rgba(165, 243, 252, 0.65)" : "rgba(255, 240, 170, 0.65)";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.restore();
+          }
           roundRectPath(ctx, -w / 2, -h / 2, w, h, 12);
           if (done) {
             const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
@@ -7793,9 +8535,9 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             ctx.fillStyle = g;
             ctx.strokeStyle = "#d8d49b"; ctx.lineWidth = 1.5;
           } else if (active) {
-            ctx.fillStyle = wrong ? "rgba(92,35,32,0.88)" : "rgba(53,48,29,0.88)";
-            ctx.strokeStyle = wrong ? "#f87171" : "#ffe08a";
-            ctx.lineWidth = 2.4;
+            ctx.fillStyle = wrong ? "rgba(92,35,32,0.92)" : (chickForm === 3 ? "rgba(16,46,62,0.92)" : "rgba(56,48,26,0.92)");
+            ctx.strokeStyle = wrong ? "#f87171" : (chickForm === 3 ? "#67e8f9" : "#ffe08a");
+            ctx.lineWidth = 2.6;
           } else {
             ctx.fillStyle = "rgba(20,27,23,0.72)";
             ctx.strokeStyle = "rgba(255,255,255,0.20)"; ctx.lineWidth = 1;
@@ -7878,34 +8620,47 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       function drawEndOverlay() {
         const isWin = state.mode === "VICTORY";
         const isClear = state.mode === "STAGE_CLEAR";
+        const isGood = isWin || isClear;
+        const elapsed = Math.max(0, performance.now() - (state.endBannerAt || 0));
+        // Give both Boss defeat and Chick defeat a 0.7s showcase beat before the compact card fades in above the stage floor.
+        if (elapsed < 700) return;
+        const alpha = Math.min(1, (elapsed - 700) / 280);
+        const boxX = 44;
+        const boxY = 74;
+        const boxW = W - boxX * 2;
+        const boxH = 148;
         ctx.save();
-        ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
-        roundRectPath(ctx, 36, 162, W - 72, 196, 22); ctx.fill();
-        ctx.strokeStyle = isWin || isClear ? "rgba(250,204,21,0.6)" : "rgba(248,113,113,0.6)";
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+        roundRectPath(ctx, boxX, boxY, boxW, boxH, 20); ctx.fill();
+        ctx.strokeStyle = isGood ? "rgba(250,204,21,0.65)" : "rgba(248,113,113,0.68)";
         ctx.lineWidth = 2; ctx.stroke();
 
         ctx.textAlign = "center";
-        ctx.fillStyle = isWin || isClear ? "#fde047" : "#f87171";
-        ctx.font = "800 24px system-ui, sans-serif";
-        ctx.fillText(isClear ? `击退 ${currentStage().name}！` : isWin ? "三关全部制霸！" : "挑战失败", W / 2, 206);
+        ctx.fillStyle = isGood ? "#fde047" : "#f87171";
+        ctx.font = "800 22px system-ui, sans-serif";
+        ctx.fillText(isClear ? `击退 ${currentStage().name}！` : isWin ? "三关全部制霸！" : "挑战失败", W / 2, boxY + 36);
 
         const acc = state.totalJudgements > 0 ? Math.round((state.perfectCount / state.totalJudgements) * 100) : 0;
-        ctx.fillStyle = "#e2e8f0"; ctx.font = "500 14px system-ui, sans-serif";
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "500 13.5px system-ui, sans-serif";
         if (isClear) {
-          ctx.fillText(`过关回复 ${STAGE_HEAL_PCT}% 体力`, W / 2, 244);
-          ctx.fillText(`下一关：${STAGES[state.stageIndex + 1].name}`, W / 2, 270);
+          ctx.fillText(`过关回复 ${STAGE_HEAL_PCT}% 体力 · 下一关：${STAGES[state.stageIndex + 1].name}`, W / 2, boxY + 66);
+          ctx.fillStyle = "#fde047"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText(`用时 ${formatBattleTime(state.bossBattleMs)}`, W / 2, boxY + 94);
+          ctx.fillStyle = "#ffffff"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText("点击继续下一关", W / 2, boxY + 124);
+        } else if (isWin) {
+          ctx.fillText(`精准率 ${acc}%（${state.perfectCount}/${state.totalJudgements}） · 最高连击 ${Number((Math.round(state.maxCombo * 2) / 2).toFixed(1))}`, W / 2, boxY + 66);
+          ctx.fillStyle = "#fde047"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText(`用时 ${formatBattleTime(state.bossBattleMs)}`, W / 2, boxY + 94);
+          ctx.fillStyle = "#ffffff"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText("点击再来一局", W / 2, boxY + 124);
         } else {
-          ctx.fillText(`精准率：${acc}%（${state.perfectCount}/${state.totalJudgements}）`, W / 2, 236);
-          ctx.fillText(`最高累积连击：${Number((Math.round(state.maxCombo * 2) / 2).toFixed(1))}`, W / 2, 257);
-          ctx.fillStyle = "#fde047"; ctx.font = "700 15px system-ui, sans-serif";
-          ctx.fillText(`用时 ${formatBattleTime(state.bossBattleMs)}`, W / 2, 281);
-        }
-        if (isClear) {
-          ctx.fillStyle = "#ffffff"; ctx.font = "700 15.5px system-ui, sans-serif";
-          ctx.fillStyle = "#fde047"; ctx.font = "700 15px system-ui, sans-serif";
-          ctx.fillText(`用时 ${formatBattleTime(state.bossBattleMs)}`, W / 2, 295);
-          ctx.fillStyle = "#ffffff"; ctx.font = "700 15.5px system-ui, sans-serif";
-          ctx.fillText("点击继续下一关", W / 2, 322);
+          ctx.fillText(`精准率 ${acc}%（${state.perfectCount}/${state.totalJudgements}） · 最高连击 ${Number((Math.round(state.maxCombo * 2) / 2).toFixed(1))}`, W / 2, boxY + 66);
+          ctx.fillStyle = "#fde047"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText(`用时 ${formatBattleTime(state.bossBattleMs)}`, W / 2, boxY + 94);
+          ctx.fillStyle = "#ffffff"; ctx.font = "700 14.5px system-ui, sans-serif";
+          ctx.fillText("点击再试一次", W / 2, boxY + 124);
         }
         ctx.restore();
       }
@@ -7924,17 +8679,15 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         c.stroke();
       }
 
-      function drawDizzyStars() {
+      function drawDizzyStars(cx = state.enemy.x, cy = state.enemy.y - (state.stageIndex === 0 ? 100 : 40), rx = 42) {
         ctx.save();
-        const cx = state.enemy.x;
-        const cy = state.enemy.y - (state.stageIndex === 0 ? 100 : 40);
         const spin = state.clockMs * 0.006;
         ctx.strokeStyle = "rgba(253,224,71,0.45)";
         ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.ellipse(cx, cy, 42, 11, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, 11, 0, 0, Math.PI * 2); ctx.stroke();
         for (let i = 0; i < 3; i++) {
           const a = spin + i * Math.PI * 2 / 3;
-          const sx = cx + Math.cos(a) * 42;
+          const sx = cx + Math.cos(a) * rx;
           const sy = cy + Math.sin(a) * 11;
           ctx.fillStyle = i === 1 ? "#fff7cc" : "#fde047";
           ctx.strokeStyle = "rgba(92,45,8,0.9)";
@@ -8105,7 +8858,81 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         ctx.restore();
       }
 
+      function drawTornadoVfx() {
+        if (!tornadoFx.active) return;
+        const p = Math.min(1, tornadoFx.age / Math.max(1, tornadoFx.duration));
+        const fadeIn = Math.min(1, tornadoFx.age / 180);
+        const fadeOut = p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1;
+        const alpha = fadeIn * fadeOut;
+        if (alpha <= 0.01) return;
+
+        const tSec = tornadoFx.age / 1000;
+        const bx = tornadoFx.x;
+        const by = tornadoFx.y + 38;
+        ctx.save();
+
+        // 1) Translucent tapered cyan-cobalt cyclone core column
+        const colG = ctx.createLinearGradient(bx, by, bx, by - 195);
+        colG.addColorStop(0, "rgba(14, 116, 144, " + (0.28 * alpha).toFixed(3) + ")");
+        colG.addColorStop(0.5, "rgba(34, 211, 238, " + (0.24 * alpha).toFixed(3) + ")");
+        colG.addColorStop(1, "rgba(165, 243, 252, 0)");
+        ctx.fillStyle = colG;
+        ctx.beginPath();
+        ctx.moveTo(bx - 22, by);
+        ctx.quadraticCurveTo(bx - 42 + Math.sin(tSec * 9) * 8, by - 95, bx - 72 + Math.cos(tSec * 7) * 10, by - 195);
+        ctx.lineTo(bx + 72 + Math.cos(tSec * 7) * 10, by - 195);
+        ctx.quadraticCurveTo(bx + 42 + Math.sin(tSec * 9) * 8, by - 95, bx + 22, by);
+        ctx.closePath();
+        ctx.fill();
+
+        // 2) 10 stacked rotating cyan-aqua & golden wind-vortex rings
+        for (let i = 0; i < 10; i++) {
+          const hFrac = i / 9;
+          const ry = by - 8 - hFrac * 176;
+          const sway = Math.sin(tSec * 12 - hFrac * 5.2) * (6 + hFrac * 11);
+          const rx = (22 + hFrac * 48) * (0.92 + 0.08 * Math.sin(tSec * 16 + i));
+          const rVert = 5.5 + hFrac * 7.5;
+          const rotPhase = tSec * 14 + i * 0.9;
+          ctx.save();
+          ctx.globalAlpha = alpha * (0.78 - hFrac * 0.34);
+          ctx.strokeStyle = i % 3 === 1 ? "#fde047" : i % 2 === 0 ? "#67e8f9" : "#22d3ee";
+          ctx.lineWidth = i % 3 === 1 ? 2.2 : 3.2 - hFrac * 1.1;
+          ctx.beginPath();
+          ctx.ellipse(bx + sway, ry, rx, rVert, 0, rotPhase, rotPhase + Math.PI * 1.45);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3) 14 swirling cyan & gold gale feathers spiraling upward
+        for (let k = 0; k < 14; k++) {
+          const pf = (tSec * 1.35 + k * 0.0714) % 1;
+          const fy = by - 6 - pf * 185;
+          const rad = 20 + pf * 54;
+          const ang = tSec * 11 + k * 1.7 + pf * 6.5;
+          const fx = bx + Math.cos(ang) * rad;
+          ctx.save();
+          ctx.globalAlpha = alpha * Math.sin(pf * Math.PI) * 0.92;
+          ctx.translate(fx, fy);
+          ctx.rotate(ang + 0.6);
+          ctx.fillStyle = k % 3 === 0 ? "#fef08a" : k % 2 === 0 ? "#a5f3fc" : "#38bdf8";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 5.5, 2.0, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 4) Spinning ground vortex dust ring
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.strokeStyle = "#a5f3fc";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, 38 + Math.sin(tSec * 18) * 5, 9, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       function drawHitFx() {
+        drawTornadoVfx();
         state.hitFx.forEach((fx, i) => drawAnatomyVfx(fx.kind, fx.age / fx.duration, fx.x, fx.y, i));
       }
 
@@ -8325,7 +9152,38 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         drawSpatialTelegraphs();
         drawBossSkillBack();
         drawEnemy(state.enemy.x, state.enemy.y, state.stageIndex, 1, false);
-        if (state.mode === "STAGGER" && state.stageIndex === 0) drawDizzyStars();
+        const bossDefeated = state.enemyHp <= 0 && (state.mode === "STAGE_CLEAR" || state.mode === "VICTORY");
+        if ((state.mode === "STAGGER" && state.stageIndex === 0) || bossDefeated) drawDizzyStars();
+        if (state.playerHp <= 0 && state.mode === "DEFEAT") drawDizzyStars(state.chick.x, state.chick.y - 78, 32);
+        if (state.mode === "STAGGER" && !loadout.open) {
+          // Minimalist tactile tap-target rings on the staggered Boss + quiet bottom heal pill
+          const ev = enemyVisualPos();
+          const stNow = performance.now();
+          ctx.save();
+          for (let rIdx = 0; rIdx < 2; rIdx++) {
+            const rp = ((stNow / 780) + rIdx * 0.5) % 1;
+            ctx.globalAlpha = (1 - rp) * 0.48;
+            ctx.strokeStyle = chickForm === 3 ? "#67e8f9" : "#fde047";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(ev.x, ev.y - 8, 16 + rp * 26, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          if (!state.staggerHealed && state.playerHp < playerMaxHp()) {
+            const bob = Math.sin(stNow / 240) * 2;
+            ctx.globalAlpha = 0.72;
+            ctx.fillStyle = "rgba(12, 32, 24, 0.78)";
+            ctx.strokeStyle = "rgba(134, 239, 172, 0.65)";
+            ctx.lineWidth = 1.1;
+            roundRectPath(ctx, W / 2 - 34, 386 + bob, 68, 22, 11);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#bbf7d0";
+            ctx.font = "700 11px system-ui, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("↓ +HP", W / 2, 397 + bob);
+          }
+          ctx.restore();
+        }
         if (state.mode === "ENEMY_RING") drawClashRing();
         else if (state.mode === "PLAYER_RING") drawPlayerRing();
         drawActiveProjectiles();
@@ -8809,9 +9667,22 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         } catch (_) {}
         const menuId = loadoutHit(e);
         if (loadout.open || menuId || state.mode === "VICTORY" || state.mode === "DEFEAT") {
+          chickStatsOpen = false;
           loadoutPress = { id: menuId, pointerId: e.pointerId };
           swipe.active = false; swipe.fired = false;
           return;
+        }
+        const tapPt = loadoutPoint(e);
+        if (tapPt && Math.hypot(tapPt.x - PLAYER_PORTRAIT.x, tapPt.y - PLAYER_PORTRAIT.y) <= 26) {
+          chickStatsOpen = !chickStatsOpen;
+          swipe.active = false; swipe.fired = false;
+          haptic(10, 1);
+          render();
+          return;
+        }
+        if (chickStatsOpen) {
+          chickStatsOpen = false;
+          render();
         }
         loadoutPress = null;
         if (!COMBAT_POINTER_MODES[state.mode] && state.mode !== "ULT_SWEEP") { onPrimaryInput("right"); return; }
@@ -9109,7 +9980,11 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           const chip = CHIP_CARDS[Number(id.slice(4))];
           if (!chip) return;
           haptic(12, 1);
+          const prevMax = playerMaxHp();
           state.actionChip = chip.id;
+          const nextMax = playerMaxHp();
+          if (nextMax > prevMax) state.playerHp = Math.min(nextMax, state.playerHp + (nextMax - prevMax));
+          else state.playerHp = Math.min(nextMax, state.playerHp);
           // If changed during a stagger, preserve progress while applying the new chip.
           if (state.mode === "STAGGER") {
             state.staggerChip = chip.id;
@@ -9184,8 +10059,9 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           evolveButton.style.color = "transparent";
           evolveButton.style.boxShadow = "none";
           if (showEvolve) {
-            evolveButton.textContent = trUi("进化");
-            evolveButton.setAttribute("aria-label", trUi("进化"));
+            const evLbl = chickForm === 2 ? "觉醒" : "进化";
+            evolveButton.textContent = trUi(evLbl);
+            evolveButton.setAttribute("aria-label", trUi(evLbl));
           } else {
             const label = state.mode === "STAGGER" ? "必杀 +35%" : manualUltIsRedInterrupt() ? "必杀打断" : "必杀";
             evolveButton.textContent = trUi(label);
@@ -9321,7 +10197,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           }
           const appear = Math.min(1, (t - 1.06) / 0.14);
           const fadeOut = t > 1.44 ? Math.max(0, 1 - (t - 1.44) / 0.30) : 1;
-          const text = "破晓进化 · 青芽小斗鸡";
+          const text = evolveTargetForm === 3 ? "苍穹觉醒 · 青岚战鹰" : "破晓进化 · 青芽小斗鸡";
           const bw = 292, bh = 42;
           const bx = W / 2 - bw / 2;
           const by = 84 + (1 - appear) * 8;
@@ -9807,9 +10683,9 @@ export default function App() {
       </div>
 <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 auto" }}>
-          <div role="group" aria-label={tr("小鸡形态切换")} style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 5, marginBottom: 8 }}>
-            <span style={{ fontSize: 12, color: theme.text.secondary, marginRight: 3 }}>{snap && snap.chickForm === 2 ? tr("青芽小斗鸡") : tr("原始小鸡 · 战中进化")}</span>
-            {[1, 2].map((f: number) => {
+          <div role="group" aria-label={tr("小鸡形态切换")} style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 5, marginBottom: 4 }}>
+            <span style={{ fontSize: 12, color: theme.text.secondary, marginRight: 3 }}>{snap && snap.chickForm === 3 ? tr("青岚战鹰") : snap && snap.chickForm === 2 ? tr("青芽小斗鸡") : tr("原始小鸡 · 战中进化")}</span>
+            {[1, 2, 3].map((f: number) => {
               const selected = (snap ? snap.chickForm : 1) === f;
               return (
                 <button key={f} type="button" aria-pressed={selected} onClick={() => apiRef.current?.setChickForm(f)}
@@ -9817,6 +10693,24 @@ export default function App() {
               );
             })}
           </div>
+          {(() => {
+            const cf = snap ? snap.chickForm : 1;
+            const st = cf === 3
+              ? { hp: 115, atk: 26, def: 22, agi: 22 }
+              : cf === 2
+              ? { hp: 95, atk: 20, def: 14, agi: 15 }
+              : { hp: 80, atk: 16, def: 8, agi: 10 };
+            const crit = Math.round(st.agi * 1.25);
+            return (
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginBottom: 8, fontSize: 11, color: theme.text.secondary, fontFamily: theme.font.mono }}
+                   title={lang === "en" ? `AGI derives ${crit}% CRIT & faster stagger flurry (timing window stays invariant)` : `敏捷派生 ${crit}% 暴击率与更高破防攻速（精准判定窗恒定不变）`}>
+                <span>HP <b>{st.hp}</b></span>
+                <span>{lang === "en" ? "ATK" : "攻"} <b>{st.atk}</b></span>
+                <span>{lang === "en" ? "DEF" : "防"} <b>{st.def}</b></span>
+                <span>{lang === "en" ? "AGI" : "敏"} <b>{st.agi}</b> <span style={{ opacity: 0.75 }}>({crit}%{lang === "en" ? "CRIT" : "暴"})</span></span>
+              </div>
+            );
+          })()}
           <div style={{ position: "relative", width: 410, maxWidth: "100%" }}>
             <canvas
               ref={canvasRef}

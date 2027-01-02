@@ -1,0 +1,225 @@
+{
+  "stage3_idle_8f": {
+    "horizontal_2x": {
+      "path": "stage3_idle_8f.png",
+      "cols": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "canvas_grid_2x": {
+      "path": "stage3_idle_8f_2x.png",
+      "canvas_asset": "docs/battle_canvas_assets/stage3_idle_8f.png",
+      "cols": 2,
+      "rows": 4,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "watch_1x": {
+      "path": "watch_1x/stage3_idle_8f_1x.png",
+      "cols": 8,
+      "rows": 1,
+      "cell": [
+        160,
+        160
+      ]
+    },
+    "grounded": true,
+    "expected_baselines_2x": [
+      303,
+      303,
+      303,
+      303,
+      303,
+      303,
+      303,
+      303
+    ]
+  },
+  "stage3_blink_2f": {
+    "horizontal_2x": {
+      "path": "stage3_blink_2f.png",
+      "cols": 2,
+      "rows": 1,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "canvas_grid_2x": {
+      "path": "stage3_blink_2f.png",
+      "canvas_asset": "docs/battle_canvas_assets/stage3_blink_2f.png",
+      "cols": 2,
+      "rows": 1,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "watch_1x": {
+      "path": "watch_1x/stage3_blink_2f_1x.png",
+      "cols": 2,
+      "rows": 1,
+      "cell": [
+        160,
+        160
+      ]
+    },
+    "grounded": true,
+    "expected_baselines_2x": [
+      303,
+      303
+    ]
+  },
+  "stage3_vfx_gale_slash_4f": {
+    "horizontal_2x": {
+      "path": "stage3_vfx_gale_slash_4f.png",
+      "cols": 4,
+      "rows": 1,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "canvas_grid_2x": {
+      "path": "stage3_vfx_gale_slash_4f_2x.png",
+      "canvas_asset": "docs/battle_canvas_assets/stage3_vfx_gale_slash_4f.png",
+      "cols": 2,
+      "rows": 2,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "watch_1x": {
+      "path": "watch_1x/stage3_vfx_gale_slash_4f_1x.png",
+      "cols": 4,
+      "rows": 1,
+      "cell": [
+        160,
+        160
+      ]
+    },
+    "grounded": false,
+    "expected_baselines_2x": null
+  },
+  "stage3_attack_6f": {
+    "horizontal_2x": {
+      "path": "stage3_attack_6f.png",
+      "cols": 6,
+      "rows": 1,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "canvas_grid_2x": {
+      "path": "stage3_attack_6f_2x.png",
+      "canvas_asset": "docs/battle_canvas_assets/stage3_attack_6f.png",
+      "cols": 2,
+      "rows": 3,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "watch_1x": {
+      "path": "watch_1x/stage3_attack_6f_1x.png",
+      "cols": 6,
+      "rows": 1,
+      "cell": [
+        160,
+        160
+      ]
+    },
+    "grounded": true,
+    "expected_baselines_2x": [
+      303,
+      303,
+      301,
+      303,
+      303,
+      303
+    ]
+  },
+  "stage3_guard_4f": {
+    "horizontal_2x": {
+      "path": "stage3_guard_4f.png",
+      "cols": 4,
+      "rows": 1,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "canvas_grid_2x": {
+      "path": "stage3_guard_4f_2x.png",
+      "canvas_asset": "docs/battle_canvas_assets/stage3_guard_4f.png",
+      "cols": 2,
+      "rows": 2,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "watch_1x": {
+      "path": "watch_1x/stage3_guard_4f_1x.png",
+      "cols": 4,
+      "rows": 1,
+      "cell": [
+        160,
+        160
+      ]
+    },
+    "grounded": true,
+    "expected_baselines_2x": [
+      303,
+      303,
+      303,
+      303
+    ]
+  },
+  "stage3_ultimate_6f": {
+    "horizontal_2x": {
+      "path": "stage3_ultimate_6f.png",
+      "cols": 6,
+      "rows": 1,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "canvas_grid_2x": {
+      "path": "stage3_ultimate_6f_2x.png",
+      "canvas_asset": "docs/battle_canvas_assets/stage3_ultimate_6f.png",
+      "cols": 2,
+      "rows": 3,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "watch_1x": {
+      "path": "watch_1x/stage3_ultimate_6f_1x.png",
+      "cols": 6,
+      "rows": 1,
+      "cell": [
+        160,
+        160
+      ]
+    },
+    "grounded": true,
+    "expected_baselines_2x": [
+      303,
+      293,
+      285,
+      287,
+      289,
+      303
+    ]
+  }
+}
