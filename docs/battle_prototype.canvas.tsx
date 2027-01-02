@@ -97,7 +97,7 @@ const UI_EN: Record<string, string> = {
   "节奏 [哒 - 哒 - 哒] · 动作 嘴啄 → 爪挠 → 头槌。450ms 预备拍；滑动途中切换必杀技会重开滑槽。": "Rhythm [tap - tap - tap] · Moves: Peck → Claw → Headbutt. 450ms lead-in; switching Ultimates mid-sweep restarts the track.",
   "节奏 [哒哒 —— 哒！] · 动作 嘴啄 → 爪挠 → 头槌。450ms 预备拍；滑动途中切换必杀技会重开滑槽。": "Rhythm [tap-tap —— tap!] · Moves: Peck → Claw → Headbutt. 450ms lead-in; switching Ultimates mid-sweep restarts the track.",
   "节奏 [（蓄力）… 咚-咚-咚！] · 动作 嘴啄 → 爪挠 → 头槌。450ms 预备拍；滑动途中切换必杀技会重开滑槽。": "Rhythm [(charge)… thump-thump-thump!] · Moves: Peck → Claw → Headbutt. 450ms lead-in; switching Ultimates mid-sweep restarts the track.",
-  "危": "!", "装配": "Gear", "进化": "Evolve", "必杀": "Ult", "必杀 +35%": "Ult +35%", "必杀打断": "Break!",
+  "危": "!", "装配": "Gear", "进化": "Evolve", "觉醒": "Awaken", "必杀": "Ult", "必杀 +35%": "Ult +35%", "必杀打断": "Break!",
   "精准!": "PERFECT", "格挡": "GUARD", "闪避": "EVADE", "闪避 ←": "DODGE ←", "漏接": "MISS", "失误": "MISS",
   "太早了!": "TOO EARLY!", "空挥!": "WHIFF!", "空挥落回": "WHIFF", "方向错误": "WRONG WAY", "追击!": "FOLLOW-UP!",
   "破防!": "STAGGER!", "克制!": "WEAK!", "易伤!": "VULNERABLE!", "羽盾!": "FEATHER SHIELD!", "破甲!": "ARMOR BREAK!",
@@ -105,12 +105,19 @@ const UI_EN: Record<string, string> = {
   "青羽追击! +14": "AZURE PECK! +14", "破防必杀 +35%!": "STAGGER ULT +35%!", "必杀打断!": "INTERRUPT!",
   "破防硬直！轮到你进攻！": "STAGGERED! Your turn to attack!", "破防！连点猛攻 · 下划调息回血": "STAGGER! Tap Flurry · Swipe ↓ Heal",
   "点击「进化」开始进化": "Tap \"Evolve\" to evolve", "破防结束，点击「进化」开始进化": "Stagger over. Tap \"Evolve\" to evolve",
+  "点击「觉醒」进化 3 阶": "Tap \"Awaken\" for Form 3",
   "必杀就绪！点击「必杀」或按空格释放": "Ult Ready! Tap \"Ult\" or press Space",
   "2阶进化！再攒3格释放必杀": "Evolved! Fill 3 bars for Ult",
   "2阶变身！能量耗尽前随时放「必杀」": "Evolved! Fire Ult before energy runs out",
+  "3阶觉醒！1.5秒三向「青岚裂空斩」就绪": "Sky Awakened! 1.5s Gale Sky-Split ready",
   "变身结束": "FORM ENDED",
+  "退回2阶 · 保留余能": "FORM 2 · ENERGY KEPT",
   "必杀收尾 · 回归1阶": "FINISHER · STAGE 1",
   "气浪震退! 架势 -1": "SHOCKWAVE! Posture -1",
+  "风雷震退! 架势 -1.5": "GALE SHOCKWAVE! Posture -1.5",
+  "青岚破势! 架势 -1.5": "GALE BREAK! Posture -1.5",
+  "必杀技 · 青岚裂空斩": "Ult · Gale Sky-Split",
+  "青岚裂空斩": "Gale Sky-Split",
   "踩石腾空！卡点追击！": "Airborne! Time your follow-up!", "踩石腾空！[→ / 空格] 顺带平A！": "Airborne! [→ / Space] to strike!",
   "三关全部制霸！": "VICTORY! All 3 Bosses Down!", "体力耗尽，再试一次！": "Out of HP. Try again!", "挑战失败": "DEFEAT",
   "战斗开始！": "FIGHT!", "恢复正常对战": "Back to battle", "循环必杀技练习…": "Ult practice loop…", "点击继续下一关": "Tap for Next Stage",
@@ -122,8 +129,9 @@ const UI_EN: Record<string, string> = {
   "看地面/头顶/冲锋线拆招，危招向左闪": "Read ground, overhead & charge tells; dodge reds to the left",
   "精准 +1 · 普通格挡 +0.5 · 满 3 点必杀技": "PERFECT +1 · GUARD +0.5 · 3 pts = Ult", "点击手表开始": "Tap the watch to start",
   "破晓进化 · 青芽小斗鸡": "EVOLVED! · Sprout Chick",
+  "苍穹觉醒 · 青岚战鹰": "SKY AWAKENED! · Azure Gale Hawk",
   "重试本关": "Retry Stage", "再来一局": "Play Again", "换装再战": "Loadout",
-  "1阶": "F1", "2阶": "F2", "青芽小斗鸡": "Sprout Chick", "战中进化": "Evolves in battle",
+  "1阶": "F1", "2阶": "F2", "3阶": "F3", "青芽小斗鸡": "Sprout Chick", "青岚战鹰": "Azure Gale Hawk", "战中进化": "Evolves in battle",
   "技能勋章": "Skill Medal", "必杀技": "Ultimate", "试听": "Preview", "开始对战": "Start Battle", "返回对战": "Back to Battle",
   "重头槌反击": "Heavy Headbutt", "精准流": "Perfect", "精准反击增伤 +45%，适合高手": "PERFECT parries: +45% counter",
   "二连啄": "Double Peck", "稳健流": "Steady", "普通格挡/闪避也能追啄，求稳首选": "Peck after GUARD / EVADE",
@@ -280,6 +288,7 @@ export function mountPr5(hostCanvas: HTMLCanvasElement, onChange: () => void): P
       const STAGE_HEAL_PCT = 35;
       const ULT_LEADIN_MS = 180;
       const ULT_QTE_MS = 1800;
+      const ULT_QTE_MS_S3 = 1500;
       
       const POSTURE_MAX = 3;
       
@@ -754,6 +763,66 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       function s2MasterReady(): boolean {
         return chickForm === 2 && s2Loaded("idle") && s2Loaded("guard") && s2Loaded("attack") && s2Loaded("ultimate");
       }
+
+      /* Stage 3 master animation (青岚战鹰 / Azure Gale Hawk): independent open-eye idle + random 3-5s blink + Gale Slash VFX. */
+      type S3Sheet = "idle" | "blink" | "guard" | "attack" | "ultimate" | "slash";
+      const s3MasterRefs: Record<S3Sheet, string> = {
+        idle: "asset:stage3_idle_8f.png",
+        blink: "asset:stage3_blink_2f.png",
+        guard: "asset:stage3_guard_4f.png",
+        attack: "asset:stage3_attack_6f.png",
+        ultimate: "asset:stage3_ultimate_6f.png",
+        slash: "asset:stage3_vfx_gale_slash_4f.png"
+      };
+      const s3Master = {} as Record<S3Sheet, HTMLImageElement>;
+      (Object.keys(s3MasterRefs) as S3Sheet[]).forEach((key: S3Sheet) => {
+        const img = document.createElement("img");
+        img.decoding = "async";
+        s3Master[key] = img;
+      });
+      function s3Loaded(key: S3Sheet): boolean {
+        const img = s3Master[key];
+        return !!img && img.complete && img.naturalWidth > 0;
+      }
+      function s3MasterReady(): boolean {
+        return chickForm === 3 && s3Loaded("idle") && s3Loaded("guard") && s3Loaded("attack") && s3Loaded("ultimate");
+      }
+      const s3HdGrid: Record<S3Sheet, { cols: number; rows: number }> = {
+        idle: { cols: 2, rows: 4 },
+        blink: { cols: 2, rows: 1 },
+        guard: { cols: 2, rows: 2 },
+        attack: { cols: 2, rows: 3 },
+        ultimate: { cols: 2, rows: 3 },
+        slash: { cols: 2, rows: 2 }
+      };
+      function s3HdRect(key: S3Sheet, frame: number): [number, number, number, number] {
+        const img = s3Master[key];
+        const { cols, rows } = s3HdGrid[key];
+        const cellW = img.naturalWidth / cols;
+        const cellH = img.naturalHeight / rows;
+        const index = Math.max(0, Math.min(cols * rows - 1, Math.floor(frame)));
+        const sx = (index % cols) * cellW;
+        const sy = Math.floor(index / cols) * cellH;
+        return [sx, sy, cellW, cellH];
+      }
+      function s3SyncAssets() {
+        if (s2LoaderDisposed) return;
+        const names: Record<S3Sheet, string> = {
+          idle: "stage3_idle_8f.png", blink: "stage3_blink_2f.png",
+          guard: "stage3_guard_4f.png", attack: "stage3_attack_6f.png",
+          ultimate: "stage3_ultimate_6f.png", slash: "stage3_vfx_gale_slash_4f.png"
+        };
+        (Object.keys(s3MasterRefs) as S3Sheet[]).forEach((key: S3Sheet) => {
+          const img = s3Master[key];
+          const ref = s3MasterRefs[key];
+          const name = names[key];
+          const url = resolveBattleAsset(name) || (ref.indexOf(":") === 5 ? "" : ref);
+          if (url && img.getAttribute("src") !== url) {
+            img.dataset.stage3Asset = name;
+            img.src = url;
+          }
+        });
+      }
       const s2HdGrid: Record<S2Sheet, { cols: number; rows: number }> = {
         idle: { cols: 2, rows: 4 },
         guard: { cols: 2, rows: 2 },
@@ -807,14 +876,14 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         s2Vfx = [];
       }
       function s2Action(kind: "attack" | "parry" | "guard" | "prep", duration: number) {
-        if (chickForm !== 2) return;
+        if (chickForm !== 2 && chickForm !== 3) return;
         s2Anim.kind = kind;
         s2Anim.age = 0;
         s2Anim.duration = duration;
         s2Anim.contact = kind === "parry" || kind === "guard" ? 0 : -1;
       }
       function s2Spawn(kind: "slash" | "parry", x: number, y: number, size: number) {
-        if (chickForm !== 2) return;
+        if (chickForm !== 2 && chickForm !== 3) return;
         if (kind === "slash") {
           const same = s2Vfx.find((v) => v.kind === "slash" && v.age === 0);
           if (same) {
@@ -835,7 +904,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         };
       }
       function s2Slash(size = 108, delay = 0) {
-        if (chickForm !== 2) return;
+        if (chickForm !== 2 && chickForm !== 3) return;
         const ev = enemyVisualPos();
         const x = ev.x - 16;
         const y = ev.y - 6;
@@ -890,6 +959,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       function s2Update(dt: number) {
         if (loadout.open || dt < 0) return;
         s2SyncAssets();
+        s3SyncAssets();
         s2Anim.clock += dt;
         // Breathing pauses its visual phase during a blink only in the displayed frame;
         // the underlying ping-pong continues without skipping poses.
@@ -899,7 +969,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           s2Anim.idleClock += dt;
           if (s2Anim.clock >= s2Anim.blinkNext) {
             s2Anim.blinkStart = s2Anim.clock;
-            s2Anim.blinkNext = s2Anim.clock + 2400 + Math.random() * 1800;
+            s2Anim.blinkNext = s2Anim.clock + (chickForm === 3 ? (3000 + Math.random() * 2000) : (2400 + Math.random() * 1800));
           }
         }
         if (s2Anim.kind) {
@@ -929,21 +999,40 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         const [sx, sy, cellW, cellH] = s2HdRect(key, frame);
         drawEvolveSprite(img, sx, sy, cellW, cellH, dx, dy, size, size, isAvatar);
       }
+      function s3BlinkFrame(): number {
+        const b = s2Anim.blinkStart;
+        if (b < 0 || !s3Loaded("blink")) return -1;
+        const age = s2Anim.clock - b;
+        if (age < 55) return 0;
+        if (age < 140) return 1;
+        if (age < 195) return 0;
+        return -1;
+      }
+      function s3IdleFrame(): number {
+        return Math.floor(s2Anim.idleClock * 11 / 1000) % 8;
+      }
+      function s3DrawCell(key: S3Sheet, frame: number, dx: number, dy: number, size: number, isAvatar: boolean) {
+        const img = s3Master[key];
+        const [sx, sy, cellW, cellH] = s3HdRect(key, frame);
+        drawEvolveSprite(img, sx, sy, cellW, cellH, dx, dy, size, size, isAvatar);
+      }
       function s2DrawVfx() {
         if (!s2Vfx.length || evolveFx.active) return;
         for (const v of s2Vfx) {
           const f = s2VfxFrame(v);
-          if (f < 0 || !s2Loaded(v.kind)) continue;
-          const img = s2Master[v.kind];
+          const useS3Slash = v.kind === "slash" && chickForm === 3 && s3Loaded("slash");
+          if (f < 0 || (!useS3Slash && !s2Loaded(v.kind))) continue;
+          const img = useS3Slash ? s3Master.slash : s2Master[v.kind];
           ctx.save();
           ctx.translate(v.x, v.y);
           // Mirror alternate slashes vertically while keeping the crescent facing the Boss.
           if (v.flip) ctx.scale(1, -1);
-          const [sx, sy, cellW, cellH] = s2HdRect(v.kind, f);
+          const [sx, sy, cellW, cellH] = useS3Slash ? s3HdRect("slash", f) : s2HdRect(v.kind, f);
           // Align the painted crescent's visual center with the Boss impact point.
           const cx = v.kind === "slash" ? 8 / 128 * v.size : 0;
           const cy = v.kind === "slash" ? 7 / 128 * v.size : 0;
-          ctx.drawImage(img, sx, sy, cellW, cellH, -v.size / 2 + cx, -v.size / 2 + cy, v.size, v.size);
+          const drawSz = useS3Slash ? v.size * 1.12 : v.size;
+          ctx.drawImage(img, sx, sy, cellW, cellH, -drawSz / 2 + cx, -drawSz / 2 + cy, drawSz, drawSz);
           ctx.restore();
         }
       }
@@ -1069,9 +1158,14 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       }
 
       function triggerJuice(hitstopMs, shakePx, flashColor = null, flashAlpha = 0, zoomPunch = 0, impactFrameMs = 0) {
-        if (hitstopMs > 0) state.hitstopMs = Math.max(state.hitstopMs, hitstopMs);
+        if (hitstopMs > 0) {
+          const hsBoost = chickForm === 3 && state.chick.hurtMs <= 0 ? 15 : 0;
+          state.hitstopMs = Math.max(state.hitstopMs, hitstopMs + hsBoost);
+        }
         if (shakePx > 0) {
-          const boosted = chickForm === 2 && state.chick.hurtMs <= 0 ? shakePx * 1.3 : shakePx;
+          const boosted = state.chick.hurtMs <= 0
+            ? (chickForm === 3 ? shakePx * 1.45 : chickForm === 2 ? shakePx * 1.3 : shakePx)
+            : shakePx;
           state.shakeMs = 220;
           state.shakeMag = Math.max(state.shakeMag, boosted);
         }
@@ -1149,7 +1243,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       // Send only the strongest feedback generated by the same action.
       function haptic(pattern: number | number[], priority = 1) {
         if (!state.haptics) return;
-        if (chickForm === 2 && priority >= 3 && state.chick.hurtMs <= 0) {
+        if ((chickForm === 2 || chickForm === 3) && priority >= 3 && state.chick.hurtMs <= 0) {
           pattern = Array.isArray(pattern) ? pattern.map((n) => Math.round(n * 1.25)) : Math.round(pattern * 1.25);
         }
         if (hapticBatchDepth > 0) {
@@ -1607,7 +1701,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       function startUltimate(fromTestBtn = false) {
         if (!fromTestBtn && !evolveFinishing && shouldEvolveNow()) {
           if (!["ULT_LEADIN", "ULT_SWEEP", "ULT_ANIM"].includes(state.mode)) {
-            scheduleGap(680, () => startEnemyAttack(), "点击「进化」开始进化");
+            scheduleGap(680, () => startEnemyAttack(), chickForm === 2 ? "点击「觉醒」进化 3 阶" : "点击「进化」开始进化");
             return;
           }
         }
@@ -1627,12 +1721,12 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         s2Anim.kind = "";
         state.mode = "ULT_LEADIN"; duckForestBgm(420); state.camZoom = Math.max(state.camZoom, 1.13);
         state.ring.active = false;
-        state.bannerText = `必杀技 · ${ultDef.shortName}`;
+        state.bannerText = chickForm === 3 ? "必杀技 · 青岚裂空斩" : `必杀技 · ${ultDef.shortName}`;
         state.ult = {
           leadInLeftMs: ULT_LEADIN_MS, leadInTickIndex: 0,
           qteSeq: ["right", "right", "right"], qteIndex: 0, qteHits: 0, qteWrongMs: 0,
           hitFlags: [false, false, false],
-          elapsedMs: 0, durationMs: ULT_QTE_MS,
+          elapsedMs: 0, durationMs: chickForm === 3 ? ULT_QTE_MS_S3 : ULT_QTE_MS,
           dots: [...ultDef.dots], dotStates: ["pending", "pending", "pending"],
           dotGrade: ["", "", ""], dotHitAt: [-1, -1, -1], dotMissAt: [-1, -1, -1],
           tapsUsed: 0, hits: 0, animLeftMs: 0, animDurationMs: 1080,
@@ -1661,6 +1755,20 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if (u.bonusApplied || u.hits < 3 || state.enemyHp <= 0) return false;
         u.bonusApplied = true;
         const now = performance.now();
+        if (chickForm === 3) {
+          state.posture = Math.max(0, +(state.posture - 1.5).toFixed(1));
+          spawnPopup(state.enemy.x + s1EnemyOffset().x - 36, state.enemy.y - 54, "青岚破势! 架势 -1.5", "#67e8f9", 18);
+          if (state.posture <= 0) {
+            u.bonusKind = "break";
+            state.combo = 0;
+            triggerStagger();
+            state.bannerText = "青岚破势! 架势 -1.5";
+            state.ultBonusBanner = { text: "青岚裂空斩", sub: "青岚破势! 架势 -1.5", color: "#67e8f9", at: now };
+            spawnParticles(state.enemy.x, state.enemy.y - 10, "#67e8f9", 28, 4.4);
+            spawnParticles(state.enemy.x, state.enemy.y - 10, "#fde047", 18, 3.8);
+            return true;
+          }
+        }
         if (config.ultId === 2) {
           state.posture = Math.max(0, state.posture - 2);
           if (state.posture <= 0) {
@@ -1747,6 +1855,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       }
       function ultDamage(base) {
         let d = ultWeaknessMatch() ? Math.round(base * 1.05) : base;
+        if (chickForm === 3) d = Math.round(d * 1.25);
         if (state.ultContext === "stagger") d = Math.round(d * 1.35);
         return chickDamage(d);
       }
@@ -2133,7 +2242,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           spawnDust(state.enemy.x, state.enemy.y + 28, -1, 4);
         }
         tickBossVulnerable();
-        if (chickForm === 2 && !chickFormLock2) drainStage2Energy(0.5);
+        if ((chickForm === 2 || chickForm === 3) && !chickFormLock2 && !chickFormLock3) drainStage2Energy(chickForm === 3 ? 0.6 : 0.5);
         if (state.combo >= 3 && shouldEvolveNow()) {
           state.turnCount += 1;
           scheduleGap(680, () => startEnemyAttack(), "点击「进化」开始进化");
@@ -2355,6 +2464,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
         if ((grade === "PERFECT" || grade === "GOOD") && dir === "left" && r.unblockable) {
           if (grade === "PERFECT") {
             nextPerfectCount += 1;
+          if (chickForm === 2) stage2PerfectCount += 1;
             state.combo = Math.min(3, +(state.combo + 1.0).toFixed(1));
             state.maxCombo = Math.max(state.maxCombo, state.combo);
             state.perfectCount += 1;
@@ -2395,6 +2505,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           }
         } else if (grade === "PERFECT" && r.attackStyle === "rock" && dir === "up") {
           nextPerfectCount += 1;
+          if (chickForm === 2) stage2PerfectCount += 1;
           state.combo = Math.min(3, +(state.combo + 1.0).toFixed(1));
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
@@ -2418,6 +2529,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           return;
         } else if (grade === "PERFECT") {
           nextPerfectCount += 1;
+          if (chickForm === 2) stage2PerfectCount += 1;
           state.combo = Math.min(3, +(state.combo + 1.0).toFixed(1));
           state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.perfectCount += 1;
@@ -2491,7 +2603,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           const heavy = grade === "UNBLOCKABLE_HIT";
           const dmg = enemyHitDamage(r, heavy);
           state.playerHp = Math.max(0, state.playerHp - dmg);
-          if (chickForm === 2 && !chickFormLock2) drainStage2Energy(0.5);
+          if ((chickForm === 2 || chickForm === 3) && !chickFormLock2 && !chickFormLock3) drainStage2Energy(chickForm === 3 ? 0.6 : 0.5);
           haptic(heavy || r.unblockable ? [60, 30, 90] : 75, 9);
           state.enemy.attackMs = 260;
           if (r.attackStyle === "sweep") {
@@ -2759,10 +2871,11 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
           }
           if (!evolveFx.morphed && evolveFx.elapsed >= 1060) {
             evolveFx.morphed = true;
-            chickForm = 2;
+            chickForm = evolveTargetForm;
+            stage2PerfectCount = 0;
             evolvedThisBattle = true;
             sfx.evolveChirp();
-            vibrate([25, 35, 65]);
+            vibrate(chickForm === 3 ? [30, 30, 80] : [25, 35, 65]);
           }
           if (evolveFx.elapsed >= 1760) finishEvolve();
           return;
@@ -2985,7 +3098,7 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
               scheduleGap(650, () => startUltimate(true), "循环必杀技练习…");
             } else if (!checkBattleEnd()) {
               state.ultContext = "normal";
-              if (chickForm === 2 && !chickFormLock2) revertToStage1("必杀收尾 · 回归1阶");
+              if ((chickForm === 2 && !chickFormLock2) || (chickForm === 3 && !chickFormLock3)) revertToStage1("必杀收尾 · 回归1阶");
               scheduleGap(540, () => startEnemyAttack(1), `${currentStage().name}准备进攻…`);
             }
           }
@@ -3020,6 +3133,9 @@ const names = ["qteWrong", "click", "attackCue", "perfect", "good", "miss", "fei
       // Stage 2 青芽小斗鸡：0 待机，1 护翼，2 突进，3 必杀。全部朝右。
       let chickForm = 1;
       let chickFormLock2 = false;
+      let chickFormLock3 = false;
+      let stage2PerfectCount = 0;
+      let evolveTargetForm = 2;
       let evolvedThisBattle = false;
       let evolveFinishing = false;
       const evolveFx = { active: false, elapsed: 0, morphed: false, next: "ultimate" };
@@ -3327,7 +3443,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         return s1Ready("bgBase") && s1Ready("bgSun") && s1Ready("bgLeaves");
       }
       function s1Stage1Chick() {
-        return (state.stageIndex === 0 || state.stageIndex === 1 || state.stageIndex === 2) && chickForm !== 2;
+        return (state.stageIndex === 0 || state.stageIndex === 1 || state.stageIndex === 2) && chickForm === 1;
       }
         function s1ChickOffset() {
             return (state.stageIndex === 0 || state.stageIndex === 1 || state.stageIndex === 2) ? { x: -36, y: 50 } : { x: 0, y: 0 };
@@ -3372,7 +3488,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         return { key: "chickIdle", frame: Math.floor(state.clockMs / 150) % 8, count: 8 };
       }
       function drawStage1ChickSheet(isAvatar) {
-        if (chickForm === 2 || !s1ChickReady()) return false;
+        if (chickForm !== 1 || !s1ChickReady()) return false;
         if (!isAvatar && !(state.stageIndex === 0 || state.stageIndex === 1 || state.stageIndex === 2)) return false;
         const pick = s1ChickFrame();
         const img = s1Imgs[pick.key];
@@ -3824,7 +3940,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       s2SyncAssets();
 
       function setChickForm(form: number) {
-        const next = form === 1 ? 1 : 2;
+        const next = form === 3 ? 3 : form === 2 ? 2 : 1;
         if (next !== chickForm) s2Clear();
         const wasEvolving = evolveFx.active;
         if (evolveFx.active) {
@@ -3833,14 +3949,20 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           syncBattleClock();
         }
         chickFormLock2 = next === 2;
+        chickFormLock3 = next === 3;
+        stage2PerfectCount = 0;
         if (next === 1) evolvedThisBattle = false;
         if (next !== chickForm) {
           chickForm = next;
+          if (next === 3 && state.combo < 3) state.combo = 3;
           haptic(12, 1);
         }
         if (wasEvolving) {
           if (state.posture <= 0) state.posture = STAGES[state.stageIndex].postureMax;
-          if (next === 2) {
+          if (next === 3) {
+            state.combo = 3;
+            scheduleGap(680, () => startEnemyAttack(), "3阶觉醒！1.5秒三向「青岚裂空斩」就绪");
+          } else if (next === 2) {
             state.combo = 0;
             scheduleGap(680, () => startEnemyAttack(), "2阶进化！再攒3格释放必杀");
           } else {
@@ -3856,11 +3978,16 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         evolveFx.elapsed = 0;
         evolveFx.morphed = false;
         evolvedThisBattle = false;
-        chickForm = chickFormLock2 ? 2 : 1;
+        stage2PerfectCount = 0;
+        chickForm = chickFormLock3 ? 3 : chickFormLock2 ? 2 : 1;
+        if (chickForm === 3) state.combo = 3;
       }
 
       function shouldEvolveNow() {
-        return chickForm === 1 && !evolveFx.active && state.combo >= 3 && state.enemyHp > 0;
+        if (evolveFx.active || state.combo < 3 || state.enemyHp <= 0) return false;
+        if (chickForm === 1) return true;
+        if (chickForm === 2 && !chickFormLock2 && stage2PerfectCount >= 2) return true;
+        return false;
       }
 
       function canTriggerEvolve() {
@@ -3887,7 +4014,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       }
 
       function canTriggerManualUlt() {
-        return chickForm === 2 && state.combo > 0 && !evolveFx.active && !loadout.open &&
+        return (chickForm === 2 || chickForm === 3) && state.combo > 0 && !evolveFx.active && !loadout.open &&
           state.playerHp > 0 && state.enemyHp > 0 &&
           ["READY_GAP", "ENEMY_TELL", "ENEMY_RING", "PLAYER_RING", "STAGGER"].includes(state.mode) &&
           !skillFx.returning;
@@ -3941,6 +4068,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
 
       function beginEvolve(next: string) {
         s2Clear();
+        evolveTargetForm = chickForm === 2 ? 3 : 2;
         evolveFx.active = true;
         duckForestBgm(450);
         state.camZoom = 1;
@@ -3982,9 +4110,10 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       }
 
       function revertToStage1(reasonText: string) {
-        if (chickForm !== 2 || chickFormLock2) return;
+        if ((chickForm !== 2 && chickForm !== 3) || (chickForm === 2 && chickFormLock2) || (chickForm === 3 && chickFormLock3)) return;
         chickForm = 1;
         evolvedThisBattle = false;
+        stage2PerfectCount = 0;
         state.combo = 0;
         s2Clear();
         spawnParticles(state.chick.x, state.chick.y - 22, "#67e8f9", 14, 2.8);
@@ -3993,7 +4122,21 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       }
 
       function drainStage2Energy(amount: number) {
-        if (chickForm !== 2 || chickFormLock2 || evolveFx.active) return;
+        if (evolveFx.active) return;
+        if (chickForm === 3) {
+          if (chickFormLock3) return;
+          state.combo = Math.max(0, +(state.combo - amount).toFixed(1));
+          if (state.combo <= 0) {
+            chickForm = 2;
+            stage2PerfectCount = 0;
+            state.combo = 1.5;
+            s2Clear();
+            spawnParticles(state.chick.x, state.chick.y - 22, "#67e8f9", 16, 3.0);
+            spawnPopup(state.chick.x + 8, state.chick.y - 68, "退回2阶 · 保留余能", "#67e8f9", 16);
+          }
+          return;
+        }
+        if (chickForm !== 2 || chickFormLock2) return;
         state.combo = Math.max(0, +(state.combo - amount).toFixed(1));
         if (state.combo <= 0) {
           revertToStage1("变身结束");
@@ -4007,29 +4150,29 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         syncBattleClock();
         evolveFinishing = true;
         try {
-          // Enter Stage 2 with a full 3-bar energy pool + knockback shockwave (-1 posture).
-          // Energy drains per Boss turn / hit, extends on PERFECT, and can be cashed out anytime for Ultimate!
+          const isS3 = chickForm === 3;
           state.combo = 3;
           const cx = state.chick.x + 12, cy = state.chick.y - 16;
           const ex = state.enemy.x, ey = state.enemy.y - 24;
           spawnImpactWave(cx, cy, "#67e8f9", true);
           spawnImpactWave(ex, ey, "#fde047", false);
-          spawnParticles(cx, cy, "#67e8f9", 22, 3.6);
-          spawnParticles(ex, ey, "#fde047", 14, 3.0);
-          state.flashColor = "#e0f2fe";
-          state.flashAlpha = Math.max(state.flashAlpha, 0.34);
-          state.shakeMs = Math.max(state.shakeMs, 180);
-          state.shakeMag = Math.max(state.shakeMag, 6);
-          haptic(25, 1);
-          state.enemy.hurtMs = Math.max(state.enemy.hurtMs, 320);
+          spawnParticles(cx, cy, "#67e8f9", isS3 ? 30 : 22, isS3 ? 4.2 : 3.6);
+          spawnParticles(ex, ey, "#fde047", isS3 ? 22 : 14, isS3 ? 3.6 : 3.0);
+          state.flashColor = isS3 ? "#cffafe" : "#e0f2fe";
+          state.flashAlpha = Math.max(state.flashAlpha, isS3 ? 0.42 : 0.34);
+          state.shakeMs = Math.max(state.shakeMs, isS3 ? 220 : 180);
+          state.shakeMag = Math.max(state.shakeMag, isS3 ? 8 : 6);
+          haptic(isS3 ? 35 : 25, 1);
+          state.enemy.hurtMs = Math.max(state.enemy.hurtMs, isS3 ? 380 : 320);
           state.enemy.retreatMs = Math.max(state.enemy.retreatMs, 260);
-          state.enemy.x = Math.min(W - 44, state.enemy.homeX + 26);
-          state.posture = Math.max(0, state.posture - 1);
-          spawnPopup(ex, ey - 32, "气浪震退! 架势 -1", "#67e8f9", 18);
+          state.enemy.x = Math.min(W - 44, state.enemy.homeX + (isS3 ? 32 : 26));
+          const postureCut = isS3 ? 1.5 : 1;
+          state.posture = Math.max(0, +(state.posture - postureCut).toFixed(1));
+          spawnPopup(ex, ey - 32, isS3 ? "风雷震退! 架势 -1.5" : "气浪震退! 架势 -1", "#67e8f9", 18);
           if (state.posture <= 0) {
             triggerStagger();
           } else {
-            scheduleGap(680, () => startEnemyAttack(), "2阶变身！能量耗尽前随时放「必杀」");
+            scheduleGap(680, () => startEnemyAttack(), isS3 ? "3阶觉醒！1.5秒三向「青岚裂空斩」就绪" : "2阶变身！能量耗尽前随时放「必杀」");
           }
         } finally {
           evolveFinishing = false;
@@ -4037,6 +4180,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
       }
 
       function stage2PerfectDamage(dmg: number, perfect: boolean) {
+        if (chickForm === 3 && perfect && dmg > 0) return Math.max(1, Math.round(dmg * 1.35));
         if (chickForm === 2 && perfect && dmg > 0) return Math.max(1, Math.round(dmg * 1.25));
         return dmg;
       }
@@ -4421,7 +4565,115 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         return true;
       }
 
+      function drawChickStage3Master(isAvatar: boolean): boolean {
+        const ultimate = s2IsUltimate();
+        let key: S3Sheet = "idle";
+        let frame = s3IdleFrame();
+        let useBlink = false;
+
+        if (drawingChickPortrait) {
+          const b = s3BlinkFrame();
+          const img = b >= 0 ? s3Master.blink : s3Master.idle;
+          const [portraitX, portraitY, sw, cellH] = b >= 0 ? s3HdRect("blink", b) : s3HdRect("idle", 0);
+          // Center head crest, fierce hawk eye, and golden beak cleanly inside the 34x34 portrait circle (zero clipping)
+          ctx.save();
+          const dpr = canvas.width / W;
+          ctx.setTransform(dpr, 0, 0, canvas.height / H, 0, 0);
+          ctx.beginPath();
+          ctx.arc(PLAYER_PORTRAIT.x, PLAYER_PORTRAIT.y, 19.5, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(
+            img,
+            portraitX + 0.36 * sw, portraitY + 0.04 * cellH,
+            sw * 0.56, cellH * 0.56,
+            PLAYER_PORTRAIT.x - 17.5, PLAYER_PORTRAIT.y - 17.5, 35, 35
+          );
+          ctx.restore();
+          return true;
+        }
+
+        const select = (k: S3Sheet, f: number) => { key = k; frame = f; };
+        if (!isAvatar) {
+          if (evolveFx.active) {
+            const et = evolveFx.elapsed;
+            if (et >= 1500) select("ultimate", 5);
+            else if (et >= 1150) select("ultimate", 2);
+            else if (et >= 1050) select("ultimate", 1);
+            else select("idle", 0);
+          } else if ((state.mode === "VICTORY" || state.mode === "STAGE_CLEAR") && (s2Anim.kind === "attack" || s2Anim.kind === "parry")) {
+            const age = s2Anim.age;
+            const offset = s2Anim.kind === "parry" ? 65 : 0;
+            if (age < offset) select("guard", 2);
+            else select("attack", s2AttackFrame((age - offset) / Math.max(1, s2Anim.duration - offset)));
+          } else if (state.mode === "VICTORY" || state.mode === "STAGE_CLEAR") {
+            select("ultimate", Math.floor(s2Anim.clock / 360) % 2 === 0 ? 2 : 5);
+          } else if (state.mode === "DEFEAT") {
+            select("guard", 0);
+          } else if (state.chick.hurtMs > 0 && !ultimate) {
+            select("guard", 2);
+          } else if (ultimate) {
+            const u = state.ult;
+            if (state.mode === "ULT_LEADIN") {
+              const elapsed = ULT_LEADIN_MS - u.leadInLeftMs;
+              select("ultimate", elapsed < ULT_LEADIN_MS * 0.36 ? 0 : 1);
+            } else if (state.mode === "ULT_SWEEP") {
+              const beat = u.hits - 1;
+              if (beat < 0) select("ultimate", u.elapsedMs < 100 ? 1 : 2);
+              else if (beat === 1) select("ultimate", 3);
+              else select("ultimate", 2);
+            } else {
+              const p = 1 - Math.max(0, u.animLeftMs / Math.max(1, u.animDurationMs));
+              const finisherAt = config.ultId === 2 ? 0.58 : 0.66;
+              if (p < finisherAt) select("ultimate", p < finisherAt * 0.5 ? 2 : 3);
+              else if (p < 0.82) select("ultimate", 4);
+              else select("ultimate", 5);
+            }
+          } else if (s2Anim.kind) {
+            const age = s2Anim.age;
+            const p = Math.max(0, Math.min(0.9999, age / Math.max(1, s2Anim.duration)));
+            if (s2Anim.kind === "attack") select("attack", s2AttackFrame(p));
+            else if (s2Anim.kind === "parry") {
+              if (age < 65) select("guard", 2);
+              else select("attack", s2AttackFrame((age - 65) / Math.max(1, s2Anim.duration - 65)));
+            } else if (s2Anim.kind === "guard") select("guard", age < 175 ? 2 : 3);
+            else if (s2Anim.kind === "prep") select("guard", age < 45 ? 0 : 1);
+            else if (s2Anim.kind === "recover") select("guard", 3);
+          } else if (state.mode === "AIR_FOLLOWUP") {
+            const af = state.airFollow;
+            if (af.missed || af.struck) select("ultimate", 5);
+            else if (af.elapsedMs < 140) select("ultimate", 1);
+            else select("ultimate", Math.floor((af.elapsedMs - 140) / 180) % 2 === 0 ? 2 : 3);
+          } else if (state.chick.actionMs > 0) {
+            if (state.chick.actionDir === "left") select("guard", state.chick.actionMs > 140 ? 1 : 3);
+            else select("attack", s2AttackFrame(1 - Math.min(1, state.chick.actionMs / 360)));
+          } else {
+            const b = s3BlinkFrame();
+            if (b >= 0) { key = "blink"; frame = b; useBlink = true; }
+          }
+        } else {
+          if (state.chick.actionDir === "left" && state.chick.actionMs > 0) select("guard", 1);
+        }
+
+        const size = isAvatar ? 118 : 164;
+        const foot = isAvatar ? 28 : 32;
+        const top = foot - size * 151 / 160;
+        let sx = 1, sy = 1;
+        if (!isAvatar && (key === "idle" || useBlink) && state.mode !== "DEFEAT" && !evolveFx.active) {
+          const breath = Math.sin(s2Anim.idleClock / 1000 * 4.2);
+          sx = 1 - 0.003 * breath;
+          sy = 1 + 0.004 * breath;
+        }
+        ctx.save();
+        ctx.translate(0, foot);
+        ctx.scale(sx, sy);
+        ctx.translate(0, -foot);
+        s3DrawCell(key, frame, -size / 2, top, size, isAvatar);
+        ctx.restore();
+        return true;
+      }
+
       function drawChickStage2(isAvatar: boolean): boolean {
+        if (s3MasterReady()) return drawChickStage3Master(isAvatar);
         if (s2MasterReady()) return drawChickStage2Master(isAvatar);
         if (chickForm !== 2 || !chickStage2Ready) return false;
         const now = performance.now();
@@ -4868,25 +5120,27 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         drawEvolveRingHalf(m, false);
 
         try {
+          const fromForm = evolveTargetForm === 3 ? 2 : 1;
+          const toForm = evolveTargetForm;
           if (t < 0.36) {
-            chickForm = 1;
+            chickForm = fromForm;
             drawChick(state.chick.x, state.chick.y, 1, false);
           } else if (scanActive) {
-            // Above scan line: native-proportion Stage 1 Chick (zero distortion)
+            // Above scan line: native-proportion source form
             ctx.save();
             ctx.beginPath();
             ctx.rect(bx - 130, by - 190, 260, Math.max(0, scanY - (by - 190)));
             ctx.clip();
-            chickForm = 1;
+            chickForm = fromForm;
             drawChick(state.chick.x, state.chick.y, 1, false);
             ctx.restore();
 
-            // Below scan line: native-proportion Stage 2 Evolved Chick revealed from feet to crest
+            // Below scan line: native-proportion evolved form revealed from feet to crest
             ctx.save();
             ctx.beginPath();
             ctx.rect(bx - 130, scanY, 260, (by + 90) - scanY);
             ctx.clip();
-            chickForm = 2;
+            chickForm = toForm;
             drawChick(state.chick.x, state.chick.y, 1, false);
             ctx.restore();
 
@@ -4902,8 +5156,8 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             ctx.fill();
             ctx.restore();
           } else {
-            // Stage 2 reveal complete
-            chickForm = 2;
+            // Evolved reveal complete
+            chickForm = toForm;
             drawChick(state.chick.x, state.chick.y, 1, false);
           }
         } finally {
@@ -5078,7 +5332,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
             dy = -10 - 4 * Math.sin(u * Math.PI * 1.6) - 12 * end * end;
           }
         }
-        if (!isAvatar && s2MasterReady() && !evolveFx.active) {
+        if (!isAvatar && (s2MasterReady() || s3MasterReady()) && !evolveFx.active) {
           // Preserve screen-space movement while letting the hand-drawn frames carry deformation.
           sqX = 1 + (sqX - 1) * 0.35;
           sqY = 1 + (sqY - 1) * 0.35;
@@ -5086,10 +5340,11 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
         }
         // Keep Chick shadow pinned on the ground plane (never flies up or tilts with jump/launch/rot)
         if (!isAvatar) {
-          const lift = Math.max(0, -dy);
+          const s3AirLift = chickForm === 3 && s2IsUltimate() && state.mode !== "ULT_LEADIN" ? 24 : 0;
+          const lift = Math.max(0, -dy) + s3AirLift;
           const shScale = Math.max(0.42, 1 - lift / 180);
-          const baseRx = chickForm === 2 ? 34 : 28;
-          const baseRy = chickForm === 2 ? 10 : 8.5;
+          const baseRx = chickForm === 3 ? 38 : chickForm === 2 ? 34 : 28;
+          const baseRy = chickForm === 3 ? 10.5 : chickForm === 2 ? 10 : 8.5;
           ctx.save();
           ctx.translate(x + dx, y);
           ctx.globalAlpha = Math.max(0.32, 1 - lift / 150);
@@ -7344,10 +7599,10 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
 
             // 5) Crisp glowing label
             const rawLabel = showEvolveBtn
-              ? "进化"
+              ? (chickForm === 2 ? "觉醒" : "进化")
               : (state.mode === "STAGGER" ? "必杀 +35%" : manualUltIsRedInterrupt() ? "必杀打断" : "必杀");
             const btnText = (showEvolveBtn ? "⚡ " : "") + trUi(rawLabel);
-            const isLong = rawLabel !== "进化" && rawLabel !== "必杀";
+            const isLong = rawLabel !== "进化" && rawLabel !== "觉醒" && rawLabel !== "必杀";
             ctx.font = "900 " + (isLong ? 14 : 16) + "px system-ui, sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
@@ -9184,8 +9439,9 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           evolveButton.style.color = "transparent";
           evolveButton.style.boxShadow = "none";
           if (showEvolve) {
-            evolveButton.textContent = trUi("进化");
-            evolveButton.setAttribute("aria-label", trUi("进化"));
+            const evLbl = chickForm === 2 ? "觉醒" : "进化";
+            evolveButton.textContent = trUi(evLbl);
+            evolveButton.setAttribute("aria-label", trUi(evLbl));
           } else {
             const label = state.mode === "STAGGER" ? "必杀 +35%" : manualUltIsRedInterrupt() ? "必杀打断" : "必杀";
             evolveButton.textContent = trUi(label);
@@ -9321,7 +9577,7 @@ const S1_BG_LEAVES = "data:image/webp;base64,UklGRngrAABXRUJQVlA4WAoAAAAQAAAA/wE
           }
           const appear = Math.min(1, (t - 1.06) / 0.14);
           const fadeOut = t > 1.44 ? Math.max(0, 1 - (t - 1.44) / 0.30) : 1;
-          const text = "破晓进化 · 青芽小斗鸡";
+          const text = evolveTargetForm === 3 ? "苍穹觉醒 · 青岚战鹰" : "破晓进化 · 青芽小斗鸡";
           const bw = 292, bh = 42;
           const bx = W / 2 - bw / 2;
           const by = 84 + (1 - appear) * 8;
@@ -9808,8 +10064,8 @@ export default function App() {
 <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 auto" }}>
           <div role="group" aria-label={tr("小鸡形态切换")} style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 5, marginBottom: 8 }}>
-            <span style={{ fontSize: 12, color: theme.text.secondary, marginRight: 3 }}>{snap && snap.chickForm === 2 ? tr("青芽小斗鸡") : tr("原始小鸡 · 战中进化")}</span>
-            {[1, 2].map((f: number) => {
+            <span style={{ fontSize: 12, color: theme.text.secondary, marginRight: 3 }}>{snap && snap.chickForm === 3 ? tr("青岚战鹰") : snap && snap.chickForm === 2 ? tr("青芽小斗鸡") : tr("原始小鸡 · 战中进化")}</span>
+            {[1, 2, 3].map((f: number) => {
               const selected = (snap ? snap.chickForm : 1) === f;
               return (
                 <button key={f} type="button" aria-pressed={selected} onClick={() => apiRef.current?.setChickForm(f)}
