@@ -23,6 +23,8 @@ static uint32_t pixels[410*502];
 static uint8_t fake_wd_fur, fake_wd_hat, fake_wd_neck;
 void chick_scene_get_wardrobe(uint8_t *f,uint8_t *h,uint8_t *n){if(f)*f=fake_wd_fur;if(h)*h=fake_wd_hat;if(n)*n=fake_wd_neck;}
 void chick_scene_set_wardrobe(uint8_t f,uint8_t h,uint8_t n){fake_wd_fur=f;fake_wd_hat=h;fake_wd_neck=n;}
+void chick_battle_request_start(void){}
+void chick_battle_request_stop(void){}
 bool chick_wd_decode_icon(uint8_t s,uint8_t id,uint8_t *b,size_t c,lv_image_dsc_t *d){(void)s;(void)id;(void)b;(void)c;(void)d;return false;}
 const char *chick_wd_fur_name(uint8_t id){static const char *k[]={"原色鹅黄","樱花粉","奶白棉花"};return id<3?k[id]:k[0];}
 const char *chick_wd_hat_name(uint8_t id){static const char *k[]={"无","草帽","蝴蝶结","墨镜","针织帽"};return id<5?k[id]:k[0];}

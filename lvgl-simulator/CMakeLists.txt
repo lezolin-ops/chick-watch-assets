@@ -158,6 +158,8 @@ if(NOT USE_FREERTOS AND EXISTS "${WATCH_FIRMWARE_DIR}/main/pet.c")
         "${WATCH_SRC}/chick_vec/chick_bg.c" "${WATCH_SRC}/chick_vec/chick_scene_coop.c"
         "${WATCH_SRC}/chick_vec/chick_scene.c" "${WATCH_SRC}/chick_vec/chick_wardrobe.c"
         "${WATCH_SRC}/chick_vec/chick_sfx.c" "${WATCH_SRC}/chick_vec/chick_frame_prof.c"
+        "${WATCH_SRC}/chick_vec/chick_battle.c" "${WATCH_SRC}/chick_vec/chick_battle_pack.c"
+        "${WATCH_SRC}/chick_vec/chick_battle_view.c" "${WATCH_SRC}/chick_vec/chick_battle_runtime.c"
         "${WATCH_SRC}/pet.c" "${WATCH_SRC}/watch_home_clock.c"
         "${WATCH_SRC}/watch_step_numbers_30.c" "${WATCH_SRC}/watch_pill_numbers_24.c"
         "${WATCH_SRC}/watch_date_26.c" "${WATCH_SRC}/watch_steps_font_24.c"

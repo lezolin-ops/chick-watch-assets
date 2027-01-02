@@ -17,11 +17,18 @@ set(CHICK_VEC_SRCS
     chick_vec/chick_scene.c
     chick_vec/chick_wardrobe.c
     chick_vec/chick_sfx.c
-    chick_vec/chick_frame_prof.c)
+    chick_vec/chick_frame_prof.c
+    chick_vec/chick_battle.c
+    chick_vec/chick_battle_pack.c
+    chick_vec/chick_battle_view.c
+    chick_vec/chick_battle_runtime.c
+    chick_vec/chick_battle_settings_font.c)
 idf_component_register(
     SRCS main.c ${CHICK_VEC_SRCS} ${WATCH_STEPS_SOURCE} watch_steps_font_24.c watch_step_numbers_30.c watch_pill_numbers_24.c watch_date_26.c pet.c watch_clock.c watch_home_clock.c watch_cartoon_68.c watch_wifi.c watch_weather_core.c watch_weather.c watch_settings.c watch_font_24.c watch_time_sync.c watch_power.c watch_battery_log.c watch_panel.c watch_idle_diag.c watch_audio.c
     INCLUDE_DIRS . chick_vec)
 
+option(CHICK_BOOT_BATTLE "Boot directly into Stage 1 Rock Beetle battle" OFF)
+target_compile_definitions(${COMPONENT_LIB} PRIVATE CHICK_BOOT_BATTLE=$<BOOL:${CHICK_BOOT_BATTLE}>)
 option(WATCH_ENABLE_POWER_MANAGEMENT "Use watch power policy (OFF only for timed A/B comparison)" ON)
 option(WATCH_BATTERY_LOG_ENABLED "Low-rate rolling battery history for day-long observation" ON)
 target_compile_definitions(${COMPONENT_LIB} PRIVATE WATCH_BATTERY_LOG_ENABLED=$<BOOL:${WATCH_BATTERY_LOG_ENABLED}>)
@@ -96,4 +103,5 @@ if(CHICK_USE_VEC_PET)
     target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/bg_autumn_maple.bin" BINARY)
     target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/bg_winter_snow.bin" BINARY)
     target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/chick_wardrobe.bin" BINARY)
+    target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../assets_vec/battle_stage1.bin" BINARY)
 endif()

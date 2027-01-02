@@ -37,6 +37,11 @@ clang -O2 -Wno-deprecated-declarations \
     firmware/main/chick_vec/chick_scene.c \
     firmware/main/chick_vec/chick_wardrobe.c \
     firmware/main/chick_vec/chick_frame_prof.c \
+    firmware/main/chick_vec/chick_sfx.c \
+    firmware/main/chick_vec/chick_battle.c \
+    firmware/main/chick_vec/chick_battle_pack.c \
+    firmware/main/chick_vec/chick_battle_view.c \
+    firmware/main/chick_vec/chick_battle_runtime.c \
     firmware/main/pet.c \
     firmware/main/watch_home_clock.c \
     firmware/main/watch_step_numbers_30.c \

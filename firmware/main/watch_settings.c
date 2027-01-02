@@ -7,6 +7,7 @@
 #include "watch_audio.h"
 #include "chick_vec/chick_scene.h"
 #include "chick_vec/chick_wardrobe.h"
+#include "chick_vec/chick_battle_runtime.h"
 #include "lvgl.h"
 #include "driver/gpio.h"
 #include "bsp/display.h"
@@ -23,6 +24,7 @@ static void *wd_ui_alloc(size_t sz) { return malloc(sz); }
 static void  wd_ui_free(void *p) { free(p); }
 #endif
 LV_FONT_DECLARE(watch_font_24);
+LV_FONT_DECLARE(chick_battle_settings_font);
 enum { HOME, NETWORK, WEATHER, WEATHER_CITY, WEATHER_SEARCH, PASSWORD, RESULT, BRIGHTNESS, SOUND, UPDATE, WARDROBE };
 static lv_obj_t *s_screen, *s_content, *s_title, *s_back_btn, *s_password, *s_keyboard, *s_value;
 static uint8_t s_wd_tab; /* 0=毛色, 1=头饰, 2=颈饰 */
@@ -198,7 +200,10 @@ static void volume_event(lv_event_t *e)
 static void action(lv_event_t *event)
 {
     int code = (intptr_t)lv_event_get_user_data(event);
-    if(code == 400) {
+    if(code == 500) {
+        watch_settings_exit();
+        chick_battle_request_start();
+    } else if(code == 400) {
         page(WARDROBE);
     } else if(code >= 410 && code <= 412) {
         s_wd_tab = (uint8_t)(code - 410);
@@ -404,6 +409,14 @@ static void page(int next)
         else snprintf(wddetail, sizeof(wddetail), "%s", what ? chick_wd_hat_name(what) : chick_wd_neck_name(wneck));
         home_row(list, "小鸡衣橱", wddetail, 342, 400);
         home_row(list, "系统更新", "功能待接入", 410, UPDATE);
+        {
+            lv_obj_t *brow = home_row(list, "对战", "岩石甲虫试玩", 478, 500);
+            for(uint32_t i = 0; i < lv_obj_get_child_count(brow); i++) {
+                lv_obj_t *ch = lv_obj_get_child(brow, i);
+                if(lv_obj_check_type(ch, &lv_label_class))
+                    lv_obj_set_style_text_font(ch, &chick_battle_settings_font, 0);
+            }
+        }
         lv_obj_t *hint = label(s_content, "按 BOOT 返回", 66, 342, 230);
         lv_obj_set_style_text_align(hint, LV_TEXT_ALIGN_CENTER, 0);
     } else if(next == WEATHER) {

@@ -223,6 +223,53 @@ void chick_sfx_start(chick_sfx_synth_t *syn, chick_sfx_id_t id, uint8_t param, u
         break;
     }
 
+    case CHICK_SFX_BATTLE_PARRY: {
+        add_note(syn, 0.0f, 70.0f, 420.0f, 280.0f, 180.0f, 0.18f, 0.72f, 0.10f, 0.04f, 0.0f, 0.0f, 0.35f, NOTE_WHOOSH);
+        add_note(syn, 8.0f, 90.0f, 1480.0f, 980.0f, 720.0f, 0.22f, 0.55f, 0.18f, 0.06f, 0.0f, 0.0f, 0.08f, NOTE_CHIME);
+        break;
+    }
+    case CHICK_SFX_BATTLE_PERFECT: {
+        add_note(syn, 0.0f, 80.0f, 1318.5f, 1318.5f, 1318.5f, 0.5f, 0.62f, 0.16f, 0.06f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        add_note(syn, 50.0f, 110.0f, 1975.5f, 1975.5f, 1975.5f, 0.5f, 0.58f, 0.12f, 0.05f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        add_note(syn, 20.0f, 70.0f, 2680.0f * p_jit, 3600.0f * p_jit, 3100.0f * p_jit, 0.45f, 0.70f, 0.14f, 0.03f, 26.0f, 0.014f, 0.04f, NOTE_AVIAN);
+        break;
+    }
+    case CHICK_SFX_BATTLE_HIT: {
+        add_note(syn, 0.0f, 90.0f, 180.0f, 140.0f, 90.0f, 0.2f, 0.70f, 0.08f, 0.0f, 0.0f, 0.0f, 0.40f, NOTE_WHOOSH);
+        add_note(syn, 16.0f, 80.0f, 2100.0f * p_jit, 1600.0f * p_jit, 1200.0f * p_jit, 0.25f, 0.62f, 0.12f, 0.02f, 18.0f, 0.02f, 0.05f, NOTE_AVIAN);
+        break;
+    }
+    case CHICK_SFX_BATTLE_DANGER: {
+        add_note(syn, 0.0f, 120.0f, 880.0f, 660.0f, 440.0f, 0.3f, 0.68f, 0.20f, 0.08f, 0.0f, 0.0f, 0.10f, NOTE_CHIME);
+        add_note(syn, 90.0f, 140.0f, 660.0f, 520.0f, 330.0f, 0.3f, 0.64f, 0.18f, 0.06f, 0.0f, 0.0f, 0.08f, NOTE_CHIME);
+        break;
+    }
+    case CHICK_SFX_BATTLE_STAGGER: {
+        add_note(syn, 0.0f, 70.0f, 520.0f, 380.0f, 240.0f, 0.2f, 0.70f, 0.10f, 0.04f, 0.0f, 0.0f, 0.30f, NOTE_WHOOSH);
+        add_note(syn, 40.0f, 160.0f, 784.0f, 784.0f, 784.0f, 0.5f, 0.58f, 0.16f, 0.06f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        add_note(syn, 110.0f, 180.0f, 1174.7f, 1174.7f, 1174.7f, 0.5f, 0.52f, 0.12f, 0.05f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        break;
+    }
+    case CHICK_SFX_BATTLE_EVOLVE: {
+        add_note(syn, 0.0f, 140.0f, 392.0f, 784.0f, 1174.7f, 0.55f, 0.60f, 0.16f, 0.06f, 0.0f, 0.0f, 0.04f, NOTE_CHIME);
+        add_note(syn, 80.0f, 180.0f, 987.8f, 1318.5f, 1568.0f, 0.5f, 0.55f, 0.12f, 0.05f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        add_note(syn, 40.0f, 90.0f, 2400.0f * p_jit, 3400.0f * p_jit, 3000.0f * p_jit, 0.5f, 0.68f, 0.14f, 0.03f, 26.0f, 0.014f, 0.04f, NOTE_AVIAN);
+        break;
+    }
+    case CHICK_SFX_BATTLE_QTE: {
+        add_note(syn, 0.0f, 70.0f, 1568.0f, 1568.0f, 1568.0f, 0.5f, 0.60f, 0.14f, 0.05f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        break;
+    }
+    case CHICK_SFX_BATTLE_HEAL: {
+        add_note(syn, 0.0f, 120.0f, 523.3f, 659.3f, 784.0f, 0.5f, 0.55f, 0.16f, 0.04f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        add_note(syn, 70.0f, 140.0f, 784.0f, 987.8f, 1046.5f, 0.5f, 0.50f, 0.12f, 0.04f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        break;
+    }
+    case CHICK_SFX_BATTLE_DODGE: {
+        add_note(syn, 0.0f, 90.0f, 700.0f, 1400.0f, 900.0f, 0.45f, 0.48f, 0.0f, 0.0f, 0.0f, 0.0f, 0.50f, NOTE_WHOOSH);
+        break;
+    }
+
     default:
         return;
     }
@@ -388,6 +435,15 @@ const char *chick_sfx_name(chick_sfx_id_t id)
     case CHICK_SFX_CATCH_PERFECT:   return "catch_perfect";
     case CHICK_SFX_CATCH_STUNG:     return "catch_stung";
     case CHICK_SFX_TEST_TONE:       return "test_tone";
+    case CHICK_SFX_BATTLE_PARRY:    return "battle_parry";
+    case CHICK_SFX_BATTLE_PERFECT:  return "battle_perfect";
+    case CHICK_SFX_BATTLE_HIT:      return "battle_hit";
+    case CHICK_SFX_BATTLE_DANGER:   return "battle_danger";
+    case CHICK_SFX_BATTLE_STAGGER:  return "battle_stagger";
+    case CHICK_SFX_BATTLE_EVOLVE:   return "battle_evolve";
+    case CHICK_SFX_BATTLE_QTE:      return "battle_qte";
+    case CHICK_SFX_BATTLE_HEAL:     return "battle_heal";
+    case CHICK_SFX_BATTLE_DODGE:    return "battle_dodge";
     default:                        return "unknown";
     }
 }
