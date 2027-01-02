@@ -7,6 +7,17 @@
 ## 更新记录
 
 
+### PU-136 · 2027-01-02 · 工程收口 · 合并 PR #2/#3/#4 并入库三层战斗素材归档
+
+- **具体变化**：
+  - 将仍未合入 `main` 的 PR #3（衣橱清理贴片、`base_45/`、`HANDOFF_WEAR_45.md`、`clean_wardrobe_sprites.py`）、PR #2（帧剖析开关、按需 CBG PSRAM、低活动降频、BSP 2.0.0 补丁）和 PR #4（抓蝴蝶/拍萤火虫预判顶点、方向、金蝶/蜜蜂、假动作、顿帧与音效）收口到同一条 `main` 基线。
+  - `chick_scene.c` 与 `firmware/CHICK_VEC.md` 同时保留 PR #2 的性能/降频/按需背景改动，以及 PR #4 的抓虫街机手感改动。
+  - 完整三层战斗美术归档入库 `docs/design/battle/assets_archive/`：`raw_masters/` 为原始抠图母版（含 `originals/`），`hd_2x_master/` 为 2× HD 母版，`hd_2x_master/watch_1x/` 为 1× 手表序列帧。既有 `docs/battle_canvas_assets/` 与 `docs/battle_prototype.canvas.tsx` 未改动。
+  - `PRODUCT_UPDATES.md` 保留 `main` 与三个分支的全部既有条目。PR #2/#3/#4 当初各自记为 PU-128，合流后原文仍保留，编号未改写。
+- **原因或依据**：用户要求收尾合流，把剩余非草稿 PR 与完整三层战斗素材一次带入 `main`。
+- **状态**：**已实现（待验收）**。2027-01-02 在 Linux 主机跑通 `sh firmware/tests/run_all.sh`：核心 ASan/UBSan 全绿、性能单测与 BSP 补丁全绿、7 个子系统全绿、视觉回归 `15 PASS, 2 WARN, 0 FAIL`（16/17 的 WARN 与同一 Linux 环境下的 `main` 一致）、HIL 单测 7/7；本环境无 ESP-IDF 构建产物、无 USB 手表，固件编译与真机 HIL 为 SKIP。未刷真机。
+- **相关文件**：`docs/design/battle/assets_archive/`、`docs/design/wardrobe/`、`firmware/main/chick_vec/`、`firmware/CHICK_VEC.md`、`PRODUCT_UPDATES.md`。
+
 ### PU-135 · 2027-01-02 · 功能 · 同步手表对战 Canvas 原型（2 阶进化、三向必杀 QTE 与对角 HUD）
 
 - **用户可见变化**（`docs/battle_prototype.canvas.tsx`，既有 `docs/battle_prototype.html` 保持不动）：
@@ -86,6 +97,42 @@
 - **原因或依据**：Joe 试玩后要求画面减负，并让打击特效贴合小鸡身体部位。
 - **状态**：**已实现（待验收）**。本地 Playwright 无控制台错误；未做真机验收。
 - **相关文件**：`docs/battle_prototype.html`。
+
+### PU-128 · 2026-12-31 · 设计素材 · 衣橱穿戴贴片清理、45° 基准帧入库与 `wear_45` 绘制交接
+
+- **具体变化**：
+  - 用已验收的清理稿覆盖 16 张衣橱 PNG：`docs/design/wardrobe/wear/` 5 张正面穿戴、`wear_side/` 8 张侧身穿戴（含修好的 `wear_side/sunglasses.png` 与 `wear_side/plaid_scarf.png`）、`sprites/` 3 张（含补全对称双镜片的 `sprites/sunglasses.png`）。覆盖后宽高与原文件完全一致，其余衣橱文件未改。
+  - 新增 45° 基准帧目录 `docs/design/wardrobe/base_45/`：`profile_rest` 第 300 帧的 1× / 2× / 品红底，以及 `turn` 第 269 帧，供后续绘制第三视角穿戴贴片对齐。
+  - 新增可复用抠图清理脚本 `firmware/tools/clean_wardrobe_sprites.py`。
+  - 新增中文交接文档 `docs/design/wardrobe/HANDOFF_WEAR_45.md`，说明为何需要 `wear_45/`、必读路径、8 张 496×558 交付规格与抠图验收规则。
+- **原因或依据**：正面与侧面贴片无法对齐 `profile_rest` / `look` / `turn` / `preen` 等 45° 四分之三侧面动作；当前固件因此在穿戴头饰或颈饰时跳过这些动作。先把清理后的正/侧素材、45° 底图和绘制说明放进仓库，再制作缺失的 8 张 `wear_45/*.png`。
+- **状态**：**设计素材已入库（待 `wear_45` 绘制与 2× 对齐验收）**。本次未重打包 `chick_wardrobe.bin`，未改固件运行时，真机换装观感仍以既有打包资源为准。
+- **相关文件**：`docs/design/wardrobe/wear/`、`docs/design/wardrobe/wear_side/`、`docs/design/wardrobe/sprites/`、`docs/design/wardrobe/base_45/`、`docs/design/wardrobe/HANDOFF_WEAR_45.md`、`firmware/tools/clean_wardrobe_sprites.py`。
+
+### PU-128 · 2026-12-31 · 性能与工程 · 活跃屏帧剖析开关、背景按需 PSRAM、低活动降频与 BSP 2.0.0 补丁对齐
+
+- **变化**：
+  - 新增默认关闭的 USB 命令 `FRAME_PROF_ON` / `FRAME_PROF_OFF`，开启后每秒输出实际场景帧率、解码耗时、渲染同步耗时与 SRAM/PSRAM 空闲。
+  - 季节/鸡舍 `CBG1` 背景继续共用单块 411,640 B 缓冲，但启动不再预解码夜间图；夏季分层草地释放该缓冲，切换时按需解压，失败回退夏季草地。
+  - 真机在趴窝睡觉/打盹循环将场景定时器降到 80 ms，静态待机停留降到 100 ms；触摸与动作播放仍保持 33 ms。主机视觉回归保持 33 ms。
+  - `fixed_portrait_memory.patch` 对齐 Waveshare BSP 2.0.0 原文，并提供 `firmware/tools/apply_bsp_patches.sh` 一次施打三项显示补丁。
+  - 删除已无法对接向量 `pet.c` 的旧精灵暂停测试；模拟器 `animation-preview` 仍保留旧 `lvgl-simulator/src/pet.c` 实验室路径。
+- **原因**：类别 2/3 优化：降低非活跃背景常驻与低活动唤醒，同时让干净依赖解析后无需手改 `managed_components/`。
+- **状态**：**已实现（待真机验收）**。主机回归见本任务 PR；电池态电流与真机 FPS 待实测。
+- **相关文件**：`firmware/main/chick_vec/chick_frame_prof.*`、`chick_tick_policy.h`、`chick_bg.*`、`chick_scene.c`、`watch_clock.c`、`firmware/patches/fixed_portrait_memory.patch`、`firmware/tools/apply_bsp_patches.sh`、`firmware/tests/chick_vec/test_perf.c`、`firmware/tests/bsp_patches/`。
+
+### PU-128 · 2026-12-31 · 体验打磨 · 抓蝴蝶/拍萤火虫改为预判顶点判定、方向技巧与风险目标
+
+- **用户可见变化（`chick_catch.h` + `chick_catch_view.h` + `chick_fsm` + `chick_sfx`）**：
+  - 去掉甜区减速，基础角速度改为 `1.65 + combo×0.30`（夜间萤火虫再 ×0.92）。扑翅收紧为 `420ms`，前 `14%`（约 `59ms`）微蹲蓄力，**判定顶点 `175ms`**；`0–175ms` 虫子继续沿真实轨道飞行，顶点才结算命中，需要提前量。
+  - 点击横坐标决定扑向：距小鸡中心 `≥18px` 时朝点击侧扑出；点在中心附近则默认朝向虫子。点错方向仍会朝该侧扑出，并在顶点自然落空。
+  - 命中改为相对嘴尖前探点 `lunge_x = pet_x + dir×14×scale` 的椭圆窗，并随连击缩小；`d≤0.48` 为 Perfect，`0.48<d≤1.0` 为 Good。
+  - 连击 `≥1` 后出现高速金蝴蝶（15%，速度 ×1.38，命中 +2 分、金色粒子加倍）与蜜蜂/夜蜂（20%，停留 `3800ms` 后自行飞走并保留连击；`combo==0` 不出现、不连续两只）。飞 bee 期间扑咬触发 `CHICK_CATCH_EV_STUNG`：连击清零、`misses++`，复用惊讶表情。
+  - 连击 `≥2` 后每 `1.6–2.4s` 触发 `320ms` 假动作：60% 突然加速 ×1.75，40% 停顿 `120ms` 后反向。
+  - 命中顶点进入 `70ms` 顿帧，结束后 Perfect 爆 12 粒金白星、Good 爆 8 粒；连击音高按 `1.00/1.06/1.12/1.19/1.26` 递升，Perfect 叠加双高音叮，被蛰播放低鸣撞击。
+- **验证**：主机 ASan/UBSan `-Werror` 新增预判/方向/分级/蜂/金蝶/假动作/顿帧与音效断言并通过；视觉回归抓虫场景 10/11 因飞行速度变化更新基线。真机手感待上手验收。
+- **验收状态**：**已实现（待验收）**。
+- **相关文件**：`firmware/main/chick_vec/chick_catch.h`、`chick_catch_view.h`、`chick_fsm.h/.c`、`chick_scene.c`、`chick_sfx.h/.c`、`firmware/tests/chick_vec/test_host.c`、`firmware/tests/visual_regression/baseline/frames/10_catch_butterfly.png`、`11_night_catch_firefly.png`。
 
 ### PU-127 · 2026-12-27 · 功能 · 固件与模拟器接入设置页「小鸡衣橱」与 4 套日常装正面/侧身实时换装
 

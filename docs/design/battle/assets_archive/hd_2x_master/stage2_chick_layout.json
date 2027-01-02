@@ -1,0 +1,68 @@
+{
+  "stage2_idle_8f": {
+    "cols": 2,
+    "rows": 4,
+    "cell": [
+      320,
+      320
+    ],
+    "master": "stage2_idle_8f_2x.png",
+    "canvas_upload": "canvas_upload/stage2_idle_8f.png",
+    "watch_1x": "watch_1x/stage2_idle_8f.png"
+  },
+  "stage2_guard_4f": {
+    "cols": 2,
+    "rows": 2,
+    "cell": [
+      320,
+      320
+    ],
+    "master": "stage2_guard_4f_2x.png",
+    "canvas_upload": "canvas_upload/stage2_guard_4f.png",
+    "watch_1x": "watch_1x/stage2_guard_4f.png"
+  },
+  "stage2_attack_6f": {
+    "cols": 2,
+    "rows": 3,
+    "cell": [
+      320,
+      320
+    ],
+    "master": "stage2_attack_6f_2x.png",
+    "canvas_upload": "canvas_upload/stage2_attack_6f.png",
+    "watch_1x": "watch_1x/stage2_attack_6f.png"
+  },
+  "stage2_ultimate_6f": {
+    "cols": 2,
+    "rows": 3,
+    "cell": [
+      320,
+      320
+    ],
+    "master": "stage2_ultimate_6f_2x.png",
+    "canvas_upload": "canvas_upload/stage2_ultimate_6f.png",
+    "watch_1x": "watch_1x/stage2_ultimate_6f.png"
+  },
+  "stage2_vfx_parry_ring_4f": {
+    "cols": 2,
+    "rows": 2,
+    "cell": [
+      320,
+      320
+    ],
+    "master": "stage2_vfx_parry_ring_4f_2x.png",
+    "canvas_upload": "canvas_upload/stage2_vfx_parry_ring_4f.png",
+    "watch_1x": "watch_1x/stage2_vfx_parry_ring_4f.png"
+  },
+  "stage2_vfx_cyan_slash_4f": {
+    "cols": 2,
+    "rows": 2,
+    "cell": [
+      320,
+      320
+    ],
+    "master": "stage2_vfx_cyan_slash_4f_2x.png",
+    "canvas_upload": "canvas_upload/stage2_vfx_cyan_slash_4f.png",
+    "watch_1x": "watch_1x/stage2_vfx_cyan_slash_4f.png"
+  }
+}

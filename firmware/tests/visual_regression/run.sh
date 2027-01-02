@@ -36,6 +36,7 @@ clang -O2 -Wno-deprecated-declarations \
     firmware/main/chick_vec/chick_scene_coop.c \
     firmware/main/chick_vec/chick_scene.c \
     firmware/main/chick_vec/chick_wardrobe.c \
+    firmware/main/chick_vec/chick_frame_prof.c \
     firmware/main/pet.c \
     firmware/main/watch_home_clock.c \
     firmware/main/watch_step_numbers_30.c \
@@ -46,10 +47,16 @@ clang -O2 -Wno-deprecated-declarations \
     firmware/main/watch_cartoon_68.c \
     lvgl-simulator/build/lvgl/liblvgl.a \
     lvgl-simulator/build/lvgl/liblvgl_thorvg.a \
-    -Ltools/sdl2-prefix/lib -lSDL2 -lz -lpthread -lm -lc++ \
+    $(if [ -d "$ROOT/tools/sdl2-prefix/lib" ]; then echo "-L$ROOT/tools/sdl2-prefix/lib"; fi) \
+    -lSDL2 -lz -lpthread -lm \
+    $(if [ "$(uname -s)" = Darwin ]; then echo "-lc++"; else echo "-lstdc++"; fi) \
     -o "$OUT_DIR/capture"
 
-DYLD_LIBRARY_PATH="$ROOT/tools/sdl2-prefix/lib" "$OUT_DIR/capture" "$OUT_DIR"
+if [ "$(uname -s)" = Darwin ] && [ -d "$ROOT/tools/sdl2-prefix/lib" ]; then
+    DYLD_LIBRARY_PATH="$ROOT/tools/sdl2-prefix/lib" "$OUT_DIR/capture" "$OUT_DIR"
+else
+    "$OUT_DIR/capture" "$OUT_DIR"
+fi
 "$PY" "$ROOT/firmware/tests/visual_regression/compare.py" \
     --work-dir "$OUT_DIR" \
     --baseline-dir "$BASE_DIR" \

@@ -1,5 +1,19 @@
 #include "chick_pack.h"
+#include "chick_frame_prof.h"
 #include <string.h>
+
+#if defined(ESP_PLATFORM)
+#include "esp_timer.h"
+static uint32_t chick_prof_now_us(void) { return (uint32_t)esp_timer_get_time(); }
+#else
+#include <time.h>
+static uint32_t chick_prof_now_us(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint32_t)((uint64_t)ts.tv_sec * 1000000ull + (uint64_t)ts.tv_nsec / 1000ull);
+}
+#endif
 
 #if defined(ESP_PLATFORM)
 #include "esp_attr.h"
@@ -14,6 +28,9 @@ static EXT_RAM_BSS_ATTR tinfl_decompressor s_tinfl;
 
 bool chick_inflate_raw(const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_len)
 {
+    bool profiling = chick_frame_prof_enabled();
+    uint32_t t0 = profiling ? chick_prof_now_us() : 0;
+    bool ok;
 #if defined(ESP_PLATFORM)
     tinfl_init(&s_tinfl);
     size_t in_bytes = src_len;
@@ -21,7 +38,7 @@ bool chick_inflate_raw(const uint8_t *src, size_t src_len, uint8_t *dst, size_t 
     tinfl_status status = tinfl_decompress(&s_tinfl, src, &in_bytes,
                                            dst, dst, &out_bytes,
                                            TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF);
-    return (status == TINFL_STATUS_DONE) && (out_bytes == dst_len);
+    ok = (status == TINFL_STATUS_DONE) && (out_bytes == dst_len);
 #else
     z_stream strm;
     memset(&strm, 0, sizeof(strm));
@@ -30,13 +47,16 @@ bool chick_inflate_raw(const uint8_t *src, size_t src_len, uint8_t *dst, size_t 
     strm.next_out = (Bytef *)dst;
     strm.avail_out = (uInt)dst_len;
     if (inflateInit2(&strm, -15) != Z_OK) {
-        return false;
+        ok = false;
+    } else {
+        int ret = inflate(&strm, Z_FINISH);
+        size_t out_n = strm.total_out;
+        inflateEnd(&strm);
+        ok = (ret == Z_STREAM_END) && (out_n == dst_len);
     }
-    int ret = inflate(&strm, Z_FINISH);
-    size_t out_n = strm.total_out;
-    inflateEnd(&strm);
-    return (ret == Z_STREAM_END) && (out_n == dst_len);
 #endif
+    if (profiling) chick_frame_prof_note_decode_us(chick_prof_now_us() - t0);
+    return ok;
 }
 
 static bool delta_rle_decode(const uint8_t *blob, size_t blob_len,

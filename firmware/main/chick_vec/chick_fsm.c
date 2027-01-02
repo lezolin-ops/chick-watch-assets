@@ -881,5 +881,10 @@ void chick_fsm_catch_react(chick_fsm_t *fsm, uint32_t now_ms, chick_catch_act_t 
         fsm->prio = CHICK_PRIO_TAP_CHICK;
         emit_anim(fsm, night_no_jump(fsm) ? CHICK_CLIP_PROUD : CHICK_CLIP_HAPPY, 0, 1.18f, false);
         break;
+    case CHICK_CATCH_ACT_STUNG:
+        fsm->state = CHICK_STATE_TAP_REACT;
+        fsm->prio = CHICK_PRIO_TAP_CHICK;
+        emit_anim(fsm, CHICK_CLIP_SURPRISE, 0, 1.08f, false);
+        break;
     }
 }

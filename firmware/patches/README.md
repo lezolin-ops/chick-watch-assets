@@ -2,7 +2,15 @@
 
 ## Wi-Fi internal-memory follow-up
 
-The fixed portrait watch does not rotate its display at runtime. Adding Wi-Fi reduced available internal heap and the unnecessary software-rotation buffer failed to allocate during boot. Apply `fixed_portrait_memory.patch` after the existing completion patch and previous buffer adjustments:
+The fixed portrait watch does not rotate its display at runtime. Adding Wi-Fi reduced available internal heap and the unnecessary software-rotation buffer failed to allocate during boot. Apply `fixed_portrait_memory.patch` after the existing completion patch. The patch now matches stock Waveshare BSP 2.0.0 (`.buff_dma = false`); a previous revision expected a local `buff_dma = true` comment and failed on a clean resolve.
+
+Preferred one-shot helper (idempotent):
+
+```sh
+sh firmware/tools/apply_bsp_patches.sh
+```
+
+Manual apply:
 
 ```sh
 git apply --check firmware/patches/fixed_portrait_memory.patch

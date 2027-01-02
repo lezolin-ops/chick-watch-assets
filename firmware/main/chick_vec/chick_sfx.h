@@ -21,9 +21,11 @@ typedef enum {
     CHICK_SFX_CALL,            /* Tap empty / summon butterfly: eager short "peep!" */
     CHICK_SFX_SURPRISE,        /* Wake from doze/sleep: startled upward chirp */
     CHICK_SFX_POUNCE,          /* Catch mini-game pounce: airy wing-flutter whoosh */
-    CHICK_SFX_CATCH_HIT,       /* Catch hit (param = combo 1..4): rising chime + peep */
+    CHICK_SFX_CATCH_HIT,       /* Catch hit (param = combo 1..5): rising chime + peep */
     CHICK_SFX_CATCH_MISS,      /* Catch miss: gentle downward curious sigh-chirp */
     CHICK_SFX_CATCH_CELEBRATE, /* 5-combo full stars: bright 3-note fanfare + double peep */
+    CHICK_SFX_CATCH_PERFECT,   /* Perfect catch: combo chime + dual crisp high sparkle */
+    CHICK_SFX_CATCH_STUNG,     /* Bee/wasp sting: low buzz-thud */
     CHICK_SFX_TEST_TONE,       /* Settings audition: deterministic friendly double chirp */
     CHICK_SFX_COUNT
 } chick_sfx_id_t;
@@ -58,7 +60,7 @@ typedef struct {
     bool active;
 } chick_sfx_synth_t;
 
-/* Initialize/restart synthesizer for an SFX event. param carries combo (1..5) for CATCH_HIT. */
+/* Initialize/restart synthesizer for an SFX event. param carries combo (1..5) for CATCH_HIT / CATCH_PERFECT. */
 void chick_sfx_start(chick_sfx_synth_t *syn, chick_sfx_id_t id, uint8_t param, uint32_t seed);
 
 /* Render up to max_frames 16-bit signed mono PCM samples at CHICK_SFX_SAMPLE_RATE.

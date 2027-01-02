@@ -1,5 +1,8 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")/../../.."
-clang -Wall -Wextra -Werror -Ifirmware/tests/idle_diag/stubs -Ifirmware/main firmware/tests/idle_diag/test.c -o /private/tmp/mini-idle-diag-test
-/private/tmp/mini-idle-diag-test
+root=$(CDPATH= cd -- "$(dirname "$0")/../../.." && pwd)
+. "$root/firmware/tests/host_env.sh"
+cd "$root"
+out=$(host_tmp_dir)/mini-idle-diag-test
+clang -Wall -Wextra -Werror -Ifirmware/tests/idle_diag/stubs -Ifirmware/main firmware/tests/idle_diag/test.c -o "$out"
+"$out"

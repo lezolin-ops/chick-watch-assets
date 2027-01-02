@@ -1,0 +1,847 @@
+{
+  "stage2_chick_ultimate_4_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_ultimate_4_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/sweep_gen.jpg",
+    "native_crop": [
+      177,
+      90,
+      929,
+      781
+    ],
+    "offset": [
+      136,
+      166
+    ],
+    "content_size": [
+      752,
+      691
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_ultimate_4_raw_original.jpg",
+    "sha256": "fa9faf509a619ef02163f5dfb022e9728b35322b6f9222b7451fc4492caf3980",
+    "used_by": [
+      "stage2_ultimate_6f:f4"
+    ]
+  },
+  "stage2_chick_attack_1_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_attack_1_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/35a906cf3fd9957415e7cdf99d9c1a7e15e7d4dc51b5482c6c0bce9f8d00604b.jpg",
+    "native_crop": [
+      188,
+      85,
+      821,
+      909
+    ],
+    "offset": [
+      195,
+      100
+    ],
+    "content_size": [
+      633,
+      824
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_attack_1_raw_original.jpg",
+    "sha256": "4dc4a04651be049e5db8646ee8524f459a4157bef510d6bf2a2fb8f7c31157da",
+    "used_by": [
+      "stage2_attack_6f:f1"
+    ]
+  },
+  "stage2_chick_attack_3_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_attack_3_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/3f6e08fa31e930331de7cb68fa3774b707728ad2ebde4a0d7e9837ddbdefbf05.jpg",
+    "native_crop": [
+      104,
+      65,
+      980,
+      914
+    ],
+    "offset": [
+      74,
+      87
+    ],
+    "content_size": [
+      876,
+      849
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_attack_3_raw_original.jpg",
+    "sha256": "6c73294f92a10de1e91cc2ea1c168eb98ab653fb7cdbf5a3e91fb159e385c73d",
+    "used_by": [
+      "stage2_attack_6f:f3"
+    ]
+  },
+  "stage2_chick_attack_4_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_attack_4_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/afb2a52753c01c249220f11b6b00df27f242f9ca69a69c6b1f8ad10a0cf00e4a.jpg",
+    "native_crop": [
+      172,
+      50,
+      928,
+      934
+    ],
+    "offset": [
+      134,
+      70
+    ],
+    "content_size": [
+      756,
+      884
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_attack_4_raw_original.jpg",
+    "sha256": "d8872dba816e54892245717902becb89f57e34abf43f77dd8e69a03bcd3a66ee",
+    "used_by": [
+      "stage2_attack_6f:f4"
+    ]
+  },
+  "stage2_chick_attack_5_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_attack_5_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/84f94282a4cb62a6e0c2abfa7dce1dbd86dd88ac9522eb76adcd69f84f580f35.jpg",
+    "native_crop": [
+      213,
+      47,
+      773,
+      937
+    ],
+    "offset": [
+      232,
+      67
+    ],
+    "content_size": [
+      560,
+      890
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_attack_5_raw_original.jpg",
+    "sha256": "54bbb690b846f0ddf04c19d4057ea3abe4cc7364338ceb2ed02b696d8a6d646c",
+    "used_by": [
+      "stage2_attack_6f:f5"
+    ]
+  },
+  "stage2_chick_ultimate_1_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_ultimate_1_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/a9ffa5ebadfeb5aea2c0e023a627067d622a5cf10975145dd46b0a65408e59d0.jpg",
+    "native_crop": [
+      162,
+      42,
+      934,
+      899
+    ],
+    "offset": [
+      126,
+      83
+    ],
+    "content_size": [
+      772,
+      857
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_ultimate_1_raw_original.jpg",
+    "sha256": "15582586ab42895e597844c5fac4c986144cfdbaed77a8a1f8b46820cc0131ea",
+    "used_by": [
+      "stage2_ultimate_6f:f1"
+    ]
+  },
+  "stage2_chick_ultimate_2_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_ultimate_2_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/8462ec2d3c7b3bc5ce28c475fdca5d4a30e2a21994d79d027a161a23ca1e7d26.jpg",
+    "native_crop": [
+      155,
+      43,
+      945,
+      949
+    ],
+    "offset": [
+      117,
+      59
+    ],
+    "content_size": [
+      790,
+      906
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_ultimate_2_raw_original.jpg",
+    "sha256": "49a5066b0c9fd9677d409b367ce772388b8485de92b4e57aed65e1960f5d679b",
+    "used_by": [
+      "stage2_ultimate_6f:f2"
+    ]
+  },
+  "stage2_chick_ultimate_3_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_ultimate_3_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/75ac1044b1d8055b4eea4e19340a7dbab7cfa5df0ddf1221fd0f99ac4f6ead66.jpg",
+    "native_crop": [
+      165,
+      48,
+      954,
+      932
+    ],
+    "offset": [
+      117,
+      70
+    ],
+    "content_size": [
+      789,
+      884
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_ultimate_3_raw_original.jpg",
+    "sha256": "a270aa1d71efd6274d9adf165f8e0b25c0722ba287d6e526ec2ee651918ef66d",
+    "used_by": [
+      "stage2_ultimate_6f:f3"
+    ]
+  },
+  "stage2_chick_ultimate_5_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_ultimate_5_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/4ea0654cc4748f77c479987220a7d51741c513c27a9ae243a25f37be9e1ac8eb.jpg",
+    "native_crop": [
+      179,
+      76,
+      886,
+      927
+    ],
+    "offset": [
+      158,
+      86
+    ],
+    "content_size": [
+      707,
+      851
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_ultimate_5_raw_original.jpg",
+    "sha256": "8fd1c7874777a0232ab5b658c15618835492ec96308ead838dbf41efaf6080ab",
+    "used_by": [
+      "stage2_ultimate_6f:f5"
+    ]
+  },
+  "stage2_chick_idle_previous_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_idle_previous_raw.png",
+    "source": "/workspace/boss_art/chick_stage2_generated_source.jpg",
+    "native_crop": [
+      29,
+      33,
+      257,
+      370
+    ],
+    "offset": [
+      398,
+      343
+    ],
+    "content_size": [
+      228,
+      337
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Previous original source pose, retained for archival.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_idle_previous_raw_original.jpg",
+    "source_crop": [
+      0,
+      140,
+      290,
+      540
+    ],
+    "sha256": "2342de2990d2c554e32012617922492af0cdcfc4bb0cda9ab81293ac97b60200"
+  },
+  "stage2_chick_idle_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_idle_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/6922fa62fb5762256ba5057021249e3f96d4ea53cc049bd05b714243de574991.jpg",
+    "native_crop": [
+      227,
+      46,
+      771,
+      922
+    ],
+    "offset": [
+      240,
+      74
+    ],
+    "content_size": [
+      544,
+      876
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement for consistent detail across all animations.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_idle_raw_original.jpg",
+    "sha256": "aacde115a2787fb6cec08e498cce92b41c465433c272058ad6b17d01c8dc1534",
+    "used_by": [
+      "stage2_idle_8f:f0",
+      "stage2_idle_8f:f1",
+      "stage2_idle_8f:f2",
+      "stage2_idle_8f:f3",
+      "stage2_idle_8f:f4",
+      "stage2_idle_8f:f7"
+    ]
+  },
+  "stage2_chick_crouch_attack_previous_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_crouch_attack_previous_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/crouch_gen.jpg",
+    "native_crop": [
+      8,
+      12,
+      303,
+      367
+    ],
+    "offset": [
+      364,
+      334
+    ],
+    "content_size": [
+      295,
+      355
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Previous original source pose, retained for archival.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_crouch_attack_previous_raw_original.jpg",
+    "source_crop": [
+      95,
+      145,
+      405,
+      515
+    ],
+    "sha256": "30d3bb5765564a1f6c7f6547394f2c3227a1cc5ef02019e909774460a1638370"
+  },
+  "stage2_chick_crouch_attack_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_crouch_attack_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/475456156c71dd9811f3daa35c0a27542ca4ac08a679504be63c315c4312dfd6.jpg",
+    "native_crop": [
+      173,
+      74,
+      852,
+      914
+    ],
+    "offset": [
+      172,
+      92
+    ],
+    "content_size": [
+      679,
+      840
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement for consistent detail across all animations.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_crouch_attack_raw_original.jpg",
+    "sha256": "bb4a4ed77cc4c79d178bcef12320196cd151403460ed8f094f0d504ee4ebf15d",
+    "used_by": [
+      "stage2_guard_4f:f0",
+      "stage2_attack_6f:f0"
+    ]
+  },
+  "stage2_chick_crouch_ultimate_previous_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_crouch_ultimate_previous_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/crouch_gen.jpg",
+    "native_crop": [
+      6,
+      14,
+      282,
+      371
+    ],
+    "offset": [
+      374,
+      333
+    ],
+    "content_size": [
+      276,
+      357
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Previous original source pose, retained for archival.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_crouch_ultimate_previous_raw_original.jpg",
+    "source_crop": [
+      490,
+      145,
+      780,
+      520
+    ],
+    "sha256": "611674938e4f961296d05a8be4977e24eec987a17c1dba35e5a819c8654d4d27"
+  },
+  "stage2_chick_crouch_ultimate_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_crouch_ultimate_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/b35c2f72eefc25e3800a735b588c149043b8c9727576be0d2f639fa143e81172.jpg",
+    "native_crop": [
+      210,
+      70,
+      804,
+      907
+    ],
+    "offset": [
+      215,
+      93
+    ],
+    "content_size": [
+      594,
+      837
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement for consistent detail across all animations.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_crouch_ultimate_raw_original.jpg",
+    "sha256": "b394dc6b71b25f5d71e3d6bf46de200dd3e5999e9c743883c767811401937ac6",
+    "used_by": [
+      "stage2_ultimate_6f:f0"
+    ]
+  },
+  "stage2_chick_guard_1_previous_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_guard_1_previous_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/guard_gen.jpg",
+    "native_crop": [
+      6,
+      10,
+      294,
+      356
+    ],
+    "offset": [
+      368,
+      339
+    ],
+    "content_size": [
+      288,
+      346
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Previous original source pose, retained for archival.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_guard_1_previous_raw_original.jpg",
+    "source_crop": [
+      335,
+      150,
+      635,
+      510
+    ],
+    "sha256": "0476a4283e97ae31472c621724e22005c6fa2f4c301a650a67e25bf007c4f81c"
+  },
+  "stage2_chick_guard_1_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_guard_1_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/479af07705079030d219ec2764d21683d969675b58854aa97f660a816138e5fd.jpg",
+    "native_crop": [
+      163,
+      57,
+      869,
+      919
+    ],
+    "offset": [
+      159,
+      81
+    ],
+    "content_size": [
+      706,
+      862
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement for consistent detail across all animations.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_guard_1_raw_original.jpg",
+    "sha256": "0fd8a9555ae68a20f80969f3ca2901002cd2b565f2c508d1104e155e3ad4fcb0",
+    "used_by": [
+      "stage2_guard_4f:f1"
+    ]
+  },
+  "stage2_chick_guard_2_previous_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_guard_2_previous_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/guard_gen.jpg",
+    "native_crop": [
+      5,
+      10,
+      299,
+      360
+    ],
+    "offset": [
+      365,
+      337
+    ],
+    "content_size": [
+      294,
+      350
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Previous original source pose, retained for archival.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_guard_2_previous_raw_original.jpg",
+    "source_crop": [
+      660,
+      145,
+      965,
+      510
+    ],
+    "sha256": "ecd18f93afbc95cf0d495dad1263f5bc52e330258f00790a95285db8cf0eb034"
+  },
+  "stage2_chick_guard_2_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_guard_2_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/fdb7f77f1163b909ec1a2a8d01b9c2ca0fd7917461a535d8dc19b31296329834.jpg",
+    "native_crop": [
+      181,
+      61,
+      875,
+      914
+    ],
+    "offset": [
+      165,
+      85
+    ],
+    "content_size": [
+      694,
+      853
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement for consistent detail across all animations.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_guard_2_raw_original.jpg",
+    "sha256": "d0f7c5231fafecd1243b51b21bab61cbfa60ea7a4c4bcfbc94cd165ab253c4f8",
+    "used_by": [
+      "stage2_guard_4f:f2"
+    ]
+  },
+  "stage2_chick_guard_3_previous_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_guard_3_previous_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/guard_gen.jpg",
+    "native_crop": [
+      5,
+      11,
+      229,
+      356
+    ],
+    "offset": [
+      400,
+      339
+    ],
+    "content_size": [
+      224,
+      345
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Previous original source pose, retained for archival.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_guard_3_previous_raw_original.jpg",
+    "source_crop": [
+      985,
+      150,
+      1220,
+      510
+    ],
+    "sha256": "53df0b1c2a215c6cc05fb9a9d019152a02dbcf31e03867cc9b1b1f0c9d35760b"
+  },
+  "stage2_chick_guard_3_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_guard_3_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/0cfa361e57a86901bf81491f9734758a91d25446b4b4ed169c353d47e895299d.jpg",
+    "native_crop": [
+      240,
+      58,
+      757,
+      919
+    ],
+    "offset": [
+      253,
+      81
+    ],
+    "content_size": [
+      517,
+      861
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Newly generated high-resolution replacement for consistent detail across all animations.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_guard_3_raw_original.jpg",
+    "sha256": "a3ebc409ec5639ed000b3b968fe31b5186080424bb8dd26006a107974589efff",
+    "used_by": [
+      "stage2_guard_4f:f3"
+    ]
+  },
+  "stage2_chick_blink_half_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_blink_half_raw.png",
+    "source": "/workspace/boss_art/raw_masters/stage2_chick_idle_raw.png",
+    "content_size": [
+      544,
+      876
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "half eyelid drawing on native high-resolution idle pose; same alignment as idle.",
+    "sha256": "3684003139e5f8d139bcc8ca85b1acffcde7385ddea323023d430a6f08288010",
+    "used_by": [
+      "stage2_idle_8f:f5"
+    ]
+  },
+  "stage2_chick_blink_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_blink_raw.png",
+    "source": "/workspace/boss_art/raw_masters/stage2_chick_idle_raw.png",
+    "content_size": [
+      544,
+      876
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "closed eyelid drawing on native high-resolution idle pose; same alignment as idle.",
+    "sha256": "a1e2ac2a30cc4d6a128e7e904a8c2dbed573baa663aa11b8cf6075af150a4541",
+    "used_by": [
+      "stage2_idle_8f:f6"
+    ]
+  },
+  "stage2_chick_vfx_parry_ring_0_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_vfx_parry_ring_0_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/vfx.py",
+    "content_size": [
+      555,
+      549
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Procedural effect rendered directly at 1024x1024.",
+    "sha256": "51eb4a9b45807a95886cd9b6d219dcc79cc1b90af45012c98cd81bd89a9c47c4"
+  },
+  "stage2_chick_vfx_parry_ring_1_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_vfx_parry_ring_1_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/vfx.py",
+    "content_size": [
+      858,
+      806
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Procedural effect rendered directly at 1024x1024.",
+    "sha256": "805d89619db914eec14fd8f4a1032da7f0bc97e9a788e852bd9f5103b107a533"
+  },
+  "stage2_chick_vfx_parry_ring_2_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_vfx_parry_ring_2_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/vfx.py",
+    "content_size": [
+      1022,
+      956
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Procedural effect rendered directly at 1024x1024.",
+    "sha256": "ff49af1a8b5ea904071f70e58e4accb638b5dbbe6258b0a77dba9e6ae551970e"
+  },
+  "stage2_chick_vfx_parry_ring_3_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_vfx_parry_ring_3_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/vfx.py",
+    "content_size": [
+      947,
+      855
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Procedural effect rendered directly at 1024x1024.",
+    "sha256": "19770b88be98ae15e585df918b03d1a622f80e718bdd24fc633f7b0df6ce4bc4"
+  },
+  "stage2_chick_vfx_cyan_slash_0_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_vfx_cyan_slash_0_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/vfx.py",
+    "content_size": [
+      559,
+      707
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Procedural effect rendered directly at 1024x1024.",
+    "sha256": "edd8868751247ce408dfd4cd34e67bf022399ff2ba6f8a71d29f843f25c3482e"
+  },
+  "stage2_chick_vfx_cyan_slash_1_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_vfx_cyan_slash_1_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/vfx.py",
+    "content_size": [
+      914,
+      916
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Procedural effect rendered directly at 1024x1024.",
+    "sha256": "62f04b7c809631c864245e91fbfd5c5fcc99241b7337cccea9d6336e828328f9"
+  },
+  "stage2_chick_vfx_cyan_slash_2_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_vfx_cyan_slash_2_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/vfx.py",
+    "content_size": [
+      1005,
+      974
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Procedural effect rendered directly at 1024x1024.",
+    "sha256": "f123465ea7e5d971aeca0ec3636a1a5bdb722e8a118ee13471bf10575b35a810"
+  },
+  "stage2_chick_vfx_cyan_slash_3_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_vfx_cyan_slash_3_raw.png",
+    "source": "/workspace/boss_art/stage2_master/work/vfx.py",
+    "content_size": [
+      994,
+      993
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Procedural effect rendered directly at 1024x1024.",
+    "sha256": "8443a1d4a0c793463be473453d119622bc2411e789ece8c6b13d2d487503218b"
+  },
+  "stage2_chick_attack_2_body_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_attack_2_body_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/05b3cc4be74dbdb7ec6a4df712390a9c055cce8740f3cbe52cbd9b768e25b1f3.jpg",
+    "native_crop": [
+      157,
+      93,
+      975,
+      862
+    ],
+    "offset": [
+      103,
+      127
+    ],
+    "content_size": [
+      818,
+      769
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Clean high-resolution dash pose without speed trails.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_attack_2_body_raw_original.jpg",
+    "sha256": "b80a837bfca512378b90b0d14f2b906a34a3c20031406fc0c013a65710f74f2e"
+  },
+  "stage2_chick_attack_2_raw": {
+    "path": "/workspace/boss_art/raw_masters/stage2_chick_attack_2_raw.png",
+    "source": "/cursor/stores/user/grok-bot/agents/090e23ac-020f-448e-b03b-abe9c3b5a8ba/assets/05b3cc4be74dbdb7ec6a4df712390a9c055cce8740f3cbe52cbd9b768e25b1f3.jpg",
+    "native_crop": [
+      118,
+      127,
+      1000,
+      896
+    ],
+    "offset": [
+      71,
+      127
+    ],
+    "content_size": [
+      882,
+      769
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "note": "Clean high-resolution dash pose with procedurally drawn speed trails behind the character.",
+    "original_copy": "/workspace/boss_art/raw_masters/originals/stage2_chick_attack_2_raw_original.jpg",
+    "used_by": [
+      "stage2_attack_6f:f2"
+    ],
+    "clean_body": "/workspace/boss_art/raw_masters/stage2_chick_attack_2_body_raw.png",
+    "sha256": "2d2f92104b553270d4d36ea0d28aec7ac5dd60042208c9fe3736c56ee2e1adca"
+  }
+}

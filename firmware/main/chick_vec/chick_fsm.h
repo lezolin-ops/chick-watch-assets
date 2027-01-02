@@ -164,6 +164,7 @@ typedef enum {
     CHICK_CATCH_ACT_HIT,
     CHICK_CATCH_ACT_MISS,
     CHICK_CATCH_ACT_CELEBRATE,
+    CHICK_CATCH_ACT_STUNG,
 } chick_catch_act_t;
 void chick_fsm_catch_react(chick_fsm_t *fsm, uint32_t now_ms, chick_catch_act_t act, bool facing_left);
 

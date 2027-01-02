@@ -152,22 +152,34 @@ void chick_sfx_start(chick_sfx_synth_t *syn, chick_sfx_id_t id, uint8_t param, u
         break;
     }
 
-    case CHICK_SFX_CATCH_HIT: {
-        /* Rising music-box sparkle scaled by combo (1..4) + happy tiny chirp */
+    case CHICK_SFX_CATCH_HIT:
+    case CHICK_SFX_CATCH_PERFECT: {
+        /* Rising music-box sparkle scaled by combo (1..5) semitone steps + happy tiny chirp */
         static const float scale_hz[5] = {1046.5f, 1174.7f, 1318.5f, 1568.0f, 1760.0f};
+        static const float combo_pitch[5] = {1.00f, 1.06f, 1.12f, 1.19f, 1.26f};
         unsigned idx = param > 0u ? (unsigned)(param - 1u) : 0u;
         if (idx > 4u) idx = 4u;
-        float f = scale_hz[idx];
+        float pitch = combo_pitch[idx];
+        float f = scale_hz[idx] * pitch;
         add_note(syn, 0.0f, 95.0f,
                  f, f, f, 0.5f,
                  0.68f, 0.18f, 0.06f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
         add_note(syn, 55.0f, 120.0f,
                  f * 1.5f, f * 1.5f, f * 1.5f, 0.5f,
                  0.62f, 0.14f, 0.05f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
-        float cbase = (2550.0f + 120.0f * (float)idx) * (1.0f + 0.03f * sfx_rng_signed(&syn->rng));
+        float cbase = (2550.0f + 120.0f * (float)idx) * pitch * (1.0f + 0.03f * sfx_rng_signed(&syn->rng));
         add_note(syn, 35.0f, 68.0f,
                  cbase, cbase * 1.38f, cbase * 1.20f, 0.50f,
                  0.65f, 0.13f, 0.02f, 24.0f, 0.012f, 0.03f, NOTE_AVIAN);
+        if (id == CHICK_SFX_CATCH_PERFECT) {
+            /* Dual crisp high-pitched chime overlay for bullseye catches */
+            add_note(syn, 8.0f, 70.0f,
+                     2480.0f * pitch, 2480.0f * pitch, 2480.0f * pitch, 0.5f,
+                     0.58f, 0.10f, 0.08f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+            add_note(syn, 42.0f, 86.0f,
+                     3120.0f * pitch, 3120.0f * pitch, 3120.0f * pitch, 0.5f,
+                     0.54f, 0.08f, 0.07f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        }
         break;
     }
 
@@ -181,13 +193,26 @@ void chick_sfx_start(chick_sfx_synth_t *syn, chick_sfx_id_t id, uint8_t param, u
     }
 
     case CHICK_SFX_CATCH_CELEBRATE: {
-        /* Bright 3-note ascending fanfare (C6-E6-G6-C7) + joyful double peep */
-        add_note(syn, 0.0f,   85.0f, 1046.5f, 1046.5f, 1046.5f, 0.5f, 0.60f, 0.18f, 0.06f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
-        add_note(syn, 72.0f,  85.0f, 1318.5f, 1318.5f, 1318.5f, 0.5f, 0.64f, 0.18f, 0.06f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
-        add_note(syn, 144.0f, 95.0f, 1568.0f, 1568.0f, 1568.0f, 0.5f, 0.68f, 0.16f, 0.06f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
-        add_note(syn, 218.0f, 175.0f, 2093.0f, 2093.0f, 2093.0f, 0.5f, 0.62f, 0.12f, 0.04f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
-        add_note(syn, 175.0f, 68.0f, 2650.0f, 3820.0f, 3050.0f, 0.45f, 0.74f, 0.15f, 0.03f, 28.0f, 0.014f, 0.04f, NOTE_AVIAN);
-        add_note(syn, 268.0f, 88.0f, 2860.0f, 4120.0f, 3360.0f, 0.48f, 0.78f, 0.15f, 0.03f, 30.0f, 0.015f, 0.04f, NOTE_AVIAN);
+        /* Bright 3-note ascending fanfare (C6-E6-G6-C7) + joyful double peep.
+         * Combo-5 pitch lift keeps the 1.26x top of the catch scale. */
+        const float pitch = 1.26f;
+        add_note(syn, 0.0f,   85.0f, 1046.5f * pitch, 1046.5f * pitch, 1046.5f * pitch, 0.5f, 0.60f, 0.18f, 0.06f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        add_note(syn, 72.0f,  85.0f, 1318.5f * pitch, 1318.5f * pitch, 1318.5f * pitch, 0.5f, 0.64f, 0.18f, 0.06f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        add_note(syn, 144.0f, 95.0f, 1568.0f * pitch, 1568.0f * pitch, 1568.0f * pitch, 0.5f, 0.68f, 0.16f, 0.06f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        add_note(syn, 218.0f, 175.0f, 2093.0f * pitch, 2093.0f * pitch, 2093.0f * pitch, 0.5f, 0.62f, 0.12f, 0.04f, 0.0f, 0.0f, 0.0f, NOTE_CHIME);
+        add_note(syn, 175.0f, 68.0f, 2650.0f * pitch, 3820.0f * pitch, 3050.0f * pitch, 0.45f, 0.74f, 0.15f, 0.03f, 28.0f, 0.014f, 0.04f, NOTE_AVIAN);
+        add_note(syn, 268.0f, 88.0f, 2860.0f * pitch, 4120.0f * pitch, 3360.0f * pitch, 0.48f, 0.78f, 0.15f, 0.03f, 30.0f, 0.015f, 0.04f, NOTE_AVIAN);
+        break;
+    }
+
+    case CHICK_SFX_CATCH_STUNG: {
+        /* Low buzz-thud: noisy sting + dull body impact */
+        add_note(syn, 0.0f, 90.0f,
+                 210.0f, 260.0f, 150.0f, 0.22f,
+                 0.70f, 0.0f, 0.0f, 0.0f, 0.0f, 0.72f, NOTE_WHOOSH);
+        add_note(syn, 18.0f, 110.0f,
+                 128.0f, 118.0f, 92.0f, 0.18f,
+                 0.78f, 0.22f, 0.04f, 0.0f, 0.0f, 0.08f, NOTE_COO);
         break;
     }
 
@@ -360,6 +385,8 @@ const char *chick_sfx_name(chick_sfx_id_t id)
     case CHICK_SFX_CATCH_HIT:       return "catch_hit";
     case CHICK_SFX_CATCH_MISS:      return "catch_miss";
     case CHICK_SFX_CATCH_CELEBRATE: return "catch_celebrate";
+    case CHICK_SFX_CATCH_PERFECT:   return "catch_perfect";
+    case CHICK_SFX_CATCH_STUNG:     return "catch_stung";
     case CHICK_SFX_TEST_TONE:       return "test_tone";
     default:                        return "unknown";
     }
