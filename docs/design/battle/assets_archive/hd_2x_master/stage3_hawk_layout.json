@@ -1,0 +1,34 @@
+{
+  "stage3_idle_8f": {
+    "horizontal_2x": {
+      "path": "stage3_idle_8f.png",
+      "cols": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "canvas_grid_2x": {
+      "path": "stage3_idle_8f_2x.png",
+      "canvas_asset": "docs/battle_canvas_assets/stage3_idle_8f.png",
+      "cols": 2,
+      "rows": 4,
+      "cell": [
+        320,
+        320
+      ]
+    },
+    "watch_1x": {
+      "path": "watch_1x/stage3_idle_8f_1x.png",
+      "cols": 8,
+      "rows": 1,
+      "cell": [
+        160,
+        160
+      ]
+    },
+    "baseline_2x": 303,
+    "baseline_1x": 151
+  }
+}

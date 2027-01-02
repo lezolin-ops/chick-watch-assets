@@ -1,0 +1,76 @@
+{
+  "stage3_hawk_idle_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_idle_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_idle_raw_original.jpg",
+    "native_bbox": [
+      93,
+      67,
+      813,
+      980
+    ],
+    "content_size": [
+      720,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "fb7ab716591c329cabe1fd7e0b9d1da6895359cdc1b56f830fabd90b34435cf9",
+    "used_by": [
+      "stage3_idle_8f:f0",
+      "stage3_idle_8f:f1",
+      "stage3_idle_8f:f2",
+      "stage3_idle_8f:f3",
+      "stage3_idle_8f:f4",
+      "stage3_idle_8f:f7"
+    ]
+  },
+  "stage3_hawk_blink_half_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_blink_half_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_blink_half_raw_original.jpg",
+    "native_bbox": [
+      93,
+      67,
+      813,
+      980
+    ],
+    "content_size": [
+      720,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "441ba525f846164ebcc437aea89f5845727944bfb0430cffcc6eaf46a9d5092b",
+    "used_by": [
+      "stage3_idle_8f:f5"
+    ]
+  },
+  "stage3_hawk_blink_raw": {
+    "path": "docs/design/battle/assets_archive/raw_masters/stage3_hawk_blink_raw.png",
+    "original_copy": "docs/design/battle/assets_archive/raw_masters/originals/stage3_hawk_blink_raw_original.jpg",
+    "native_bbox": [
+      93,
+      67,
+      813,
+      980
+    ],
+    "content_size": [
+      720,
+      913
+    ],
+    "archive_size": [
+      1024,
+      1024
+    ],
+    "resampled": false,
+    "sha256": "9442fb9d090faae27e9f9ddbe6dc8042b23d9238b76df6a4848b0b723ecbea7b",
+    "used_by": [
+      "stage3_idle_8f:f6"
+    ]
+  }
+}
