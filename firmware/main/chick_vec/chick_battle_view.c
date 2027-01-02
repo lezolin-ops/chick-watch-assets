@@ -122,10 +122,13 @@ bool chick_battle_view_init(chick_battle_view_t *view, lv_obj_t *parent, const u
     lv_obj_remove_style_all(view->layer);
     lv_obj_set_size(view->layer, CHICK_BATTLE_W, CHICK_BATTLE_H);
     lv_obj_set_pos(view->layer, 0, 0);
-    lv_obj_set_clickable(view->layer, true);
+    lv_obj_set_clickable(view->layer, false);
+    lv_obj_set_scrollable(view->layer, false);
     lv_obj_set_hidden(view->layer, true);
     view->image = lv_image_create(view->layer);
     lv_obj_set_pos(view->image, 0, 0);
+    lv_obj_set_size(view->image, CHICK_BATTLE_W, CHICK_BATTLE_H);
+    lv_obj_set_clickable(view->image, false);
     return true;
 }
 
@@ -156,6 +159,7 @@ bool chick_battle_view_show(chick_battle_view_t *view)
     lv_image_set_src(view->image, &view->dsc);
     lv_obj_set_hidden(view->layer, false);
     lv_obj_move_foreground(view->layer);
+    lv_obj_invalidate(view->layer);
     view->visible = true;
     return true;
 }
@@ -163,6 +167,7 @@ bool chick_battle_view_show(chick_battle_view_t *view)
 void chick_battle_view_hide(chick_battle_view_t *view)
 {
     if (!view) return;
+    if (view->image) lv_image_set_src(view->image, NULL);
     if (view->layer) lv_obj_set_hidden(view->layer, true);
     chick_battle_assets_free(&view->assets);
     if (view->fb) {

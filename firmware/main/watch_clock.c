@@ -402,7 +402,11 @@ static void tick_cb(lv_timer_t *timer)
             apply_blank_timers(true);
         } else { update_labels(); update_power(false); }
     }
+#if CHICK_USE_VEC_PET
+    else if(!chick_battle_runtime_active() && lv_display_get_inactive_time(NULL) >= 15000) show_clock();
+#else
     else if(lv_display_get_inactive_time(NULL) >= 15000) show_clock();
+#endif
 }
 void watch_clock_settings_open(lv_obj_t *screen)
 {
